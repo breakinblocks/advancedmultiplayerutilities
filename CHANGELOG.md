@@ -2,4 +2,4 @@
 
 ## 1.0.0
 
-- Initial release for Minecraft 1.18.2 on Forge and Fabric.
+- Initial release for Minecraft 1.12.2 on Forge.

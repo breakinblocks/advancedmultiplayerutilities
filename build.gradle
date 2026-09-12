@@ -1,8 +1,219 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version '1.16.3' apply false
-    id 'net.neoforged.moddev.legacyforge' version "${mdg_version}" apply false
-    id 'me.modmuss50.mod-publish-plugin' version '1.1.0' apply false
+    id 'java'
+    id 'com.gtnewhorizons.retrofuturagradle' version "${rfg_version}"
+    id 'me.modmuss50.mod-publish-plugin' version '1.1.0'
 }
 
 def snapshot = System.getenv('SNAPSHOT') == 'true' || mod_version.toString().endsWith('-SNAPSHOT')
 version = "${minecraft_version}-${mod_version}${snapshot && !mod_version.toString().endsWith('-SNAPSHOT') ? '-SNAPSHOT' : ''}"
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(java_version)
+    }
+    withSourcesJar()
+}
+
+minecraft {
+    mcVersion = minecraft_version
+    mcpMappingChannel = mcp_channel
+    mcpMappingVersion = mcp_version
+    username = 'Developer'
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net' }
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+}
+
+configurations {
+    shade
+    implementation.extendsFrom shade
+}
+
+dependencies {
+    shade("org.spongepowered:mixin:${mixin_version}") { transitive = false }
+    annotationProcessor "org.spongepowered:mixin:${mixin_version}"
+}
+
+sourceSets {
+    selftest {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+def mixinDir = layout.buildDirectory.dir('mixin')
+def mixinRefMap = "${mod_id}.refmap.json"
+
+tasks.named('compileJava', JavaCompile) {
+    options.encoding = 'UTF-8'
+    dependsOn tasks.generateForgeSrgMappings
+    def srg = tasks.generateForgeSrgMappings.mcpToSrg
+    inputs.file(srg)
+    options.compilerArgumentProviders.add({
+        def dir = mixinDir.get().asFile
+        [
+                "-AreobfSrgFile=${srg.get().asFile.absolutePath}".toString(),
+                "-AoutRefMapFile=${new File(dir, mixinRefMap).absolutePath}".toString(),
+                "-AoutSrgFile=${new File(dir, 'mixins.srg').absolutePath}".toString(),
+                '-AdefaultObfuscationEnv=searge'
+        ]
+    } as CommandLineArgumentProvider)
+    doFirst { mixinDir.get().asFile.mkdirs() }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    def expandProps = [
+            'version'          : version,
+            'minecraft_version': minecraft_version,
+            'forge_version'    : forge_version,
+            'mod_id'           : mod_id,
+            'mod_name'         : mod_name,
+            'mod_version'      : mod_version,
+            'mod_authors'      : mod_authors,
+            'mod_description'  : mod_description
+    ]
+    inputs.properties(expandProps)
+    filesMatching(['mcmod.info']) {
+        expand expandProps
+    }
+    from(mixinDir) {
+        include mixinRefMap
+    }
+    dependsOn tasks.compileJava
+    doLast {
+        def lang = new File(destinationDir, "assets/${mod_id}/lang")
+        lang.mkdirs()
+        def entries = new groovy.json.JsonSlurper().parse(file("src/main/resources/assets/${mod_id}/lang/en_us.json"))
+        new File(lang, 'en_us.lang').text = entries.collect { key, value -> "${key}=${value}" }.join('\n') + '\n'
+    }
+}
+
+def manifestAttributes = [
+        'Specification-Title'      : mod_name,
+        'Specification-Vendor'     : mod_authors,
+        'Specification-Version'    : mod_version,
+        'Implementation-Title'     : mod_id,
+        'Implementation-Version'   : mod_version,
+        'Implementation-Vendor'    : mod_authors,
+        'FMLCorePlugin'            : 'com.breakinblocks.amu.core.AMUCoreMod',
+        'FMLCorePluginContainsFMLMod': 'true',
+        'ForceLoadAsMod'           : 'true'
+]
+
+def releaseManifestAttributes = manifestAttributes + [
+        'TweakClass'  : 'org.spongepowered.asm.launch.MixinTweaker',
+        'TweakOrder'  : '0',
+        'MixinConfigs': "${mod_id}.mixins.json".toString()
+]
+
+tasks.named('jar', Jar) {
+    archiveClassifier = 'thin'
+    manifest.attributes(manifestAttributes)
+}
+
+tasks.register('releaseJar', Jar) {
+    archiveClassifier = 'dev'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(sourceSets.main.output)
+    from(configurations.shade.elements.map { files -> files.collect { zipTree(it) } }) {
+        exclude 'org/spongepowered/tools/**'
+        exclude 'LICENSE.txt'
+        exclude 'META-INF/MANIFEST.MF'
+        exclude 'META-INF/services/javax.annotation.processing.Processor'
+        exclude 'META-INF/services/org.spongepowered.tools.obfuscation.service.IObfuscationService'
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
+    from(rootProject.file('LICENSE.md')) {
+        rename { "LICENSE.md_${mod_name}".toString() }
+    }
+    manifest.attributes(releaseManifestAttributes)
+}
+
+tasks.named('reobfReleaseJar') {
+    archiveClassifier = ''
+    extraSrgFiles.from(mixinDir.map { it.file('mixins.srg') })
+}
+
+tasks.named('assemble') {
+    dependsOn tasks.reobfReleaseJar
+}
+
+def selftest = providers.gradleProperty('amuSelftest').getOrElse('false') == 'true'
+
+tasks.named('runServer') {
+    dependsOn tasks.compileSelftestJava
+    classpath(sourceSets.selftest.output)
+    systemProperty('amu.selftest', selftest.toString())
+    workingDir = file("runs/${minecraft_version}/server")
+    if (selftest) {
+        args('nogui')
+    }
+    doFirst {
+        workingDir.mkdirs()
+        if (selftest) {
+            def dir = workingDir
+            new File(dir, 'eula.txt').text = 'eula=true\n'
+            new File(dir, 'server.properties').text = [
+                    'online-mode=false',
+                    'level-type=FLAT',
+                    'level-name=selftest',
+                    'generate-structures=false',
+                    'spawn-protection=0',
+                    'max-tick-time=-1',
+                    'spawn-monsters=false',
+                    'spawn-animals=false',
+                    'spawn-npcs=false',
+                    'server-port=25599'
+            ].join('\n') + '\n'
+            def config = new File(dir, 'config')
+            config.mkdirs()
+            new File(config, 'amu.json').bytes = file('src/selftest/resources/amu.json').bytes
+            project.delete(new File(dir, 'selftest'))
+        }
+    }
+}
+
+tasks.named('runClient') {
+    workingDir = file("runs/${minecraft_version}/client")
+    doFirst { workingDir.mkdirs() }
+}
+
+def changelogFile = rootProject.file('CHANGELOG.md')
+def changelogSection = changelogFile.text.split('(?m)^## ')[1].readLines().drop(1).join('\n').trim()
+
+publishMods {
+    file = tasks.named('reobfReleaseJar', org.gradle.jvm.tasks.Jar).flatMap { it.archiveFile }
+    version = "${project.version}+forge"
+    displayName = "[${minecraft_version}] ${mod_name} ${mod_version} (forge)"
+    changelog = changelogSection
+    type = snapshot ? BETA : STABLE
+    modLoaders.add('forge')
+    curseforge {
+        projectId = curseforge_project_id
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        minecraftVersions.add(minecraft_version)
+        javaVersions.add(JavaVersion.VERSION_1_8)
+        clientRequired = false
+        serverRequired = true
+    }
+    def modrinthId = providers.environmentVariable('MODRINTH_ID').getOrNull()
+    if (modrinthId != null) {
+        modrinth {
+            projectId = modrinthId
+            accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+            minecraftVersions.add(minecraft_version)
+        }
+    }
+}
