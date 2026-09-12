@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.network.chat.TextComponent;
 
 public record TeleportDestination(ResourceKey<Level> dimension, BlockPos pos, Optional<Float> yRot, Optional<Float> xRot, @Nullable UUID playerId) {
     public TeleportDestination withPos(BlockPos newPos) {
@@ -15,11 +16,11 @@ public record TeleportDestination(ResourceKey<Level> dimension, BlockPos pos, Op
     }
 
     public Outcome allow() {
-        return new Outcome(this, Component.empty(), false);
+        return new Outcome(this, new TextComponent(""), false);
     }
 
     public Outcome replace(TeleportDestination newDestination) {
-        return new Outcome(newDestination, Component.empty(), false);
+        return new Outcome(newDestination, new TextComponent(""), false);
     }
 
     public Outcome deny(Component reason) {

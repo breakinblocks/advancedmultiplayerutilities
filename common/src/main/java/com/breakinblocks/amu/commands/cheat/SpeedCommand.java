@@ -18,6 +18,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class SpeedCommand implements AMUCommand {
     private static final UUID SPEED_BOOST = UUID.nameUUIDFromBytes(AMU.id("speed_boost").toString().getBytes(StandardCharsets.UTF_8));
@@ -68,8 +69,8 @@ public final class SpeedCommand implements AMUCommand {
         } else {
             message = Translations.translatable("amu.speed.none", target.getDisplayName());
         }
-        source.sendSuccess(() -> message, false);
-        if (!source.isPlayer() || source.getPlayer() != target) {
+        source.sendSuccess(message, false);
+        if (!CommandUtil.isPlayer(source) || CommandUtil.player(source) != target) {
             target.displayClientMessage(message, false);
         }
     }

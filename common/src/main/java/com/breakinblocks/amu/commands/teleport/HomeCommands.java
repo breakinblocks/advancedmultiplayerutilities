@@ -25,6 +25,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.Set;
+import net.minecraft.network.chat.TextComponent;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class HomeCommands implements AMUCommand {
     public HomeCommands() {
@@ -61,7 +63,7 @@ public final class HomeCommands implements AMUCommand {
     }
 
     private static Set<String> homeNames(CommandContext<CommandSourceStack> context) {
-        ServerPlayer player = context.getSource().getPlayer();
+        ServerPlayer player = CommandUtil.player(context.getSource());
         if (player == null) {
             return Set.of();
         }
@@ -104,13 +106,13 @@ public final class HomeCommands implements AMUCommand {
     private static int listHomes(CommandSourceStack source, GameProfile profile) {
         return PlayerDataStore.getOrCreate(source.getServer(), profile.getId()).map(data -> {
             if (data.homes().names().isEmpty()) {
-                source.sendSuccess(() -> Translations.translatable("amu.none"), false);
+                source.sendSuccess(Translations.translatable("amu.none"), false);
                 return 1;
             }
-            source.sendSuccess(() -> Translations.translatable("amu.home.list_header", profile.getName()).withStyle(ChatFormatting.GOLD), false);
-            source.sendSuccess(() -> Component.literal("---").withStyle(ChatFormatting.GOLD), false);
-            TeleportPos origin = new TeleportPos(source.getLevel().dimension(), BlockPos.containing(source.getPosition()));
-            data.homes().entries().forEach(entry -> source.sendSuccess(() -> destinationLine(source, entry, origin), false));
+            source.sendSuccess(Translations.translatable("amu.home.list_header", profile.getName()).withStyle(ChatFormatting.GOLD), false);
+            source.sendSuccess(new TextComponent("---").withStyle(ChatFormatting.GOLD), false);
+            TeleportPos origin = new TeleportPos(source.getLevel().dimension(), new BlockPos(source.getPosition()));
+            data.homes().entries().forEach(entry -> source.sendSuccess(destinationLine(source, entry, origin), false));
             return 1;
         }).orElseGet(() -> {
             source.sendFailure(Translations.translatable("amu.player.unknown", profile.getName()));
@@ -120,7 +122,7 @@ public final class HomeCommands implements AMUCommand {
 
     static MutableComponent destinationLine(CommandSourceStack source, SavedTeleportManager.Entry entry, TeleportPos origin) {
         MutableComponent line = Translations.translatable("amu.destination.line",
-                Component.literal(entry.name()).withStyle(ChatFormatting.AQUA), entry.destination().distanceString(origin));
+                new TextComponent(entry.name()).withStyle(ChatFormatting.AQUA), entry.destination().distanceString(origin));
         if (source.hasPermission(2)) {
             line.withStyle(Style.EMPTY
                     .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/execute in " + entry.destination().dimension().location() + " run tp @s " + entry.destination().posAsString()))

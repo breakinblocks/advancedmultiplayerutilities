@@ -8,7 +8,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.Nullable;
@@ -23,7 +23,7 @@ public final class ForgeItemTransferService implements ItemTransferService {
         if (blockEntity == null) {
             return null;
         }
-        return blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, side).resolve().orElse(null);
+        return blockEntity.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, side).resolve().orElse(null);
     }
 
     @Override
@@ -86,11 +86,11 @@ public final class ForgeItemTransferService implements ItemTransferService {
                 }
                 int reserved = current.getCount() - original.get(slot).getCount();
                 int requested = Math.min(stack.getMaxStackSize(), remaining + reserved);
-                ItemStack rejected = handler.insertItem(slot, stack.copyWithCount(requested), true);
+                ItemStack rejected = handler.insertItem(slot, ContainerTransfer.withCount(stack, requested), true);
                 int accepted = Math.min(remaining, requested - rejected.getCount() - reserved);
                 accepted = Math.min(accepted, Math.min(handler.getSlotLimit(slot), stack.getMaxStackSize()) - current.getCount());
                 if (accepted > 0) {
-                    planned.set(slot, stack.copyWithCount(current.getCount() + accepted));
+                    planned.set(slot, ContainerTransfer.withCount(stack, current.getCount() + accepted));
                     remaining -= accepted;
                 }
             }
@@ -105,7 +105,7 @@ public final class ForgeItemTransferService implements ItemTransferService {
         try {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 int added = planned.get(slot).getCount() - original.get(slot).getCount();
-                if (added > 0 && !handler.insertItem(slot, planned.get(slot).copyWithCount(added), false).isEmpty()) {
+                if (added > 0 && !handler.insertItem(slot, ContainerTransfer.withCount(planned.get(slot), added), false).isEmpty()) {
                     return false;
                 }
             }

@@ -16,6 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.network.chat.TextComponent;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class NearCommand implements AMUCommand {
     private static final int DEFAULT_RADIUS = 200;
@@ -45,10 +47,10 @@ public final class NearCommand implements AMUCommand {
     private static int show(CommandSourceStack source, ServerPlayer target, int requestedRadius) {
         int radius = requestedRadius;
         boolean admin = source.hasPermission(2);
-        if (!admin && source.isPlayer()) {
-            int max = Permissions.getInt(source.getPlayer(), DEFAULT_MAX_RADIUS, "amu.near.max_radius");
+        if (!admin && CommandUtil.isPlayer(source)) {
+            int max = Permissions.getInt(CommandUtil.player(source), DEFAULT_MAX_RADIUS, "amu.near.max_radius");
             if (radius > max) {
-                source.sendSuccess(() -> Translations.translatable("amu.near.limit_radius", max).withStyle(ChatFormatting.GOLD), false);
+                source.sendSuccess(Translations.translatable("amu.near.limit_radius", max).withStyle(ChatFormatting.GOLD), false);
                 radius = max;
             }
         }
@@ -56,15 +58,15 @@ public final class NearCommand implements AMUCommand {
         int radiusSquared = radius * radius;
         List<ServerPlayer> nearby = target.getServer().getPlayerList().getPlayers().stream()
                 .filter(other -> other != target)
-                .filter(other -> other.level() == target.level())
+                .filter(other -> other.getLevel() == target.getLevel())
                 .filter(other -> admin || !VanishManager.isVanished(other.getUUID()))
                 .filter(other -> other.distanceToSqr(target) < radiusSquared)
                 .sorted(Comparator.comparingDouble(other -> other.distanceToSqr(target)))
                 .toList();
-        source.sendSuccess(() -> Translations.translatable("amu.near.players_within", nearby.size(), finalRadius).withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(Translations.translatable("amu.near.players_within", nearby.size(), finalRadius).withStyle(ChatFormatting.YELLOW), false);
         for (ServerPlayer other : nearby) {
             String distance = String.format("%.2f", other.distanceTo(target));
-            source.sendSuccess(() -> Component.literal("• ").append(other.getDisplayName()).append(" - " + distance + "m").withStyle(ChatFormatting.AQUA), false);
+            source.sendSuccess(new TextComponent("• ").append(other.getDisplayName()).append(" - " + distance + "m").withStyle(ChatFormatting.AQUA), false);
         }
         return 1;
     }

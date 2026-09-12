@@ -40,7 +40,7 @@ public final class DeathCommands implements AMUCommand {
                 player.displayClientMessage(Translations.translatable("amu.death.none").withStyle(ChatFormatting.RED), false);
                 return 0;
             }
-            String where = death.dimension().equals(player.level().dimension()) ? death.posAsString() : death.dimensionLabel() + " " + death.posAsString();
+            String where = death.dimension().equals(player.getLevel().dimension()) ? death.posAsString() : death.dimensionLabel() + " " + death.posAsString();
             player.displayClientMessage(Translations.translatable("amu.death.point", where, TimeFormat.ago(data.lastDeathTime())).withStyle(ChatFormatting.GOLD), false);
             return 1;
         }).orElse(0);

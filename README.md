@@ -1,12 +1,12 @@
 # Advanced Multiplayer Utilities
 
-Server utility commands for Minecraft 1.20.1 on Forge and Fabric: homes, warps, spawn, back, random teleport, teleport requests, kits, moderation, nicknames, AFK, private messaging, per-player time and weather, inventory backups and more.
+Server utility commands for Minecraft 1.18.2 on Forge and Fabric: homes, warps, spawn, back, random teleport, teleport requests, kits, moderation, nicknames, AFK, private messaging, per-player time and weather, inventory backups and more.
 
 Mod id `amu`.
 
 ## Build
 
-Requires Java 17. This branch targets Forge 47.4.23 and Fabric API 0.92.12+1.20.1. The `1.21.1` and `26.1.2` branches carry the newer ports.
+Requires Java 17. This branch targets Forge 40.3.12 and Fabric API 0.77.0+1.18.2. The `1.20.1`, `1.21.1` and `26.1.2` branches carry the newer ports.
 
 ```bash
 ./gradlew build            # jars in forge/build/libs and fabric/build/libs
@@ -15,6 +15,8 @@ Requires Java 17. This branch targets Forge 47.4.23 and Fabric API 0.92.12+1.20.
 ```
 
 The Forge jar in `forge/build/libs` is already reobfuscated to SRG names; `publishMods` uploads that jar.
+
+Messages are resolved on the server from the bundled English strings, so vanilla clients see readable text; keys that AMU does not define (vanilla ones) are still sent as translatable components.
 
 ## Tests
 

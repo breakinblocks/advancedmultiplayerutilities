@@ -52,7 +52,7 @@ public final class SpawnCommands implements AMUCommand {
         if (data == null) {
             return 0;
         }
-        String override = AMUConfig.get().teleportation.spawn.dimensionOverrides.get(player.level().dimension().location().toString());
+        String override = AMUConfig.get().teleportation.spawn.dimensionOverrides.get(player.getLevel().dimension().location().toString());
         if (override != null) {
             Optional<TeleportPos> warp = WorldData.warps().get(override);
             if (warp.isPresent()) {
@@ -88,7 +88,7 @@ public final class SpawnCommands implements AMUCommand {
         if (respawn != null) {
             Optional<Vec3> spawn = Player.findRespawnPositionAndUseSpawnBlock(level, respawn, player.getRespawnAngle(), player.isRespawnForced(), true);
             if (spawn.isPresent()) {
-                target = new TeleportPos(level.dimension(), BlockPos.containing(spawn.get()), player.getRespawnAngle(), 0.0F);
+                target = new TeleportPos(level.dimension(), new BlockPos(spawn.get()), player.getRespawnAngle(), 0.0F);
             }
         }
         if (target == null) {

@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.stream.Stream;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class MuteCommands implements AMUCommand {
     public MuteCommands() {
@@ -69,8 +70,8 @@ public final class MuteCommands implements AMUCommand {
                 player.displayClientMessage(message, false);
             }
         }
-        if (!source.isPlayer()) {
-            source.sendSuccess(() -> message, true);
+        if (!CommandUtil.isPlayer(source)) {
+            source.sendSuccess(message, true);
         }
     }
 }

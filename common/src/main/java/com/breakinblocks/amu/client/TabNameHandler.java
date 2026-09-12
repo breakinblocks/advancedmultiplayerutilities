@@ -8,6 +8,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextComponent;
 
 public final class TabNameHandler {
     private TabNameHandler() {
@@ -22,11 +23,11 @@ public final class TabNameHandler {
         if (info == null) {
             return;
         }
-        MutableComponent component = Component.empty();
+        MutableComponent component = new TextComponent("");
         if (payload.recording() != PlayerData.RecordingStatus.NONE) {
-            component.append(Component.literal("⏺").withStyle(payload.recording().style()));
+            component.append(new TextComponent("⏺").withStyle(payload.recording().style()));
         }
-        MutableComponent name = Component.literal(payload.nickname().isEmpty() ? payload.name() : payload.nickname());
+        MutableComponent name = new TextComponent(payload.nickname().isEmpty() ? payload.name() : payload.nickname());
         if (payload.afk()) {
             name.withStyle(ChatFormatting.GRAY);
         }

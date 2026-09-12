@@ -5,6 +5,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.network.chat.Component;
 
 import java.util.Map;
+import net.minecraft.network.chat.TextComponent;
 
 public record DurationInfo(Component description, long until) {
     public static final DurationInfo INDEFINITE = new DurationInfo(Translations.translatable("amu.duration.indefinite"), -1L);
@@ -36,7 +37,7 @@ public record DurationInfo(Component description, long until) {
             throw INVALID_FORMAT.create();
         }
         long millis = Math.max(0L, (long) (number * multiplier));
-        return new DurationInfo(Component.literal(TimeFormat.pretty(millis / 1000L)), System.currentTimeMillis() + millis);
+        return new DurationInfo(new TextComponent(TimeFormat.pretty(millis / 1000L)), System.currentTimeMillis() + millis);
     }
 
     public static long parseSeconds(String text) throws CommandSyntaxException {

@@ -6,7 +6,6 @@ import com.breakinblocks.amu.api.TeleportResult;
 import com.breakinblocks.amu.teleport.DimensionFilter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -22,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.core.Registry;
 
 public final class TeleportPos {
     private final ResourceKey<Level> dimension;
@@ -51,12 +51,12 @@ public final class TeleportPos {
 
     public static TeleportPos of(Entity entity) {
         UUID owner = entity instanceof Player player ? player.getUUID() : null;
-        return new TeleportPos(entity.level().dimension(), entity.blockPosition(), entity.getYRot(), entity.getXRot(), owner);
+        return new TeleportPos(entity.getLevel().dimension(), entity.blockPosition(), entity.getYRot(), entity.getXRot(), owner);
     }
 
     public static TeleportPos read(CompoundTag tag, @Nullable UUID playerId) {
         ResourceLocation dim = ResourceLocation.tryParse(tag.getString("dim"));
-        ResourceKey<Level> key = dim == null ? Level.OVERWORLD : ResourceKey.create(Registries.DIMENSION, dim);
+        ResourceKey<Level> key = dim == null ? Level.OVERWORLD : ResourceKey.create(Registry.DIMENSION_REGISTRY, dim);
         BlockPos pos = new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
         Float yaw = tag.contains("yaw", Tag.TAG_FLOAT) ? tag.getFloat("yaw") : null;
         Float pitch = tag.contains("pitch", Tag.TAG_FLOAT) ? tag.getFloat("pitch") : null;
@@ -157,7 +157,7 @@ public final class TeleportPos {
         if (!DimensionFilter.isAllowedTo(dimension)) {
             return TeleportResult.NOT_TO_HERE;
         }
-        if (!DimensionFilter.isAllowedFrom(player.level().dimension())) {
+        if (!DimensionFilter.isAllowedFrom(player.getLevel().dimension())) {
             return TeleportResult.NOT_FROM_HERE;
         }
         return TeleportResult.SUCCESS;

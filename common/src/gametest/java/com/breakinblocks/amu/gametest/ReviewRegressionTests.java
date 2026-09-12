@@ -25,14 +25,14 @@ public final class ReviewRegressionTests {
             var profile=new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"regression_vanished");
             var joining=new net.minecraft.server.level.ServerPlayer(viewer.server(),helper.getLevel(),profile);
             var connection=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-            var embedded=new io.netty.channel.embedded.EmbeddedChannel(connection);
+            var embedded=TestPlayer.vanillaChannel(connection);
             var persisted = new com.breakinblocks.amu.data.PlayerData(profile.getId(), profile.getName());
             persisted.setVanished(true);
             persisted.saveIfChanged();
             channel(viewer).outboundMessages().clear();
             viewer.server().getPlayerList().placeNewPlayer(connection,joining);
             TestCleanup.attach(helper).onFinish(() -> {viewer.server().getPlayerList().remove(joining);embedded.outboundMessages().clear();});
-            boolean leaked=channel(viewer).outboundMessages().stream().anyMatch(packet -> packet instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket p && p.content().getString().contains("regression_vanished") && p.content().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("multiplayer.player.joined"));
+            boolean leaked=channel(viewer).outboundMessages().stream().anyMatch(packet -> packet instanceof net.minecraft.network.protocol.game.ClientboundChatPacket p && p.getMessage().getString().contains("regression_vanished") && p.getMessage() instanceof net.minecraft.network.chat.TranslatableComponent t && t.getKey().equals("multiplayer.player.joined"));
             Check.isFalse(helper,leaked,"Vanished login is hidden from ordinary viewers");
             helper.succeed();
         });
@@ -53,7 +53,7 @@ public final class ReviewRegressionTests {
             }
             helper.runAfterDelay(5, () -> {
                 boolean delivered = channel(receiver).outboundMessages().stream().anyMatch(packet ->
-                    packet instanceof net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket p && p.message().getString().contains("regression_mute_bypass"));
+                    packet instanceof net.minecraft.network.protocol.game.ClientboundChatPacket p && p.getMessage().getString().contains("regression_mute_bypass"));
                 Check.isFalse(helper,delivered,"Muted vanilla message must not be delivered");
                 helper.succeed();
             });

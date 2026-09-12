@@ -107,8 +107,8 @@ public final class TpaTests {
         TeleportRequests.Request fresh = TeleportRequests.create(source.id(), target.id(), false);
         TeleportRequests.Request stale = TeleportRequests.create(target.id(), source.id(), false, System.currentTimeMillis() - timeout - 1000L);
         helper.succeedWhen(() -> {
-            helper.assertTrue(TeleportRequests.get(stale.id()).isEmpty(), "stale request should expire");
-            helper.assertTrue(TeleportRequests.get(fresh.id()).isPresent(), "fresh request should remain");
+            Check.assertTrue(helper, TeleportRequests.get(stale.id()).isEmpty(), "stale request should expire");
+            Check.assertTrue(helper, TeleportRequests.get(fresh.id()).isPresent(), "fresh request should remain");
             TeleportRequests.remove(fresh.id());
         });
     }

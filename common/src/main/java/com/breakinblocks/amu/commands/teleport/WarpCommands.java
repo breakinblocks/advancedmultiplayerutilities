@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class WarpCommands implements AMUCommand {
     public WarpCommands() {
@@ -34,7 +35,7 @@ public final class WarpCommands implements AMUCommand {
         return List.of(
                 Commands.literal("warp")
                         .then(Commands.argument("name", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(visibleWarps(context.getSource().getPlayer()), builder))
+                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(visibleWarps(CommandUtil.player(context.getSource())), builder))
                                 .executes(context -> warp(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
                 Commands.literal("setwarp").requires(source -> source.hasPermission(2))
                         .then(Commands.argument("name", StringArgumentType.greedyString())
@@ -78,15 +79,15 @@ public final class WarpCommands implements AMUCommand {
     }
 
     private static int listWarps(CommandSourceStack source) {
-        ServerPlayer player = source.getPlayer();
+        ServerPlayer player = CommandUtil.player(source);
         List<String> names = visibleWarps(player);
         if (names.isEmpty()) {
-            source.sendSuccess(() -> Translations.translatable("amu.none"), false);
+            source.sendSuccess(Translations.translatable("amu.none"), false);
             return 1;
         }
-        TeleportPos origin = new TeleportPos(source.getLevel().dimension(), BlockPos.containing(source.getPosition()));
+        TeleportPos origin = new TeleportPos(source.getLevel().dimension(), new BlockPos(source.getPosition()));
         WorldData.warps().entries().filter(entry -> names.contains(entry.name()))
-                .forEach(entry -> source.sendSuccess(() -> HomeCommands.destinationLine(source, entry, origin), false));
+                .forEach(entry -> source.sendSuccess(HomeCommands.destinationLine(source, entry, origin), false));
         return 1;
     }
 }

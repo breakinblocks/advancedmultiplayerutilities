@@ -94,7 +94,7 @@ public final class OfflineTeleportCommand implements AMUCommand {
             NbtIo.writeCompressed(tag, temp.toFile());
             Util.safeReplaceFile(datFile, temp, playerDir.resolve(uuid + ".dat_old"));
             String formatted = String.format(Locale.ROOT, "[%.2f, %.2f, %.2f]", target.x, target.y, target.z);
-            source.sendSuccess(() -> Translations.translatable("amu.tp_offline.moved", uuid.toString(), formatted, level.dimension().location().toString()), true);
+            source.sendSuccess(Translations.translatable("amu.tp_offline.moved", uuid.toString(), formatted, level.dimension().location().toString()), true);
             return 1;
         } catch (IOException e) {
             source.sendFailure(Translations.translatable("amu.tp_offline.failed", e.getMessage()).withStyle(ChatFormatting.RED));

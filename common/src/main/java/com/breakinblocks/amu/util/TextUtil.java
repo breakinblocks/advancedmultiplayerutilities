@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import net.minecraft.network.chat.TextComponent;
 
 public final class TextUtil {
     private TextUtil() {
@@ -27,7 +28,7 @@ public final class TextUtil {
     }
 
     public static MutableComponent colored(String text) {
-        MutableComponent result = Component.empty();
+        MutableComponent result = new TextComponent("");
         Style style = Style.EMPTY;
         StringBuilder buffer = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
@@ -36,7 +37,7 @@ public final class TextUtil {
                 ChatFormatting format = ChatFormatting.getByCode(text.charAt(i + 1));
                 if (format != null) {
                     if (!buffer.isEmpty()) {
-                        result.append(Component.literal(buffer.toString()).withStyle(style));
+                        result.append(new TextComponent(buffer.toString()).withStyle(style));
                         buffer.setLength(0);
                     }
                     style = format == ChatFormatting.RESET ? Style.EMPTY : style.applyFormat(format);
@@ -47,7 +48,7 @@ public final class TextUtil {
             buffer.append(c);
         }
         if (!buffer.isEmpty()) {
-            result.append(Component.literal(buffer.toString()).withStyle(style));
+            result.append(new TextComponent(buffer.toString()).withStyle(style));
         }
         return result;
     }

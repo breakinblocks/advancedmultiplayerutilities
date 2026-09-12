@@ -45,7 +45,7 @@ public final class PlaytimeCommand implements AMUCommand {
     private static int show(CommandSourceStack source, String name, UUID uuid) {
         long ticks = Leaderboard.statsFor(source.getServer(), uuid).getValue(Stats.CUSTOM.get(Stats.PLAY_TIME));
         String formatted = TimeFormat.ticksToPlaytime(ticks);
-        source.sendSuccess(() -> Translations.translatable("amu.playtime.line", name, formatted).withStyle(ChatFormatting.AQUA), false);
+        source.sendSuccess(Translations.translatable("amu.playtime.line", name, formatted).withStyle(ChatFormatting.AQUA), false);
         return 1;
     }
 }

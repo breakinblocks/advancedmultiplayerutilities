@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class RulesCommand implements AMUCommand {
     public RulesCommand() {
@@ -41,17 +42,17 @@ public final class RulesCommand implements AMUCommand {
             source.sendFailure(Translations.translatable("amu.rules.no_such_page", page));
             return 0;
         }
-        ServerPlayer player = source.getPlayer();
-        source.sendSuccess(() -> Translations.translatable("amu.rules.header", page, pages.size()).withStyle(ChatFormatting.GOLD), false);
+        ServerPlayer player = CommandUtil.player(source);
+        source.sendSuccess(Translations.translatable("amu.rules.header", page, pages.size()).withStyle(ChatFormatting.GOLD), false);
         for (String line : pages.get(page - 1)) {
-            source.sendSuccess(() -> TextUtil.formatted(line, source.getServer(), player), false);
+            source.sendSuccess(TextUtil.formatted(line, source.getServer(), player), false);
         }
         if (page < pages.size()) {
             int next = page + 1;
             Style style = Style.EMPTY.withColor(ChatFormatting.AQUA).withUnderlined(true)
                     .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, CommandNames.action("rules " + next)))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Translations.translatable("amu.rules.next_page_hover", next)));
-            source.sendSuccess(() -> Translations.translatable("amu.rules.next_page").withStyle(style), false);
+            source.sendSuccess(Translations.translatable("amu.rules.next_page").withStyle(style), false);
         }
         return 1;
     }

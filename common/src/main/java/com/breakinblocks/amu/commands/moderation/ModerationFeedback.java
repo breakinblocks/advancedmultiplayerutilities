@@ -4,6 +4,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 final class ModerationFeedback {
     private ModerationFeedback() {
@@ -15,8 +16,8 @@ final class ModerationFeedback {
                 player.displayClientMessage(message, false);
             }
         }
-        if (!source.isPlayer()) {
-            source.sendSuccess(() -> message, true);
+        if (!CommandUtil.isPlayer(source)) {
+            source.sendSuccess(message, true);
         }
     }
 }

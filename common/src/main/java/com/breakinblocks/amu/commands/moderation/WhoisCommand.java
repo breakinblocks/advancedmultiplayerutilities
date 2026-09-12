@@ -22,6 +22,7 @@ import net.minecraft.stats.Stats;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.TextComponent;
 
 public final class WhoisCommand implements AMUCommand {
     @Override
@@ -103,6 +104,6 @@ public final class WhoisCommand implements AMUCommand {
     }
 
     private static void line(CommandSourceStack source, String key, String value) {
-        source.sendSuccess(() -> Translations.translatable(key).withStyle(ChatFormatting.AQUA).append(Component.literal(": ").withStyle(ChatFormatting.GRAY)).append(Component.literal(value).withStyle(ChatFormatting.WHITE)), false);
+        source.sendSuccess(Translations.translatable(key).withStyle(ChatFormatting.AQUA).append(new TextComponent(": ").withStyle(ChatFormatting.GRAY)).append(new TextComponent(value).withStyle(ChatFormatting.WHITE)), false);
     }
 }

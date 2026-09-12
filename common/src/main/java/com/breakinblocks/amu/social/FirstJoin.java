@@ -10,6 +10,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.Util;
 
 public final class FirstJoin {
     private FirstJoin() {
@@ -31,11 +33,11 @@ public final class FirstJoin {
             }, () -> AMU.LOGGER.warn("First-join kit '{}' does not exist", kitName));
         }
         if (config.broadcast) {
-            server.getPlayerList().broadcastSystemMessage(Translations.translatable("amu.first_join.welcome", player.getDisplayName()).withStyle(ChatFormatting.GOLD), false);
+            server.getPlayerList().broadcastMessage(Translations.translatable("amu.first_join.welcome", player.getDisplayName()).withStyle(ChatFormatting.GOLD), ChatType.SYSTEM, Util.NIL_UUID);
         }
         for (String command : config.commands) {
             String resolved = command.replace("{player}", player.getGameProfile().getName());
-            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), resolved);
+            server.getCommands().performCommand(server.createCommandSourceStack(), resolved);
         }
     }
 }

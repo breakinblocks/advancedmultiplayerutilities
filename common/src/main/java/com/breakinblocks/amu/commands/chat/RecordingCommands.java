@@ -15,6 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.Util;
 
 public final class RecordingCommands implements AMUCommand {
     public RecordingCommands() {
@@ -49,7 +51,7 @@ public final class RecordingCommands implements AMUCommand {
                     ? (enabling ? "amu.status.start_record" : "amu.status.stop_record")
                     : (enabling ? "amu.status.start_stream" : "amu.status.stop_stream");
             Component message = player.getDisplayName().copy().withStyle(ChatFormatting.YELLOW).append(" ").append(Translations.translatable(key));
-            player.getServer().getPlayerList().broadcastSystemMessage(message, false);
+            player.getServer().getPlayerList().broadcastMessage(message, ChatType.SYSTEM, Util.NIL_UUID);
             data.sendTabName(player.getServer());
             return 1;
         }).orElse(0);

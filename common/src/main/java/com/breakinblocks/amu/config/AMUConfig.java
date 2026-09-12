@@ -9,7 +9,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -22,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.core.Registry;
 
 public final class AMUConfig {
     private static final Gson GSON = new GsonBuilder()
@@ -181,7 +181,7 @@ public final class AMUConfig {
                 return Optional.empty();
             }
             ResourceLocation id = ResourceLocation.tryParse(costItem);
-            return id == null ? Optional.empty() : BuiltInRegistries.ITEM.getOptional(id);
+            return id == null ? Optional.empty() : Registry.ITEM.getOptional(id);
         }
     }
 

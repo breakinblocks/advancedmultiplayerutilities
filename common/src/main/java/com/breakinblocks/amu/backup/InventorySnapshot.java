@@ -68,7 +68,7 @@ public final class InventorySnapshot {
             ender.add(player.getEnderChestInventory().getItem(i).copy());
         }
         return new InventorySnapshot(time, reason, label, player.getGameProfile().getName(),
-                player.level().dimension().location().toString(), player.getBlockX(), player.getBlockY(), player.getBlockZ(),
+                player.getLevel().dimension().location().toString(), player.getBlockX(), player.getBlockY(), player.getBlockZ(),
                 main, armor, player.getInventory().offhand.get(0).copy(), ender,
                 player.experienceLevel, player.experienceProgress, player.totalExperience);
     }

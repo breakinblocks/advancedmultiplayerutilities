@@ -26,7 +26,10 @@ public final class AMUForgeNetwork {
         CHANNEL.messageBuilder(UpdateTabNamePayload.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(UpdateTabNamePayload::write)
                 .decoder(UpdateTabNamePayload::read)
-                .consumerMainThread((payload, context) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AMUForgeClient.handleTabName(payload)))
+                .consumer((payload, context) -> {
+                    context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AMUForgeClient.handleTabName(payload)));
+                    context.get().setPacketHandled(true);
+                })
                 .add();
     }
 

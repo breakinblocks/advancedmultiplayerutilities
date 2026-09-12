@@ -101,7 +101,7 @@ public final class Kit {
                 ItemEntity dropped = player.drop(copy, false);
                 if (dropped != null) {
                     dropped.setNoPickUpDelay();
-                    dropped.setTarget(player.getUUID());
+                    dropped.setOwner(player.getUUID());
                 }
             }
         }

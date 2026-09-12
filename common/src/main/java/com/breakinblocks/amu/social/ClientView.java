@@ -69,7 +69,7 @@ public final class ClientView {
     }
 
     public static void sendTime(ServerPlayer player, PlayerData data) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         if (data.clientTime() < 0L) {
             boolean cycle = level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT);
             player.connection.send(new ClientboundSetTimePacket(level.getGameTime(), level.getDayTime(), cycle));
@@ -79,7 +79,7 @@ public final class ClientView {
     }
 
     public static void sendWeather(ServerPlayer player, PlayerData data) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         boolean rain;
         boolean thunder;
         switch (data.clientWeather()) {

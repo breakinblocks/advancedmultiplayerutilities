@@ -13,6 +13,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.Util;
 
 public final class AfkTracker {
     private static final Map<UUID, Vec3> LAST_POSITIONS = new HashMap<>();
@@ -88,7 +90,7 @@ public final class AfkTracker {
         data.sendTabName(player.getServer());
         if (AMUConfig.get().misc.afk.broadcast) {
             Component message = Translations.translatable(afk ? "amu.afk.now_afk" : "amu.afk.no_longer_afk", player.getDisplayName()).withStyle(ChatFormatting.GRAY);
-            player.getServer().getPlayerList().broadcastSystemMessage(message, false);
+            player.getServer().getPlayerList().broadcastMessage(message, ChatType.SYSTEM, Util.NIL_UUID);
         } else {
             player.displayClientMessage(Translations.translatable(afk ? "amu.afk.you_are_afk" : "amu.afk.you_are_back").withStyle(ChatFormatting.GRAY), true);
         }

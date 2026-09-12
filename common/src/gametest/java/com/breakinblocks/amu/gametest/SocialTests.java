@@ -34,9 +34,9 @@ public final class SocialTests {
         helper.runAfterDelay(3, () -> {
             data.setLastActivity(System.currentTimeMillis() - 5000L);
             helper.succeedWhen(() -> {
-                helper.assertTrue(data.isAfk(), "idle player should be marked AFK");
+                Check.assertTrue(helper, data.isAfk(), "idle player should be marked AFK");
                 AfkTracker.onActivity(player.player());
-                helper.assertFalse(data.isAfk(), "activity clears AFK");
+                Check.assertFalse(helper, data.isAfk(), "activity clears AFK");
             });
         });
     }

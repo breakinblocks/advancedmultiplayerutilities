@@ -4,7 +4,11 @@ import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.GameProfileRepository;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelInitializer;
 import io.netty.channel.embedded.EmbeddedChannel;
+import io.netty.util.AttributeKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
@@ -14,12 +18,15 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
+import java.io.File;
+import java.lang.reflect.Field;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -40,10 +47,11 @@ public final class TestPlayer implements GameTestListener {
     public static TestPlayer join(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
+        ensureProfileCache(server);
         GameProfile profile = new GameProfile(UUID.randomUUID(), "amu_test_" + COUNTER.incrementAndGet());
         ServerPlayer player = new ServerPlayer(server, level, profile);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        EmbeddedChannel channel = new EmbeddedChannel(connection);
+        EmbeddedChannel channel = vanillaChannel(connection);
         server.getPlayerList().placeNewPlayer(connection, player);
         TestPlayer test = new TestPlayer(server, channel, player);
         TestInfoAccess.listen(helper, test);
@@ -52,6 +60,38 @@ public final class TestPlayer implements GameTestListener {
         player.setNoGravity(true);
         player.getInventory().clearContent();
         return test;
+    }
+
+    public static EmbeddedChannel vanillaChannel(Connection connection) {
+        EmbeddedChannel channel = new EmbeddedChannel(new ChannelInitializer<Channel>() {
+            @Override
+            protected void initChannel(Channel ch) {
+                ch.pipeline().addLast("packet_handler", connection);
+            }
+        });
+        channel.attr(AttributeKey.<String>valueOf("fml:netversion")).set("NONE");
+        return channel;
+    }
+
+    private static void ensureProfileCache(MinecraftServer server) {
+        if (server.getProfileCache() != null) {
+            return;
+        }
+        GameProfileRepository repository = (names, agent, callback) -> {
+        };
+        GameProfileCache cache = new GameProfileCache(repository, new File(server.getServerDirectory(), "usercache.json"));
+        for (Field field : MinecraftServer.class.getDeclaredFields()) {
+            if (field.getType() == GameProfileCache.class) {
+                try {
+                    field.setAccessible(true);
+                    field.set(server, cache);
+                    return;
+                } catch (IllegalAccessException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
+        throw new IllegalStateException("MinecraftServer has no GameProfileCache field");
     }
 
     public void respawn() {
@@ -102,7 +142,7 @@ public final class TestPlayer implements GameTestListener {
     }
 
     public void run(String command) {
-        server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), command);
+        server.getCommands().performCommand(player.createCommandSourceStack(), command);
     }
 
     public void give(int slot, ItemStack stack) {

@@ -7,6 +7,7 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.TextComponent;
 
 public final class CommandSpy {
     private CommandSpy() {
@@ -25,7 +26,7 @@ public final class CommandSpy {
         if (config.ignoredCommands.contains(root)) {
             return;
         }
-        Component line = Component.literal("[CS] ").append(executor.getDisplayName()).append(": /" + (command.startsWith("/") ? command.substring(1) : command)).withStyle(ChatFormatting.GRAY);
+        Component line = new TextComponent("[CS] ").append(executor.getDisplayName()).append(": /" + (command.startsWith("/") ? command.substring(1) : command)).withStyle(ChatFormatting.GRAY);
         for (ServerPlayer admin : executor.getServer().getPlayerList().getPlayers()) {
             if (admin == executor || !admin.hasPermissions(2)) {
                 continue;

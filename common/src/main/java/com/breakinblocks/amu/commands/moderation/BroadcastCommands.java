@@ -15,6 +15,10 @@ import net.minecraft.network.chat.MutableComponent;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.Util;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class BroadcastCommands implements AMUCommand {
     @Override
@@ -34,7 +38,7 @@ public final class BroadcastCommands implements AMUCommand {
                     .requires(source -> source.hasPermission(2))
                     .then(Commands.literal("next").executes(ctx -> {
                         Announcements.sendNext(ctx.getSource().getServer());
-                        ctx.getSource().sendSuccess(() -> Translations.translatable("amu.announcements.sent"), false);
+                        ctx.getSource().sendSuccess(Translations.translatable("amu.announcements.sent"), false);
                         return 1;
                     })));
         }
@@ -50,9 +54,9 @@ public final class BroadcastCommands implements AMUCommand {
 
     private static int send(CommandSourceStack source, String message) {
         AMUConfig.Broadcast config = AMUConfig.get().admin.broadcast;
-        MutableComponent line = Component.literal(config.prefix + " ").withStyle(TextUtil.styleFor(config.color))
-                .append(TextUtil.formatted(message, source.getServer(), source.getPlayer()));
-        source.getServer().getPlayerList().broadcastSystemMessage(line, false);
+        MutableComponent line = new TextComponent(config.prefix + " ").withStyle(TextUtil.styleFor(config.color))
+                .append(TextUtil.formatted(message, source.getServer(), CommandUtil.player(source)));
+        source.getServer().getPlayerList().broadcastMessage(line, ChatType.SYSTEM, Util.NIL_UUID);
         AMU.LOGGER.info("[Broadcast] {}: {}", source.getTextName(), message);
         return 1;
     }

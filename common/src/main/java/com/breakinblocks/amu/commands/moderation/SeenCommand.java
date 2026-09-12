@@ -47,20 +47,20 @@ public final class SeenCommand implements AMUCommand {
         ServerPlayer online = source.getServer().getPlayerList().getPlayer(profile.getId());
         boolean visibleOnline = online != null && (admin || !VanishManager.isVanished(profile.getId()));
         if (visibleOnline) {
-            source.sendSuccess(() -> Translations.translatable("amu.seen.online", profile.getName()).withStyle(ChatFormatting.GREEN), false);
+            source.sendSuccess(Translations.translatable("amu.seen.online", profile.getName()).withStyle(ChatFormatting.GREEN), false);
         } else {
             long logout = data.lastLogoutTime();
-            source.sendSuccess(() -> Translations.translatable("amu.seen.offline", profile.getName(), TimeFormat.dateTime(logout), TimeFormat.ago(logout)).withStyle(ChatFormatting.YELLOW), false);
+            source.sendSuccess(Translations.translatable("amu.seen.offline", profile.getName(), TimeFormat.dateTime(logout), TimeFormat.ago(logout)).withStyle(ChatFormatting.YELLOW), false);
         }
         long first = data.firstJoinTime();
-        source.sendSuccess(() -> Translations.translatable("amu.seen.first_join", TimeFormat.dateTime(first)).withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(Translations.translatable("amu.seen.first_join", TimeFormat.dateTime(first)).withStyle(ChatFormatting.GRAY), false);
         if (admin) {
             TeleportPos pos = online != null ? TeleportPos.of(online) : data.lastSeen();
             MutableComponent line = Translations.translatable("amu.seen.position", pos.dimensionLabel(), pos.posAsString()).withStyle(ChatFormatting.AQUA);
             line.withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA)
                     .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/execute in " + pos.dimension().location() + " run tp @s " + pos.posAsString()))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Translations.translatable("amu.click_to_teleport"))));
-            source.sendSuccess(() -> line, false);
+            source.sendSuccess(line, false);
         }
         return 1;
     }

@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.MenuType;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class InventoryCommands implements AMUCommand {
     public InventoryCommands() {
@@ -52,7 +53,7 @@ public final class InventoryCommands implements AMUCommand {
     }
 
     private static int enderChest(CommandSourceStack source, ServerPlayer target) {
-        ServerPlayer viewer = source.getPlayer();
+        ServerPlayer viewer = CommandUtil.player(source);
         if (viewer == null) {
             source.sendFailure(Translations.translatable("amu.enderchest.unable"));
             return 0;

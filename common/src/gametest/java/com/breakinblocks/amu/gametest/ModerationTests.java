@@ -83,8 +83,8 @@ public final class ModerationTests {
         WorldData.setMuteTimeout(player.id(), System.currentTimeMillis() + 500L);
         Check.isFalse(helper, ServerEvents.onChat(player.player(), "hello"), "muted chat blocked");
         helper.succeedWhen(() -> {
-            helper.assertFalse(data.isMuted(), "mute should expire");
-            helper.assertTrue(ServerEvents.onChat(player.player(), "hello again"), "chat allowed after expiry");
+            Check.assertFalse(helper, data.isMuted(), "mute should expire");
+            Check.assertTrue(helper, ServerEvents.onChat(player.player(), "hello again"), "chat allowed after expiry");
         });
     }
 

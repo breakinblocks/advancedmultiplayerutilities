@@ -50,7 +50,7 @@ public final class FreezeManager {
             if (level == null) {
                 continue;
             }
-            if (player.level() != level || player.position().distanceToSqr(target) > 0.01D) {
+            if (player.getLevel() != level || player.position().distanceToSqr(target) > 0.01D) {
                 float yaw = anchor.yRot() == null ? player.getYRot() : anchor.yRot();
                 float pitch = anchor.xRot() == null ? player.getXRot() : anchor.xRot();
                 player.teleportTo(level, target.x, target.y, target.z, yaw, pitch);

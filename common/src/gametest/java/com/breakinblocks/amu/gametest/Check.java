@@ -1,5 +1,6 @@
 package com.breakinblocks.amu.gametest;
 
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 import java.util.Objects;
@@ -34,6 +35,16 @@ public final class Check {
         if (!Objects.equals(expected, actual)) {
             helper.fail(what + ": expected " + expected + " but was " + actual);
         }
+    }
+
+    public static void assertTrue(GameTestHelper helper, boolean condition, String message) {
+        if (!condition) {
+            throw new GameTestAssertException(message);
+        }
+    }
+
+    public static void assertFalse(GameTestHelper helper, boolean condition, String message) {
+        assertTrue(helper, !condition, message);
     }
 
     public static void notNull(GameTestHelper helper, Object value, String what) {

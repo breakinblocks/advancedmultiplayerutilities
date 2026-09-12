@@ -38,6 +38,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
+import net.minecraft.network.chat.TextComponent;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class KitCommands implements AMUCommand {
     private static final DynamicCommandExceptionType UNKNOWN_PLAYER_ID = new DynamicCommandExceptionType(id -> Translations.translatable("amu.kit.unknown_player_id", id));
@@ -111,7 +113,7 @@ public final class KitCommands implements AMUCommand {
 
         LiteralArgumentBuilder<CommandSourceStack> giveMe = Commands.literal("give_me_kit")
                 .then(Commands.argument("name", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestKits(context.getSource().getPlayer(), builder))
+                        .suggests((context, builder) -> suggestKits(CommandUtil.player(context.getSource()), builder))
                         .executes(context -> give(context.getSource(), StringArgumentType.getString(context, "name"), List.of(context.getSource().getPlayerOrException()))));
         return List.of(kit, giveMe);
     }
@@ -128,7 +130,7 @@ public final class KitCommands implements AMUCommand {
     private static int createFromPlayer(CommandSourceStack source, String name, String cooldown, boolean hotbarOnly) throws CommandSyntaxException {
         long seconds = DurationInfo.parseSeconds(cooldown);
         KitManager.createFromPlayer(name, source.getPlayerOrException(), seconds, hotbarOnly);
-        source.sendSuccess(() -> Translations.translatable("amu.kit.created", name).withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(Translations.translatable("amu.kit.created", name).withStyle(ChatFormatting.YELLOW), false);
         return 1;
     }
 
@@ -136,57 +138,57 @@ public final class KitCommands implements AMUCommand {
         long seconds = DurationInfo.parseSeconds(cooldown);
         ServerPlayer player = source.getPlayerOrException();
         BlockHitResult hit = BlockUtil.focusedBlock(player, 5.5D).orElseThrow(KitManager.NOT_LOOKING_AT_BLOCK::create);
-        KitManager.createFromBlock(name, player.level(), hit.getBlockPos(), hit.getDirection(), seconds);
-        source.sendSuccess(() -> Translations.translatable("amu.kit.created", name).withStyle(ChatFormatting.YELLOW), false);
+        KitManager.createFromBlock(name, player.getLevel(), hit.getBlockPos(), hit.getDirection(), seconds);
+        source.sendSuccess(Translations.translatable("amu.kit.created", name).withStyle(ChatFormatting.YELLOW), false);
         return 1;
     }
 
     private static int delete(CommandSourceStack source, String name) throws CommandSyntaxException {
         KitManager.delete(name);
-        source.sendSuccess(() -> Translations.translatable("amu.kit.deleted", name).withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(Translations.translatable("amu.kit.deleted", name).withStyle(ChatFormatting.YELLOW), false);
         return 1;
     }
 
     private static int list(CommandSourceStack source) {
         Collection<Kit> kits = KitManager.all();
-        source.sendSuccess(() -> Translations.translatable("amu.kit.count", kits.size()).withStyle(ChatFormatting.AQUA), false);
-        kits.stream().sorted(Comparator.comparing(Kit::name)).forEach(kit -> source.sendSuccess(() -> Component.literal("• " + kit.name())
+        source.sendSuccess(Translations.translatable("amu.kit.count", kits.size()).withStyle(ChatFormatting.AQUA), false);
+        kits.stream().sorted(Comparator.comparing(Kit::name)).forEach(kit -> source.sendSuccess(new TextComponent("• " + kit.name())
                 .withStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, CommandNames.action("kit show " + kit.name())))), false));
         return 1;
     }
 
     private static int show(CommandSourceStack source, String name) throws CommandSyntaxException {
         Kit kit = KitManager.require(name);
-        source.sendSuccess(() -> Component.literal("-".repeat(40)).withStyle(ChatFormatting.GREEN), false);
-        source.sendSuccess(() -> Translations.translatable("amu.kit.name", Component.literal(kit.name()).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.AQUA), false);
+        source.sendSuccess(new TextComponent("-".repeat(40)).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(Translations.translatable("amu.kit.name", new TextComponent(kit.name()).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.AQUA), false);
         if (kit.cooldown() > 0L) {
-            source.sendSuccess(() -> Component.literal("  ").append(Translations.translatable("amu.kit.cooldown", Component.literal(TimeFormat.pretty(kit.cooldown())).withStyle(ChatFormatting.YELLOW))).withStyle(ChatFormatting.AQUA), false);
+            source.sendSuccess(new TextComponent("  ").append(Translations.translatable("amu.kit.cooldown", new TextComponent(TimeFormat.pretty(kit.cooldown())).withStyle(ChatFormatting.YELLOW))).withStyle(ChatFormatting.AQUA), false);
         } else if (kit.cooldown() == 0L) {
-            source.sendSuccess(() -> Component.literal("  ").append(Translations.translatable("amu.kit.cooldown.none")).withStyle(ChatFormatting.AQUA), false);
+            source.sendSuccess(new TextComponent("  ").append(Translations.translatable("amu.kit.cooldown.none")).withStyle(ChatFormatting.AQUA), false);
         } else {
-            source.sendSuccess(() -> Component.literal("  ").append(Translations.translatable("amu.kit.one_time")).withStyle(ChatFormatting.AQUA), false);
+            source.sendSuccess(new TextComponent("  ").append(Translations.translatable("amu.kit.one_time")).withStyle(ChatFormatting.AQUA), false);
         }
         if (kit.autoGrant()) {
-            source.sendSuccess(() -> Component.literal("  ").append(Translations.translatable("amu.kit.autogranted")).withStyle(ChatFormatting.AQUA), false);
+            source.sendSuccess(new TextComponent("  ").append(Translations.translatable("amu.kit.autogranted")).withStyle(ChatFormatting.AQUA), false);
         }
-        source.sendSuccess(() -> Component.literal("  ").append(Translations.translatable("amu.kit.items")).withStyle(ChatFormatting.AQUA), false);
+        source.sendSuccess(new TextComponent("  ").append(Translations.translatable("amu.kit.items")).withStyle(ChatFormatting.AQUA), false);
         for (ItemStack stack : kit.items()) {
-            source.sendSuccess(() -> Component.literal("  • ").withStyle(ChatFormatting.YELLOW)
-                    .append(Component.literal(stack.getCount() + " x ").withStyle(ChatFormatting.WHITE))
+            source.sendSuccess(new TextComponent("  • ").withStyle(ChatFormatting.YELLOW)
+                    .append(new TextComponent(stack.getCount() + " x ").withStyle(ChatFormatting.WHITE))
                     .append(stack.getHoverName()), false);
         }
         return 1;
     }
 
     private static int give(CommandSourceStack source, String name, Collection<ServerPlayer> players) throws CommandSyntaxException {
-        ServerPlayer self = source.getPlayer();
+        ServerPlayer self = CommandUtil.player(source);
         if (!source.hasPermission(2) && self != null && players.size() == 1 && players.contains(self) && !Kit.hasPermissionNode(self, name)) {
             throw KitManager.NO_PERMISSION.create(name);
         }
         for (ServerPlayer player : players) {
             KitManager.give(name, player);
         }
-        source.sendSuccess(() -> Translations.translatable("amu.kit.gave", name, players.size()).withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(Translations.translatable("amu.kit.gave", name, players.size()).withStyle(ChatFormatting.YELLOW), false);
         return 1;
     }
 
@@ -194,17 +196,17 @@ public final class KitCommands implements AMUCommand {
         ServerPlayer player = source.getPlayerOrException();
         BlockHitResult hit = BlockUtil.focusedBlock(player, 5.5D).orElseThrow(KitManager.NOT_LOOKING_AT_BLOCK::create);
         Kit kit = KitManager.require(name);
-        if (!Services.ITEMS.hasInventory(player.level(), hit.getBlockPos(), hit.getDirection())) {
+        if (!Services.ITEMS.hasInventory(player.getLevel(), hit.getBlockPos(), hit.getDirection())) {
             throw KitManager.NO_INVENTORY.create();
         }
-        if (!Services.ITEMS.supportsAtomicInsertion(player.level(), hit.getBlockPos(), hit.getDirection())) {
+        if (!Services.ITEMS.supportsAtomicInsertion(player.getLevel(), hit.getBlockPos(), hit.getDirection())) {
             throw KitManager.UNSUPPORTED_INVENTORY.create();
         }
-        if (!Services.ITEMS.canInsertAll(kit.items(), player.level(), hit.getBlockPos(), hit.getDirection())
-                || !Services.ITEMS.insertAll(kit.items(), player.level(), hit.getBlockPos(), hit.getDirection())) {
+        if (!Services.ITEMS.canInsertAll(kit.items(), player.getLevel(), hit.getBlockPos(), hit.getDirection())
+                || !Services.ITEMS.insertAll(kit.items(), player.getLevel(), hit.getBlockPos(), hit.getDirection())) {
             throw KitManager.NOT_ENOUGH_SPACE.create();
         }
-        source.sendSuccess(() -> Translations.translatable("amu.kit.added_items", name).withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(Translations.translatable("amu.kit.added_items", name).withStyle(ChatFormatting.YELLOW), false);
         return 1;
     }
 
@@ -212,15 +214,15 @@ public final class KitCommands implements AMUCommand {
         Kit kit = KitManager.require(name);
         long seconds = DurationInfo.parseSeconds(cooldown);
         KitManager.put(kit.withCooldown(seconds), true);
-        Component newTime = seconds < 0L ? Translations.translatable("amu.kit.one_time") : Component.literal(TimeFormat.pretty(seconds));
-        source.sendSuccess(() -> Translations.translatable("amu.kit.cooldown_modified", name, newTime).withStyle(ChatFormatting.YELLOW), false);
+        Component newTime = seconds < 0L ? Translations.translatable("amu.kit.one_time") : new TextComponent(TimeFormat.pretty(seconds));
+        source.sendSuccess(Translations.translatable("amu.kit.cooldown_modified", name, newTime).withStyle(ChatFormatting.YELLOW), false);
         return 1;
     }
 
     private static int resetAll(CommandSourceStack source, String name) throws CommandSyntaxException {
         KitManager.require(name);
         PlayerDataStore.forEach(data -> data.setKitUseTime(name, 0L));
-        source.sendSuccess(() -> Translations.translatable("amu.kit.cooldown_reset_all", name).withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(Translations.translatable("amu.kit.cooldown_reset_all", name).withStyle(ChatFormatting.YELLOW), false);
         return 1;
     }
 
@@ -231,7 +233,7 @@ public final class KitCommands implements AMUCommand {
         }
         return PlayerDataStore.getOrCreate(source.getServer(), playerId).map(data -> {
             data.setKitUseTime(name, 0L);
-            source.sendSuccess(() -> Translations.translatable("amu.kit.cooldown_reset", name, playerId.toString()).withStyle(ChatFormatting.YELLOW), false);
+            source.sendSuccess(Translations.translatable("amu.kit.cooldown_reset", name, playerId.toString()).withStyle(ChatFormatting.YELLOW), false);
             return 1;
         }).orElse(0);
     }
@@ -239,7 +241,7 @@ public final class KitCommands implements AMUCommand {
     private static int setAutoGrant(CommandSourceStack source, String name, boolean grant) throws CommandSyntaxException {
         Kit kit = KitManager.require(name);
         KitManager.put(kit.withAutoGrant(grant), true);
-        source.sendSuccess(() -> Translations.translatable("amu.kit.autogrant_modified", name, grant).withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(Translations.translatable("amu.kit.autogrant_modified", name, grant).withStyle(ChatFormatting.YELLOW), false);
         return 1;
     }
 }

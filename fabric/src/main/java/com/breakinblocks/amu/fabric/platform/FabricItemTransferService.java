@@ -30,15 +30,17 @@ public final class FabricItemTransferService implements ItemTransferService {
             return container == null ? List.of() : ContainerTransfer.items(container, side);
         }
         List<ItemStack> items = new ArrayList<>();
-        for (StorageView<ItemVariant> view : storage) {
-            if (!view.isResourceBlank() && view.getAmount() > 0) {
-                long remaining = view.getAmount();
-                ItemVariant variant = view.getResource();
-                int max = variant.getItem().getMaxStackSize();
-                while (remaining > 0) {
-                    int count = (int) Math.min(max, remaining);
-                    items.add(variant.toStack(count));
-                    remaining -= count;
+        try (Transaction transaction = Transaction.openOuter()) {
+            for (StorageView<ItemVariant> view : storage.iterable(transaction)) {
+                if (!view.isResourceBlank() && view.getAmount() > 0) {
+                    long remaining = view.getAmount();
+                    ItemVariant variant = view.getResource();
+                    int max = variant.getItem().getMaxStackSize();
+                    while (remaining > 0) {
+                        int count = (int) Math.min(max, remaining);
+                        items.add(variant.toStack(count));
+                        remaining -= count;
+                    }
                 }
             }
         }

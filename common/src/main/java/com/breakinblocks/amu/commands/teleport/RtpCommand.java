@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class RtpCommand implements AMUCommand {
     public RtpCommand() {
@@ -33,30 +34,30 @@ public final class RtpCommand implements AMUCommand {
         return List.of(Commands.literal("rtp")
                 .executes(context -> rtp(context.getSource().getPlayerOrException(), null, rtp.minDistance, rtp.maxDistance))
                 .then(Commands.argument("maxDistance", IntegerArgumentType.integer(rtp.minDistance, rtp.maxDistance))
-                        .requires(source -> source.getPlayer() != null && rtp.customMax(source.getPlayer()))
+                        .requires(source -> CommandUtil.player(source) != null && rtp.customMax(CommandUtil.player(source)))
                         .executes(context -> rtp(context.getSource().getPlayerOrException(), null, rtp.minDistance, IntegerArgumentType.getInteger(context, "maxDistance"))))
                 .then(Commands.argument("minDistance", IntegerArgumentType.integer(0, rtp.maxDistance))
-                        .requires(source -> source.getPlayer() != null && rtp.customMinMax(source.getPlayer()))
+                        .requires(source -> CommandUtil.player(source) != null && rtp.customMinMax(CommandUtil.player(source)))
                         .then(Commands.argument("maxDistance", IntegerArgumentType.integer(0, rtp.maxDistance))
                                 .executes(context -> rtp(context.getSource().getPlayerOrException(), null,
                                         IntegerArgumentType.getInteger(context, "minDistance"), IntegerArgumentType.getInteger(context, "maxDistance")))))
                 .then(Commands.literal("dimension")
-                        .requires(source -> source.getPlayer() != null && rtp.otherDimension(source.getPlayer()))
+                        .requires(source -> CommandUtil.player(source) != null && rtp.otherDimension(CommandUtil.player(source)))
                         .then(Commands.argument("dimension", DimensionArgument.dimension())
                                 .executes(context -> rtp(context.getSource().getPlayerOrException(), DimensionArgument.getDimension(context, "dimension"), rtp.minDistance, rtp.maxDistance))
                                 .then(Commands.argument("maxDistance", IntegerArgumentType.integer(rtp.minDistance, rtp.maxDistance))
-                                        .requires(source -> source.getPlayer() != null && rtp.customMax(source.getPlayer()))
+                                        .requires(source -> CommandUtil.player(source) != null && rtp.customMax(CommandUtil.player(source)))
                                         .executes(context -> rtp(context.getSource().getPlayerOrException(), DimensionArgument.getDimension(context, "dimension"),
                                                 rtp.minDistance, IntegerArgumentType.getInteger(context, "maxDistance"))))
                                 .then(Commands.argument("minDistance", IntegerArgumentType.integer(0, rtp.maxDistance))
-                                        .requires(source -> source.getPlayer() != null && rtp.customMinMax(source.getPlayer()))
+                                        .requires(source -> CommandUtil.player(source) != null && rtp.customMinMax(CommandUtil.player(source)))
                                         .then(Commands.argument("maxDistance", IntegerArgumentType.integer(0, rtp.maxDistance))
                                                 .executes(context -> rtp(context.getSource().getPlayerOrException(), DimensionArgument.getDimension(context, "dimension"),
                                                         IntegerArgumentType.getInteger(context, "minDistance"), IntegerArgumentType.getInteger(context, "maxDistance"))))))));
     }
 
     private static int rtp(ServerPlayer player, ServerLevel target, int minDistance, int maxDistance) {
-        ServerLevel level = target == null ? player.serverLevel() : target;
+        ServerLevel level = target == null ? player.getLevel() : target;
         if (maxDistance < minDistance) {
             player.displayClientMessage(Translations.translatable("amu.rtp.max_less_than_min").withStyle(ChatFormatting.RED), false);
             return 0;

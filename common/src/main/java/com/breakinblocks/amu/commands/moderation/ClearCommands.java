@@ -52,7 +52,7 @@ public final class ClearCommands implements AMUCommand {
         target.inventoryMenu.broadcastChanges();
         target.displayClientMessage(Translations.translatable("amu.clear.inventory_cleared_by_admin").withStyle(ChatFormatting.RED), false);
         int count = removed;
-        source.sendSuccess(() -> Translations.translatable("amu.clear.inventory_cleared", target.getDisplayName(), count), true);
+        source.sendSuccess(Translations.translatable("amu.clear.inventory_cleared", target.getDisplayName(), count), true);
         return count;
     }
 
@@ -61,7 +61,7 @@ public final class ClearCommands implements AMUCommand {
         List<ItemEntity> items = source.getLevel().getEntitiesOfClass(ItemEntity.class, box);
         items.forEach(ItemEntity::discard);
         int count = items.size();
-        source.sendSuccess(() -> Translations.translatable("amu.clear.ground_cleared", count, radius), true);
+        source.sendSuccess(Translations.translatable("amu.clear.ground_cleared", count, radius), true);
         return count;
     }
 }

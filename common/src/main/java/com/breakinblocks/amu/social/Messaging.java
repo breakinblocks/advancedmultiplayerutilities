@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
+import net.minecraft.network.chat.TextComponent;
 
 public final class Messaging {
     private Messaging() {
@@ -22,9 +23,9 @@ public final class Messaging {
     }
 
     public static void sendPrivate(ServerPlayer sender, ServerPlayer receiver, String message) {
-        sender.displayClientMessage(Component.literal("[me -> ").append(receiver.getDisplayName()).append("] " + message).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        sender.displayClientMessage(new TextComponent("[me -> ").append(receiver.getDisplayName()).append("] " + message).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         if (!isIgnoring(receiver.getUUID(), sender.getUUID())) {
-            receiver.displayClientMessage(Component.literal("[").append(sender.getDisplayName()).append(" -> me] " + message).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+            receiver.displayClientMessage(new TextComponent("[").append(sender.getDisplayName()).append(" -> me] " + message).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         }
         recordPartner(receiver.getUUID(), sender.getUUID());
     }

@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class StaffChatCommands implements AMUCommand {
     @Override
@@ -38,7 +39,7 @@ public final class StaffChatCommands implements AMUCommand {
     }
 
     private static int send(CommandSourceStack source, String message) {
-        ServerPlayer player = source.getPlayer();
+        ServerPlayer player = CommandUtil.player(source);
         if (player != null && PlayerDataStore.get(player.getUUID()).map(PlayerData::isMuted).orElse(false)) {
             player.displayClientMessage(Translations.translatable("amu.mute.you_are_muted").withStyle(ChatFormatting.RED), false);
             return 0;

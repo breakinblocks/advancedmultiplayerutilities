@@ -1,17 +1,18 @@
 package com.breakinblocks.amu.mixin;
 
-import com.breakinblocks.amu.social.ClientView;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import com.breakinblocks.amu.moderation.VanishManager;
-import net.minecraft.network.PacketSendListener;
+import com.breakinblocks.amu.social.ClientView;
+import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.GenericFutureListener;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
@@ -19,31 +20,30 @@ import java.util.List;
 
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class PacketListenerVanishMixin {
-    @ModifyVariable(method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V", at = @At("HEAD"), argsOnly = true)
     private Packet<?> amu$personalWeather(Packet<?> packet) {
-        if ((Object) this instanceof ServerGamePacketListenerImpl game && game.player != null) {
+        ServerGamePacketListenerImpl game = (ServerGamePacketListenerImpl) (Object) this;
+        if (game.player != null) {
             return ClientView.overrideWeatherPacket(game.player, packet);
         }
         return packet;
     }
 
-    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V", at = @At("HEAD"), cancellable = true)
-    private void amu$filterPlayerInfo(Packet<?> packet, @Nullable PacketSendListener listener, CallbackInfo ci) {
-        if (!(packet instanceof ClientboundPlayerInfoUpdatePacket info)) {
+    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V", at = @At("HEAD"), cancellable = true)
+    private void amu$filterPlayerInfo(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> listener, CallbackInfo ci) {
+        if (!(packet instanceof ClientboundPlayerInfoPacket info) || info.getAction() == ClientboundPlayerInfoPacket.Action.REMOVE_PLAYER) {
             return;
         }
-        if (!((Object) this instanceof ServerGamePacketListenerImpl game)) {
-            return;
-        }
+        ServerGamePacketListenerImpl game = (ServerGamePacketListenerImpl) (Object) this;
         ServerPlayer viewer = game.player;
         if (viewer == null || viewer.hasPermissions(2)) {
             return;
         }
         boolean hidden = false;
         List<ServerPlayer> visible = new ArrayList<>();
-        for (ClientboundPlayerInfoUpdatePacket.Entry entry : info.entries()) {
-            if (VanishManager.canSee(viewer, entry.profileId())) {
-                ServerPlayer target = viewer.getServer().getPlayerList().getPlayer(entry.profileId());
+        for (ClientboundPlayerInfoPacket.PlayerUpdate entry : info.getEntries()) {
+            if (VanishManager.canSee(viewer, entry.getProfile().getId())) {
+                ServerPlayer target = viewer.getServer().getPlayerList().getPlayer(entry.getProfile().getId());
                 if (target != null) {
                     visible.add(target);
                 }
@@ -56,7 +56,7 @@ public abstract class PacketListenerVanishMixin {
         }
         ci.cancel();
         if (!visible.isEmpty()) {
-            game.send(new ClientboundPlayerInfoUpdatePacket(info.actions(), visible));
+            game.send(new ClientboundPlayerInfoPacket(info.getAction(), visible));
         }
     }
 }

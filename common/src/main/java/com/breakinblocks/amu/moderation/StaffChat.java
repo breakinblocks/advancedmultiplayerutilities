@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.TextComponent;
 
 public final class StaffChat {
     private StaffChat() {
@@ -33,9 +34,9 @@ public final class StaffChat {
 
     public static void send(MinecraftServer server, Component senderName, String message) {
         AMUConfig.StaffChat config = AMUConfig.get().admin.staffchat;
-        MutableComponent line = Component.literal(config.prefix + " ").withStyle(ChatFormatting.AQUA)
+        MutableComponent line = new TextComponent(config.prefix + " ").withStyle(ChatFormatting.AQUA)
                 .append(senderName.copy().withStyle(ChatFormatting.AQUA))
-                .append(Component.literal(": " + message).withStyle(ChatFormatting.AQUA));
+                .append(new TextComponent(": " + message).withStyle(ChatFormatting.AQUA));
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.hasPermissions(config.minLevel)) {
                 player.displayClientMessage(line, false);

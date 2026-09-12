@@ -13,13 +13,14 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.world.BlockEvent;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 @Mod.EventBusSubscriber(modid = AMU.MOD_ID)
 public final class ForgeEvents {
@@ -37,9 +38,9 @@ public final class ForgeEvents {
     }
 
     @SubscribeEvent
-    public static void onLevelSave(LevelEvent.Save event) {
-        if (event.getLevel().getServer() != null) {
-            ServerEvents.onLevelSave(event.getLevel().getServer());
+    public static void onLevelSave(WorldEvent.Save event) {
+        if (event.getWorld().getServer() != null) {
+            ServerEvents.onLevelSave(event.getWorld().getServer());
         }
     }
 
@@ -64,14 +65,14 @@ public final class ForgeEvents {
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
-            ServerEvents.onServerTick(event.getServer());
+        if (event.phase == TickEvent.Phase.END && ServerLifecycleHooks.getCurrentServer() != null) {
+            ServerEvents.onServerTick(ServerLifecycleHooks.getCurrentServer());
         }
     }
 
     @SubscribeEvent
     public static void onChat(ServerChatEvent event) {
-        if (!ServerEvents.onChat(event.getPlayer(), event.getRawText())) {
+        if (!ServerEvents.onChat(event.getPlayer(), event.getMessage())) {
             event.setCanceled(true);
         }
     }

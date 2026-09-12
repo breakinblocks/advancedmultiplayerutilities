@@ -89,7 +89,7 @@ public final class AdminTeleportCommands implements AMUCommand {
     private static int jump(ServerPlayer player) throws CommandSyntaxException {
         double reach = player.getServer().getPlayerList().getViewDistance() * 16.0D;
         BlockHitResult hit = BlockUtil.focusedBlock(player, reach).orElseThrow(KitManager.NOT_LOOKING_AT_BLOCK::create);
-        Level level = player.level();
+        Level level = player.getLevel();
         BlockPos.MutableBlockPos pos = hit.getBlockPos().above().mutable();
         while (!(emptyShape(level, pos.above()) && emptyShape(level, pos.above(2))) && pos.getY() < level.getMaxBuildHeight()) {
             pos.move(Direction.UP, 2);

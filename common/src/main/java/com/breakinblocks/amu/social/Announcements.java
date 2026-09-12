@@ -4,6 +4,8 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.WorldData;
 import com.breakinblocks.amu.util.TextUtil;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.Util;
 
 public final class Announcements {
     private static long lastSent;
@@ -36,6 +38,6 @@ public final class Announcements {
         int index = Math.floorMod(WorldData.announcementIndex(), config.messages.size());
         String message = config.messages.get(index);
         WorldData.setAnnouncementIndex((index + 1) % config.messages.size());
-        server.getPlayerList().broadcastSystemMessage(TextUtil.formatted(message, server, null), false);
+        server.getPlayerList().broadcastMessage(TextUtil.formatted(message, server, null), ChatType.SYSTEM, Util.NIL_UUID);
     }
 }

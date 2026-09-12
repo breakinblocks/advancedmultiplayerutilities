@@ -11,12 +11,13 @@ import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.protocol.game.ClientboundChatPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.List;
+import net.minecraft.network.chat.TextComponent;
 
 public final class PolicyRegressionTests {
     static void register(TestRegistrar tests) {
@@ -48,7 +49,7 @@ public final class PolicyRegressionTests {
             Check.isTrue(helper, ServerEvents.onCommand(player.player(), "/amu pm Bob private_marker"), "Frozen player may use namespaced PM");
             Check.isTrue(helper, ServerEvents.onCommand(player.player(), "amu r private_marker"), "Frozen player may reply");
             Check.isFalse(helper, ServerEvents.onCommand(player.player(), "amu home"), "Frozen teleport remains denied");
-            Check.isFalse(helper, spy.channel().outboundMessages().stream().anyMatch(packet -> packet instanceof ClientboundSystemChatPacket p && p.content().getString().contains("private_marker")), "Command spy excludes namespaced private messages");
+            Check.isFalse(helper, spy.channel().outboundMessages().stream().anyMatch(packet -> packet instanceof ClientboundChatPacket p && p.getMessage().getString().contains("private_marker")), "Command spy excludes namespaced private messages");
             FreezeManager.unfreeze(player.player());
             var dispatcher = new CommandDispatcher<CommandSourceStack>();
             CommandRegistrar.register(dispatcher);
@@ -57,8 +58,8 @@ public final class PolicyRegressionTests {
                 player.channel().outboundMessages().clear();
                 dispatcher.execute("amu rules", player.player().createCommandSourceStack());
                 var link = player.channel().outboundMessages().stream()
-                        .filter(packet -> packet instanceof ClientboundSystemChatPacket p && p.content().getStyle().getClickEvent() != null)
-                        .map(packet -> ((ClientboundSystemChatPacket) packet).content().getStyle().getClickEvent().getValue()).findFirst().orElseThrow();
+                        .filter(packet -> packet instanceof ClientboundChatPacket p && p.getMessage().getStyle().getClickEvent() != null)
+                        .map(packet -> ((ClientboundChatPacket) packet).getMessage().getStyle().getClickEvent().getValue()).findFirst().orElseThrow();
                 Check.equal(helper, "/amu rules 2", link, "Pagination emits executable namespaced link");
                 Check.equal(helper, 1, dispatcher.execute(link.substring(1), player.player().createCommandSourceStack()), "Generated link executes");
                 for (String command : List.of("tpaccept 1", "tpdeny 1", "kit show example", "invbackup view Bob 1")) {
@@ -70,12 +71,12 @@ public final class PolicyRegressionTests {
             }
         });
         tests.add("regression_vanilla_translation_fallback", helper -> {
-            Component component = Translations.translatable("amu.teleport.on_cooldown", Component.literal("5 seconds"));
-            var contents = (TranslatableContents) component.getContents();
-            Check.notNull(helper, contents.getFallback(), "Custom translation has wire fallback");
-            Component vanilla = Component.translatableWithFallback("unavailable.client.key", contents.getFallback(), contents.getArgs());
-            Check.isTrue(helper, vanilla.getString().contains("5 seconds"), "Vanilla fallback interpolates component arguments");
-            Check.isFalse(helper, vanilla.getString().contains("amu."), "Vanilla client receives readable text");
+            Component component = Translations.translatable("amu.teleport.on_cooldown", new TextComponent("5 seconds"));
+            Check.isFalse(helper, component instanceof TranslatableComponent, "Bundled keys resolve on the server");
+            Check.isTrue(helper, component.getString().contains("5 seconds"), "Resolved text interpolates component arguments");
+            Check.isFalse(helper, component.getString().contains("amu."), "Vanilla client receives readable text");
+            Component vanilla = Translations.translatable("multiplayer.player.left", new TextComponent("Bob"));
+            Check.isTrue(helper, vanilla instanceof TranslatableComponent, "Vanilla keys stay translatable on the client");
             helper.succeed();
         });
         tests.addIsolated("regression_manual_death_label", helper -> {

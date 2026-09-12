@@ -81,7 +81,7 @@ public final class VirtualStationCommands implements AMUCommand {
     }
 
     private static ContainerLevelAccess access(ServerPlayer player) {
-        return ContainerLevelAccess.create(player.level(), player.blockPosition());
+        return ContainerLevelAccess.create(player.getLevel(), player.blockPosition());
     }
 
     private static final class VirtualAnvilMenu extends AnvilMenu {

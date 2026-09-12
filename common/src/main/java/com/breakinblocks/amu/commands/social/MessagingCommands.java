@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.network.chat.TextComponent;
 
 public final class MessagingCommands implements AMUCommand {
     public MessagingCommands() {
@@ -106,7 +107,7 @@ public final class MessagingCommands implements AMUCommand {
         player.displayClientMessage(Translations.translatable("amu.ignore.list_header", data.ignored().size()).withStyle(ChatFormatting.GOLD), false);
         for (UUID uuid : data.ignored()) {
             String name = server.getProfileCache() == null ? uuid.toString() : server.getProfileCache().get(uuid).map(GameProfile::getName).orElse(uuid.toString());
-            player.displayClientMessage(Component.literal("• " + name).withStyle(ChatFormatting.AQUA), false);
+            player.displayClientMessage(new TextComponent("• " + name).withStyle(ChatFormatting.AQUA), false);
         }
         return 1;
     }

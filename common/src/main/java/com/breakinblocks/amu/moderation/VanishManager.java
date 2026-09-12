@@ -5,13 +5,11 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
-import java.util.List;
 import java.util.UUID;
 
 public final class VanishManager {
@@ -47,15 +45,15 @@ public final class VanishManager {
             }
             if (vanished) {
                 viewer.connection.send(new ClientboundRemoveEntitiesPacket(player.getId()));
-                viewer.connection.send(new ClientboundPlayerInfoRemovePacket(List.of(player.getUUID())));
+                viewer.connection.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.REMOVE_PLAYER, player));
             } else {
-                viewer.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player)));
+                viewer.connection.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.ADD_PLAYER, player));
             }
             viewer.displayClientMessage(fakeMessage, false);
         }
         for (ServerPlayer admin : player.getServer().getPlayerList().getPlayers()) {
             if (admin.hasPermissions(2)) {
-                admin.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player)));
+                admin.connection.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.ADD_PLAYER, player));
             }
         }
         player.displayClientMessage(Translations.translatable(vanished ? "amu.vanish.enabled" : "amu.vanish.disabled").withStyle(ChatFormatting.GRAY), false);

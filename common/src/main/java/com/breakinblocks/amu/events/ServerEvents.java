@@ -34,6 +34,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Abilities;
 
 import java.util.Optional;
+import net.minecraft.network.chat.TextComponent;
 
 public final class ServerEvents {
     private ServerEvents() {
@@ -215,14 +216,14 @@ public final class ServerEvents {
     }
 
     public static Optional<Component> nicknameFor(ServerPlayer player) {
-        return PlayerDataStore.get(player.getUUID()).map(PlayerData::nick).filter(nick -> !nick.isEmpty()).map(Component::literal);
+        return PlayerDataStore.get(player.getUUID()).map(PlayerData::nick).filter(nick -> !nick.isEmpty()).map(TextComponent::new);
     }
 
     public static Optional<Component> markerFor(ServerPlayer player) {
         return PlayerDataStore.get(player.getUUID())
                 .map(PlayerData::recording)
                 .filter(status -> status != PlayerData.RecordingStatus.NONE)
-                .map(status -> Component.literal("⏺ ").withStyle(status.style()));
+                .map(status -> new TextComponent("⏺ ").withStyle(status.style()));
     }
 
     public static Component decorateDisplayName(ServerPlayer player, Component original) {

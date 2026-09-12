@@ -30,6 +30,15 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+plugins.withId('net.neoforged.moddev.legacyforge') {
+    def toolsJava = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(java_version) }
+    afterEvaluate {
+        tasks.matching { it.name == 'createMinecraftArtifacts' }.configureEach {
+            it.toolsJavaExecutable.set(toolsJava.map { launcher -> launcher.executablePath.asFile.absolutePath })
+        }
+    }
+}
+
 tasks.withType(Javadoc).configureEach {
     failOnError = false
 }

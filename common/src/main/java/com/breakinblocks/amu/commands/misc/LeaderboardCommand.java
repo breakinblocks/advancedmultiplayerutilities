@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.network.chat.TextComponent;
 
 public final class LeaderboardCommand implements AMUCommand {
     private static final TextColor SILVER = TextColor.fromRgb(0xB0D9FF);
@@ -49,11 +50,11 @@ public final class LeaderboardCommand implements AMUCommand {
 
     private static <N extends Number> int show(CommandSourceStack source, Leaderboard<N> leaderboard) {
         MinecraftServer server = source.getServer();
-        source.sendSuccess(() -> Component.literal("== ")
+        source.sendSuccess(new TextComponent("== ")
                 .append(Translations.translatable("amu.leaderboard.header", leaderboard.title()))
-                .append(Component.literal(" ==").withStyle(ChatFormatting.DARK_GREEN)), false);
+                .append(new TextComponent(" ==").withStyle(ChatFormatting.DARK_GREEN)), false);
         if (Files.notExists(server.getWorldPath(LevelResource.PLAYER_STATS_DIR))) {
-            source.sendSuccess(() -> Translations.translatable("amu.leaderboard.no_data").withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(Translations.translatable("amu.leaderboard.no_data").withStyle(ChatFormatting.GRAY), false);
             return 1;
         }
         List<Entry<N>> entries = new ArrayList<>();
@@ -70,7 +71,7 @@ public final class LeaderboardCommand implements AMUCommand {
         }
         entries.sort(Comparator.comparingDouble((Entry<N> entry) -> entry.value().doubleValue()).reversed());
         if (entries.isEmpty()) {
-            source.sendSuccess(() -> Translations.translatable("amu.leaderboard.no_data").withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(Translations.translatable("amu.leaderboard.no_data").withStyle(ChatFormatting.GRAY), false);
             return 1;
         }
         UUID self = source.getEntity() instanceof ServerPlayer player ? player.getUUID() : null;
@@ -84,12 +85,12 @@ public final class LeaderboardCommand implements AMUCommand {
                 default -> Style.EMPTY.withColor(PLAIN);
             };
             boolean isSelf = entry.data().uuid().equals(self);
-            MutableComponent line = Component.literal("").withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(rank).withStyle(rankStyle))
-                    .append(Component.literal(entry.data().name()).withStyle(isSelf ? ChatFormatting.GREEN : ChatFormatting.YELLOW))
-                    .append(Component.literal(": "))
-                    .append(Component.literal(leaderboard.format(entry.value())).withStyle(ChatFormatting.WHITE));
-            source.sendSuccess(() -> line, false);
+            MutableComponent line = new TextComponent("").withStyle(ChatFormatting.GRAY)
+                    .append(new TextComponent(rank).withStyle(rankStyle))
+                    .append(new TextComponent(entry.data().name()).withStyle(isSelf ? ChatFormatting.GREEN : ChatFormatting.YELLOW))
+                    .append(new TextComponent(": "))
+                    .append(new TextComponent(leaderboard.format(entry.value())).withStyle(ChatFormatting.WHITE));
+            source.sendSuccess(line, false);
         }
         return 1;
     }

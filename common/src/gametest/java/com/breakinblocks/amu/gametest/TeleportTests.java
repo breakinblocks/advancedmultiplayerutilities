@@ -75,7 +75,7 @@ public final class TeleportTests {
         TeleportPos target = at(helper, 4, 4);
         Check.isTrue(helper, player.data().warpTeleporter.teleport(player.player(), p -> Optional.of(target)).isSuccess(), "warm-up queued");
         Check.isFalse(helper, player.isAt(target.pos()), "player should not move before the warm-up ends");
-        helper.succeedWhen(() -> helper.assertTrue(player.isAt(target.pos()), "player should arrive after the warm-up"));
+        helper.succeedWhen(() -> Check.assertTrue(helper, player.isAt(target.pos()), "player should arrive after the warm-up"));
     }
 
     private static void warmupCancelledByMovement(GameTestHelper helper) {

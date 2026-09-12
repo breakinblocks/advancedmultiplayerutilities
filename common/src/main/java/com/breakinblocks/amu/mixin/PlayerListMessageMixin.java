@@ -1,23 +1,24 @@
 package com.breakinblocks.amu.mixin;
 
-import org.spongepowered.asm.mixin.Unique;
-import net.minecraft.network.Connection;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.moderation.VanishManager;
+import net.minecraft.network.Connection;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
+import java.util.UUID;
 
 @Mixin(PlayerList.class)
 public abstract class PlayerListMessageMixin {
@@ -41,9 +42,9 @@ public abstract class PlayerListMessageMixin {
     @Final
     private List<ServerPlayer> players;
 
-    @Inject(method = "broadcastSystemMessage(Lnet/minecraft/network/chat/Component;Ljava/util/function/Function;Z)V", at = @At("HEAD"), cancellable = true)
-    private void amu$hideVanishedJoinQuit(Component message, Function<ServerPlayer, Component> perPlayer, boolean overlay, CallbackInfo ci) {
-        if (!(message.getContents() instanceof TranslatableContents contents) || !AMU_JOIN_QUIT_KEYS.contains(contents.getKey())) {
+    @Inject(method = "broadcastMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/ChatType;Ljava/util/UUID;)V", at = @At("HEAD"), cancellable = true)
+    private void amu$hideVanishedJoinQuit(Component message, ChatType type, UUID sender, CallbackInfo ci) {
+        if (!(message instanceof TranslatableComponent contents) || !AMU_JOIN_QUIT_KEYS.contains(contents.getKey())) {
             return;
         }
         Object[] args = contents.getArgs();
@@ -69,10 +70,7 @@ public abstract class PlayerListMessageMixin {
         ci.cancel();
         for (ServerPlayer player : players) {
             if (player == vanished || player.hasPermissions(2)) {
-                Component personal = perPlayer.apply(player);
-                if (personal != null) {
-                    player.sendSystemMessage(personal, overlay);
-                }
+                player.sendMessage(message, type, sender);
             }
         }
     }

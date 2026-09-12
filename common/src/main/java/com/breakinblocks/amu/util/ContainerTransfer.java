@@ -60,7 +60,7 @@ public final class ContainerTransfer {
                 int limit = Math.min(container.getMaxStackSize(), remaining.getMaxStackSize());
                 if (existing.isEmpty()) {
                     int moved = Math.min(limit, remaining.getCount());
-                    contents[slot] = remaining.copyWithCount(moved);
+                    contents[slot] = ContainerTransfer.withCount(remaining, moved);
                     remaining.shrink(moved);
                 } else if (ItemStack.isSameItemSameTags(existing, remaining) && existing.getCount() < limit) {
                     int moved = Math.min(limit - existing.getCount(), remaining.getCount());
@@ -80,6 +80,12 @@ public final class ContainerTransfer {
             container.setChanged();
         }
         return true;
+    }
+
+    public static ItemStack withCount(ItemStack stack, int count) {
+        ItemStack copy = stack.copy();
+        copy.setCount(count);
+        return copy;
     }
 
     private static int[] slots(Container container, Direction side) {

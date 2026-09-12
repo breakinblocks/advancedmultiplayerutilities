@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class NicknameCommands implements AMUCommand {
     private static final int MAX_LENGTH = 30;
@@ -53,8 +54,8 @@ public final class NicknameCommands implements AMUCommand {
             ServerEvents.refreshDisplayName(target);
             Component message = trimmed.isEmpty() ? Translations.translatable("amu.nick.reset") : Translations.translatable("amu.nick.changed", trimmed);
             if (admin) {
-                source.sendSuccess(() -> message, true);
-                if (source.getPlayer() != target) {
+                source.sendSuccess(message, true);
+                if (CommandUtil.player(source) != target) {
                     target.displayClientMessage(message, false);
                 }
             } else {

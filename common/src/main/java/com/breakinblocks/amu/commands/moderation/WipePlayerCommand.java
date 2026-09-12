@@ -24,6 +24,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.network.chat.TextComponent;
+import com.breakinblocks.amu.commands.CommandUtil;
 
 public final class WipePlayerCommand implements AMUCommand {
     private static final long CONFIRM_WINDOW = 30000L;
@@ -54,16 +56,16 @@ public final class WipePlayerCommand implements AMUCommand {
             return 0;
         }
         List<Path> files = targets(source, target);
-        UUID actor = source.getPlayer() == null ? Util.NIL_UUID : source.getPlayer().getUUID();
+        UUID actor = CommandUtil.player(source) == null ? Util.NIL_UUID : CommandUtil.player(source).getUUID();
         if (!confirm) {
             PENDING.put(actor, new Pending(target, System.currentTimeMillis()));
-            source.sendSuccess(() -> Translations.translatable("amu.wipe.would_delete", profile.getName()).withStyle(ChatFormatting.GOLD), false);
+            source.sendSuccess(Translations.translatable("amu.wipe.would_delete", profile.getName()).withStyle(ChatFormatting.GOLD), false);
             for (Path file : files) {
                 if (Files.exists(file)) {
-                    source.sendSuccess(() -> Component.literal("  " + file.getFileName()).withStyle(ChatFormatting.GRAY), false);
+                    source.sendSuccess(new TextComponent("  " + file.getFileName()).withStyle(ChatFormatting.GRAY), false);
                 }
             }
-            source.sendSuccess(() -> Translations.translatable("amu.wipe.confirm_prompt", profile.getName()).withStyle(ChatFormatting.YELLOW), false);
+            source.sendSuccess(Translations.translatable("amu.wipe.confirm_prompt", profile.getName()).withStyle(ChatFormatting.YELLOW), false);
             return 1;
         }
         Pending pending = PENDING.get(actor);
@@ -89,9 +91,9 @@ public final class WipePlayerCommand implements AMUCommand {
             deleted.add("inventories/" + target);
         }
         AMU.LOGGER.warn("{} wiped player data for {} ({}): {}", source.getTextName(), profile.getName(), target, deleted);
-        source.sendSuccess(() -> Translations.translatable("amu.wipe.done", profile.getName(), deleted.size()).withStyle(ChatFormatting.GOLD), true);
+        source.sendSuccess(Translations.translatable("amu.wipe.done", profile.getName(), deleted.size()).withStyle(ChatFormatting.GOLD), true);
         for (String name : deleted) {
-            source.sendSuccess(() -> Component.literal("  " + name).withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(new TextComponent("  " + name).withStyle(ChatFormatting.GRAY), false);
         }
         return deleted.size();
     }
