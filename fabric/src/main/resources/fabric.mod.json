@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.breakinblocks.amu.fabric.AMUFabric"],
+    "client": ["com.breakinblocks.amu.fabric.AMUFabricClient"]
+  },
+  "mixins": ["amu.mixins.json", "amu.fabric.mixins.json"],
+  "accessWidener": "amu.accesswidener",
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "ftbranks": "*",
+    "luckperms": "*",
+    "ftbteambases": "*"
+  }
+}

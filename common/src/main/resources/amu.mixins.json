@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.breakinblocks.amu.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CommandsMixin",
+    "PacketListenerVanishMixin",
+    "PlayerListMessageMixin",
+    "ServerPlayerChatMixin",
+    "TargetingConditionsMixin",
+    "TrackedEntityMixin",
+    "MsgCommandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

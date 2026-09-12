@@ -1,0 +1,36 @@
+package com.breakinblocks.amu.commands.moderation;
+
+import com.breakinblocks.amu.util.Translations;
+import com.breakinblocks.amu.commands.AMUCommand;
+import com.breakinblocks.amu.config.AMUConfig;
+import com.breakinblocks.amu.data.PlayerDataStore;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.List;
+
+public final class CommandSpyCommand implements AMUCommand {
+    @Override
+    public boolean enabled() {
+        return AMUConfig.get().admin.commandspy.enabled;
+    }
+
+    @Override
+    public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
+        return List.of(Commands.literal("commandspy")
+                .requires(source -> source.hasPermission(2))
+                .executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    return PlayerDataStore.getOrCreate(player).map(data -> {
+                        boolean enabled = !data.commandSpy();
+                        data.setCommandSpy(enabled);
+                        player.displayClientMessage(Translations.translatable(enabled ? "amu.commandspy.enabled" : "amu.commandspy.disabled").withStyle(ChatFormatting.GRAY), false);
+                        return 1;
+                    }).orElse(0);
+                }));
+    }
+}
