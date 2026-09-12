@@ -5,11 +5,13 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.net.UpdateTabNamePayload;
 import com.breakinblocks.amu.platform.Services;
 import com.breakinblocks.amu.teleport.Teleporter;
+import com.breakinblocks.amu.util.NbtFiles;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import com.breakinblocks.amu.util.NbtFiles;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Style;
@@ -390,49 +392,49 @@ public final class PlayerData {
     }
 
     public void read(CompoundTag tag) {
-        muted = tag.getBoolean("muted");
-        canFly = tag.getBoolean("fly");
-        god = tag.getBoolean("god");
-        nick = tag.getString("nick");
-        recording = RecordingStatus.byId(tag.getString("recording"));
-        lastSeen = tag.contains("last_seen", Tag.TAG_COMPOUND) ? TeleportPos.read(tag.getCompound("last_seen"), uuid) : new TeleportPos(Level.OVERWORLD, BlockPos.ZERO);
+        muted = tag.getBooleanOr("muted", false);
+        canFly = tag.getBooleanOr("fly", false);
+        god = tag.getBooleanOr("god", false);
+        nick = tag.getStringOr("nick", "");
+        recording = RecordingStatus.byId(tag.getStringOr("recording", ""));
+        lastSeen = tag.getCompound("last_seen").isPresent() ? TeleportPos.read(tag.getCompoundOrEmpty("last_seen"), uuid) : new TeleportPos(Level.OVERWORLD, BlockPos.ZERO);
         teleportHistory.clear();
-        ListTag history = tag.getList("teleport_history", Tag.TAG_COMPOUND);
+        ListTag history = tag.getListOrEmpty("teleport_history");
         for (int i = 0; i < history.size(); i++) {
-            teleportHistory.add(TeleportPos.read(history.getCompound(i), uuid));
+            teleportHistory.add(TeleportPos.read(history.getCompoundOrEmpty(i), uuid));
         }
-        homes.read(tag.getCompound("homes"));
+        homes.read(tag.getCompoundOrEmpty("homes"));
         kitUseTimes.clear();
-        CompoundTag kits = tag.getCompound("kit_use_times");
-        for (String key : kits.getAllKeys()) {
-            kitUseTimes.put(key, kits.getLong(key));
+        CompoundTag kits = tag.getCompoundOrEmpty("kit_use_times");
+        for (String key : kits.keySet()) {
+            kitUseTimes.put(key, kits.getLongOr(key, 0L));
         }
-        lastDeath = tag.contains("last_death", Tag.TAG_COMPOUND) ? TeleportPos.read(tag.getCompound("last_death"), uuid) : null;
-        lastDeathTime = tag.getLong("last_death_time");
-        firstJoinTime = tag.getLong("first_join");
-        lastLoginTime = tag.getLong("last_login");
-        lastLogoutTime = tag.getLong("last_logout");
-        tpaDisabled = tag.getBoolean("tpa_disabled");
-        readUuids(tag.getList("tpa_auto_accept", Tag.TAG_INT_ARRAY), tpaAutoAccept);
-        readUuids(tag.getList("ignored", Tag.TAG_INT_ARRAY), ignored);
-        frozen = tag.getBoolean("frozen");
-        frozenPos = tag.contains("frozen_pos", Tag.TAG_COMPOUND) ? TeleportPos.read(tag.getCompound("frozen_pos"), uuid) : null;
-        vanished = tag.getBoolean("vanished");
-        commandSpy = tag.getBoolean("command_spy");
-        clientTime = tag.contains("client_time", Tag.TAG_LONG) ? tag.getLong("client_time") : -1L;
-        clientWeather = WeatherOverride.byName(tag.getString("client_weather"));
+        lastDeath = tag.getCompound("last_death").isPresent() ? TeleportPos.read(tag.getCompoundOrEmpty("last_death"), uuid) : null;
+        lastDeathTime = tag.getLongOr("last_death_time", 0L);
+        firstJoinTime = tag.getLongOr("first_join", 0L);
+        lastLoginTime = tag.getLongOr("last_login", 0L);
+        lastLogoutTime = tag.getLongOr("last_logout", 0L);
+        tpaDisabled = tag.getBooleanOr("tpa_disabled", false);
+        readUuids(tag.getListOrEmpty("tpa_auto_accept"), tpaAutoAccept);
+        readUuids(tag.getListOrEmpty("ignored"), ignored);
+        frozen = tag.getBooleanOr("frozen", false);
+        frozenPos = tag.getCompound("frozen_pos").isPresent() ? TeleportPos.read(tag.getCompoundOrEmpty("frozen_pos"), uuid) : null;
+        vanished = tag.getBooleanOr("vanished", false);
+        commandSpy = tag.getBooleanOr("command_spy", false);
+        clientTime = tag.getLong("client_time").isPresent() ? tag.getLongOr("client_time", 0L) : -1L;
+        clientWeather = WeatherOverride.byName(tag.getStringOr("client_weather", ""));
     }
 
     private static ListTag writeUuids(Set<UUID> uuids) {
         ListTag list = new ListTag();
-        uuids.forEach(id -> list.add(NbtUtils.createUUID(id)));
+        uuids.forEach(id -> list.add(UUIDUtil.CODEC.encodeStart(NbtOps.INSTANCE, id).getOrThrow()));
         return list;
     }
 
     private static void readUuids(ListTag list, Set<UUID> into) {
         into.clear();
         for (Tag element : list) {
-            into.add(NbtUtils.loadUUID(element));
+            into.add(UUIDUtil.CODEC.parse(NbtOps.INSTANCE, element).getOrThrow());
         }
     }
 

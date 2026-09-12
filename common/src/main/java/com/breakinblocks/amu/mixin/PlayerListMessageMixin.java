@@ -1,17 +1,18 @@
 package com.breakinblocks.amu.mixin;
 
-import org.spongepowered.asm.mixin.Unique;
-import net.minecraft.server.network.CommonListenerCookie;
-import net.minecraft.network.Connection;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.moderation.VanishManager;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.PlayerList;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -69,7 +70,7 @@ public abstract class PlayerListMessageMixin {
         }
         ci.cancel();
         for (ServerPlayer player : players) {
-            if (player == vanished || player.hasPermissions(2)) {
+            if (player == vanished || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
                 Component personal = perPlayer.apply(player);
                 if (personal != null) {
                     player.sendSystemMessage(personal, overlay);

@@ -22,9 +22,9 @@ public final class Messaging {
     }
 
     public static void sendPrivate(ServerPlayer sender, ServerPlayer receiver, String message) {
-        sender.displayClientMessage(Component.literal("[me -> ").append(receiver.getDisplayName()).append("] " + message).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        sender.sendSystemMessage(Component.literal("[me -> ").append(receiver.getDisplayName()).append("] " + message).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         if (!isIgnoring(receiver.getUUID(), sender.getUUID())) {
-            receiver.displayClientMessage(Component.literal("[").append(sender.getDisplayName()).append(" -> me] " + message).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+            receiver.sendSystemMessage(Component.literal("[").append(sender.getDisplayName()).append(" -> me] " + message).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         }
         recordPartner(receiver.getUUID(), sender.getUUID());
     }

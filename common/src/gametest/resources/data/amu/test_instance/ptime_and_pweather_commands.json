@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:ptime_and_pweather_commands",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

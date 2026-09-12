@@ -1,10 +1,10 @@
 package com.breakinblocks.amu.commands.misc;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.integration.Permissions;
 import com.breakinblocks.amu.moderation.VanishManager;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
@@ -36,7 +36,7 @@ public final class NearCommand implements AMUCommand {
                 .then(Commands.argument("radius", IntegerArgumentType.integer(1))
                         .executes(ctx -> show(ctx.getSource(), ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "radius"))))
                 .then(Commands.argument("player", EntityArgument.player())
-                        .requires(source -> source.hasPermission(2))
+                        .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
                         .executes(ctx -> show(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), DEFAULT_RADIUS))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(1))
                                 .executes(ctx -> show(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), IntegerArgumentType.getInteger(ctx, "radius"))))));
@@ -44,7 +44,7 @@ public final class NearCommand implements AMUCommand {
 
     private static int show(CommandSourceStack source, ServerPlayer target, int requestedRadius) {
         int radius = requestedRadius;
-        boolean admin = source.hasPermission(2);
+        boolean admin = source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER);
         if (!admin && source.isPlayer()) {
             int max = Permissions.getInt(source.getPlayer(), DEFAULT_MAX_RADIUS, "amu.near.max_radius");
             if (radius > max) {
@@ -54,7 +54,7 @@ public final class NearCommand implements AMUCommand {
         }
         int finalRadius = radius;
         int radiusSquared = radius * radius;
-        List<ServerPlayer> nearby = target.getServer().getPlayerList().getPlayers().stream()
+        List<ServerPlayer> nearby = target.level().getServer().getPlayerList().getPlayers().stream()
                 .filter(other -> other != target)
                 .filter(other -> other.level() == target.level())
                 .filter(other -> admin || !VanishManager.isVanished(other.getUUID()))

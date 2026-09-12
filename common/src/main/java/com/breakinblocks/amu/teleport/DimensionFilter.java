@@ -1,8 +1,8 @@
 package com.breakinblocks.amu.teleport;
 
 import com.breakinblocks.amu.config.AMUConfig;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 import java.util.Collection;
@@ -20,16 +20,16 @@ public final class DimensionFilter {
     }
 
     public static boolean isRtpAllowed(ResourceKey<Level> dimension) {
-        ResourceLocation id = dimension.location();
+        Identifier id = dimension.identifier();
         return !rtpBlacklist().test(id) && (rtpWhitelist().isEmpty() || rtpWhitelist().test(id));
     }
 
     public static boolean isAllowedFrom(ResourceKey<Level> dimension) {
-        return !blacklistFrom().test(dimension.location());
+        return !blacklistFrom().test(dimension.identifier());
     }
 
     public static boolean isAllowedTo(ResourceKey<Level> dimension) {
-        return !blacklistTo().test(dimension.location());
+        return !blacklistTo().test(dimension.identifier());
     }
 
     public static void clearCaches() {
@@ -67,16 +67,16 @@ public final class DimensionFilter {
         return blacklistTo;
     }
 
-    private static final class Matcher implements Predicate<ResourceLocation> {
+    private static final class Matcher implements Predicate<Identifier> {
         private final Set<String> namespaces = new HashSet<>();
-        private final Set<ResourceLocation> ids = new HashSet<>();
+        private final Set<Identifier> ids = new HashSet<>();
 
         Matcher(Collection<String> entries) {
             for (String entry : entries) {
                 if (entry.endsWith(":*")) {
                     namespaces.add(entry.substring(0, entry.length() - 2));
                 } else {
-                    ResourceLocation id = ResourceLocation.tryParse(entry);
+                    Identifier id = Identifier.tryParse(entry);
                     if (id != null) {
                         ids.add(id);
                     }
@@ -89,7 +89,7 @@ public final class DimensionFilter {
         }
 
         @Override
-        public boolean test(ResourceLocation id) {
+        public boolean test(Identifier id) {
             return ids.contains(id) || namespaces.contains(id.getNamespace());
         }
     }

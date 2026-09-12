@@ -1,17 +1,14 @@
 package com.breakinblocks.amu.fabric.gametest;
 
+import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.gametest.AMUTests;
-import net.minecraft.gametest.framework.GameTestGenerator;
-import net.minecraft.gametest.framework.TestFunction;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
-import java.util.Collection;
-
-public final class AMUFabricGameTests {
-    public AMUFabricGameTests() {
-    }
-
-    @GameTestGenerator
-    public Collection<TestFunction> generate() {
-        return AMUTests.generate();
+public final class AMUFabricGameTests implements ModInitializer {
+    @Override
+    public void onInitialize() {
+        AMUTests.generate().forEach(test -> Registry.register(BuiltInRegistries.TEST_FUNCTION, AMU.id(test.name()), test.body()));
     }
 }

@@ -34,7 +34,7 @@ public final class BackupTests {
         TestPlayer player = TestPlayer.join(helper);
         cleanup.onFinish(() -> InventoryBackups.deleteAll(player.id()));
         player.give(0, new ItemStack(Items.DIAMOND, 9));
-        player.player().getInventory().armor.set(3, new ItemStack(Items.IRON_HELMET));
+        player.player().getInventory().setItem(36 + 3, new ItemStack(Items.IRON_HELMET));
         player.player().getEnderChestInventory().setItem(2, new ItemStack(Items.ENDER_PEARL, 4));
         player.player().setExperienceLevels(5);
         Path file = InventoryBackups.snapshot(player.player(), "manual", "gametest").orElse(null);
@@ -48,7 +48,7 @@ public final class BackupTests {
         snapshot.applyInventory(player.player());
         snapshot.applyEnderChest(player.player());
         Check.equal(helper, 9, player.countOf(Items.DIAMOND), "diamonds restored");
-        Check.isTrue(helper, player.player().getInventory().armor.get(3).is(Items.IRON_HELMET), "helmet restored");
+        Check.isTrue(helper, player.player().getInventory().getItem(36 + 3).is(Items.IRON_HELMET), "helmet restored");
         Check.isTrue(helper, player.player().getEnderChestInventory().getItem(2).is(Items.ENDER_PEARL), "ender chest restored");
         Check.equal(helper, 5, player.player().experienceLevel, "xp restored");
         helper.succeed();
@@ -99,6 +99,8 @@ public final class BackupTests {
         TestPlayer player = TestPlayer.join(helper);
         cleanup.onFinish(() -> InventoryBackups.deleteAll(player.id()));
         player.give(4, new ItemStack(Items.NETHERITE_INGOT, 3));
+        player.give(39, new ItemStack(Items.IRON_HELMET));
+        player.give(40, new ItemStack(Items.SHIELD));
         player.player().getEnderChestInventory().setItem(0, new ItemStack(Items.SHULKER_SHELL, 2));
         Path file = InventoryBackups.snapshot(player.player(), "manual", "offline").orElseThrow();
         InventorySnapshot snapshot = InventoryBackups.load(file, player.player().registryAccess()).orElseThrow();
@@ -109,8 +111,12 @@ public final class BackupTests {
         Path dat = player.server().getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player.id() + ".dat");
         try {
             CompoundTag tag = NbtIo.readCompressed(dat, NbtAccounter.unlimitedHeap());
-            Check.equal(helper, 1, tag.getList("Inventory", Tag.TAG_COMPOUND).size(), "inventory entries written to the player file");
-            Check.equal(helper, 1, tag.getList("EnderItems", Tag.TAG_COMPOUND).size(), "ender chest entries written to the player file");
+            Check.equal(helper, 1, tag.getListOrEmpty("Inventory").size(), "inventory entries written to the player file");
+            Check.equal(helper, 1, tag.getListOrEmpty("EnderItems").size(), "ender chest entries written to the player file");
+            player.player().load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, player.player().registryAccess(), tag));
+            Check.equal(helper, 3, player.countOf(Items.NETHERITE_INGOT), "Restored main inventory loads through vanilla serialization");
+            Check.isTrue(helper, player.player().getInventory().getItem(39).is(Items.IRON_HELMET), "Restored armor loads from equipment record");
+            Check.isTrue(helper, player.player().getInventory().getItem(40).is(Items.SHIELD), "Restored offhand loads from equipment record");
         } catch (IOException e) {
             helper.fail("could not read the player file: " + e.getMessage());
             return;

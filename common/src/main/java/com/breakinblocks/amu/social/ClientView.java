@@ -1,15 +1,18 @@
 package com.breakinblocks.amu.social;
 
-import net.minecraft.network.protocol.Packet;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.clock.ClockNetworkState;
+import net.minecraft.world.clock.WorldClocks;
 
+import java.util.HashMap;
+import java.util.Map;
 
 public final class ClientView {
 
@@ -47,7 +50,15 @@ public final class ClientView {
         }
     }
 
-    public static Packet<?> overrideWeatherPacket(ServerPlayer player, Packet<?> packet) {
+    public static Packet<?> overridePacket(ServerPlayer player, Packet<?> packet) {
+        PlayerData data = PlayerDataStore.get(player.getUUID()).orElse(null);
+        if (packet instanceof ClientboundSetTimePacket time && data != null && data.clientTime() >= 0L) {
+            var level = player.level();
+            var clock = level.dimensionType().defaultClock().orElseGet(() -> level.registryAccess().getOrThrow(WorldClocks.OVERWORLD));
+            var updates = new HashMap<>(time.clockUpdates());
+            updates.put(clock, new ClockNetworkState(data.clientTime(), 0.0F, 0.0F));
+            return new ClientboundSetTimePacket(time.gameTime(), updates);
+        }
         if (!(packet instanceof ClientboundGameEventPacket event)) {
             return packet;
         }
@@ -69,17 +80,17 @@ public final class ClientView {
     }
 
     public static void sendTime(ServerPlayer player, PlayerData data) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         if (data.clientTime() < 0L) {
-            boolean cycle = level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT);
-            player.connection.send(new ClientboundSetTimePacket(level.getGameTime(), level.getDayTime(), cycle));
+            player.connection.send(level.clockManager().createFullSyncPacket());
         } else {
-            player.connection.send(new ClientboundSetTimePacket(level.getGameTime(), data.clientTime(), false));
+            var clock = level.dimensionType().defaultClock().orElseGet(() -> level.registryAccess().getOrThrow(WorldClocks.OVERWORLD));
+            player.connection.send(new ClientboundSetTimePacket(level.getGameTime(), Map.of(clock, new ClockNetworkState(data.clientTime(), 0.0F, 0.0F))));
         }
     }
 
     public static void sendWeather(ServerPlayer player, PlayerData data) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         boolean rain;
         boolean thunder;
         switch (data.clientWeather()) {

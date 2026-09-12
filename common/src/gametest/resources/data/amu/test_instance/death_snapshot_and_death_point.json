@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:death_snapshot_and_death_point",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

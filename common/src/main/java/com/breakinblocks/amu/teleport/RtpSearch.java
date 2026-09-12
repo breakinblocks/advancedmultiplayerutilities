@@ -1,10 +1,10 @@
 package com.breakinblocks.amu.teleport;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.api.AMUEvents;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.TeleportPos;
+import com.breakinblocks.amu.util.Translations;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,8 +31,8 @@ public final class RtpSearch {
     public static Optional<TeleportPos> find(ServerLevel level, ServerPlayer player, int minDistance, int maxDistance) {
         int maxTries = AMUConfig.get().teleportation.rtp.maxTries;
         for (int attempt = 0; attempt < maxTries; attempt++) {
-            double distance = minDistance + level.random.nextDouble() * (maxDistance - minDistance);
-            double angle = level.random.nextDouble() * Math.PI * 2.0D;
+            double distance = minDistance + level.getRandom().nextDouble() * (maxDistance - minDistance);
+            double angle = level.getRandom().nextDouble() * Math.PI * 2.0D;
             BlockPos candidate = new BlockPos(Mth.floor(Math.cos(angle) * distance), 256, Mth.floor(Math.sin(angle) * distance));
             if (!level.getWorldBorder().isWithinBounds(candidate) || level.getBiome(candidate).is(IGNORE_RTP_BIOMES)) {
                 continue;
@@ -42,17 +42,17 @@ public final class RtpSearch {
             }
             level.getChunkAt(candidate);
             BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidate);
-            if (surface.getY() <= level.getMinBuildHeight()) {
+            if (surface.getY() <= level.getMinY()) {
                 continue;
             }
             BlockPos found = surface.getY() < level.getLogicalHeight() ? surface : roofedSearch(level, surface);
             if (found != null) {
                 String coords = "[x " + found.getX() + ", y " + found.getY() + ", z " + found.getZ() + "]";
-                player.displayClientMessage(Translations.translatable("amu.rtp.found", attempt + 1, coords), false);
+                player.sendSystemMessage(Translations.translatable("amu.rtp.found", attempt + 1, coords), false);
                 return Optional.of(new TeleportPos(level.dimension(), found.above()));
             }
         }
-        player.displayClientMessage(Translations.translatable("amu.rtp.failed").withStyle(ChatFormatting.RED), false);
+        player.sendSystemMessage(Translations.translatable("amu.rtp.failed").withStyle(ChatFormatting.RED), false);
         return Optional.empty();
     }
 

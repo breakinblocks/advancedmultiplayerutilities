@@ -20,6 +20,21 @@ public final class ReviewRegressionTests {
     }
 
     static void register(TestRegistrar tests) {
+        tests.add("personal_time_overrides_clock_packets", helper -> {
+            var player = TestPlayer.join(helper);
+            com.breakinblocks.amu.social.ClientView.setTime(player.player(), 6000L);
+            player.player().connection.send(helper.getLevel().clockManager().createFullSyncPacket());
+            var packets = channel(player).outboundMessages().stream()
+                    .filter(packet -> packet instanceof net.minecraft.network.protocol.game.ClientboundSetTimePacket).toList();
+            var latest = (net.minecraft.network.protocol.game.ClientboundSetTimePacket) packets.getLast();
+            var clock = helper.getLevel().registryAccess().getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+            Check.equal(helper, 6000L, latest.clockUpdates().get(clock).totalTicks(), "Vanilla clock sync preserves personal time");
+            Check.isTrue(helper, latest.clockUpdates().get(clock).rate() == 0.0F, "Personal time stays fixed");
+            com.breakinblocks.amu.social.ClientView.setTime(player.player(), -1L);
+            var vanilla = helper.getLevel().clockManager().createFullSyncPacket();
+            Check.isTrue(helper, com.breakinblocks.amu.social.ClientView.overridePacket(player.player(), vanilla) == vanilla, "Reset restores server clock updates");
+            helper.succeed();
+        });
         tests.addIsolated("regression_vanished_join_broadcast", helper -> {
             var viewer=TestPlayer.join(helper);
             var profile=new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"regression_vanished");
@@ -28,7 +43,7 @@ public final class ReviewRegressionTests {
             var connection=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
             var embedded=new io.netty.channel.embedded.EmbeddedChannel(connection);
             joining.connection=new net.minecraft.server.network.ServerGamePacketListenerImpl(viewer.server(),connection,joining,cookie);
-            var persisted = new com.breakinblocks.amu.data.PlayerData(profile.getId(), profile.getName());
+            var persisted = new com.breakinblocks.amu.data.PlayerData(profile.id(), profile.name());
             persisted.setVanished(true);
             persisted.saveIfChanged();
             channel(viewer).outboundMessages().clear();
@@ -64,8 +79,8 @@ public final class ReviewRegressionTests {
             var player = TestPlayer.join(helper); var level=helper.getLevel();
             boolean rain=level.isRaining(), thunder=level.isThundering();
             float rainLevel=level.getRainLevel(1), thunderLevel=level.getThunderLevel(1);
-            TestCleanup.attach(helper).onFinish(() -> {level.setWeatherParameters(6000,6000,rain,thunder);level.setRainLevel(rainLevel);level.setThunderLevel(thunderLevel);});
-            level.setWeatherParameters(0,6000,true,false);level.setRainLevel(0.5F);
+            TestCleanup.attach(helper).onFinish(() -> {level.getServer().setWeatherParameters(6000,6000,rain,thunder);level.setRainLevel(rainLevel);level.setThunderLevel(thunderLevel);});
+            level.getServer().setWeatherParameters(0,6000,true,false);level.setRainLevel(0.5F);
             com.breakinblocks.amu.social.ClientView.setWeather(player.player(),com.breakinblocks.amu.data.PlayerData.WeatherOverride.CLEAR);
             helper.runAfterDelay(10, () -> {
                 var packets=channel(player).outboundMessages().stream().filter(p -> p instanceof net.minecraft.network.protocol.game.ClientboundGameEventPacket e && e.getEvent()==net.minecraft.network.protocol.game.ClientboundGameEventPacket.RAIN_LEVEL_CHANGE).toList();
@@ -78,7 +93,7 @@ public final class ReviewRegressionTests {
             var player = TestPlayer.join(helper);
             com.breakinblocks.amu.social.ClientView.setWeather(player.player(), com.breakinblocks.amu.data.PlayerData.WeatherOverride.THUNDER);
             var nether = player.server().getLevel(Level.NETHER);
-            player.player().teleportTo(nether, 0.5D, 100.0D, 0.5D, 0.0F, 0.0F);
+            player.player().teleportTo(nether, 0.5D, 100.0D, 0.5D, java.util.Set.of(), 0.0F, 0.0F, false);
             player.respawn();
             channel(player).outboundMessages().clear();
             helper.runAfterDelay(25, () -> {
@@ -92,7 +107,7 @@ public final class ReviewRegressionTests {
                 }
                 com.breakinblocks.amu.social.ClientView.setWeather(player.player(), com.breakinblocks.amu.data.PlayerData.WeatherOverride.NONE);
                 var vanilla = new net.minecraft.network.protocol.game.ClientboundGameEventPacket(net.minecraft.network.protocol.game.ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, 0.35F);
-                Check.isTrue(helper, com.breakinblocks.amu.social.ClientView.overrideWeatherPacket(player.player(), vanilla) == vanilla, "Reset permits vanilla weather packets");
+                Check.isTrue(helper, com.breakinblocks.amu.social.ClientView.overridePacket(player.player(), vanilla) == vanilla, "Reset permits vanilla weather packets");
                 helper.succeed();
             });
         });
@@ -134,7 +149,7 @@ public final class ReviewRegressionTests {
                 }
             }
             nether.setBlock(anchor, Blocks.RESPAWN_ANCHOR.defaultBlockState().setValue(RespawnAnchorBlock.CHARGE,4),3);
-            player.player().setRespawnPosition(Level.NETHER,anchor,0,false,false);
+            player.player().setRespawnPosition(new net.minecraft.server.level.ServerPlayer.RespawnConfig(net.minecraft.world.level.storage.LevelData.RespawnData.of(Level.NETHER, anchor, 0.0F, 0.0F), false), false);
             player.run("playerspawn");
             Check.equal(helper,4,nether.getBlockState(anchor).getValue(RespawnAnchorBlock.CHARGE).intValue(),"Living teleport preserves anchor charges");
             player.run("playerspawn");

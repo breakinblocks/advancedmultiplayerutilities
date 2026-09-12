@@ -7,6 +7,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.List;
 
@@ -19,7 +20,7 @@ public final class VanishCommand implements AMUCommand {
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(Commands.literal("vanish")
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     VanishManager.setVanished(player, !VanishManager.isVanished(player.getUUID()));

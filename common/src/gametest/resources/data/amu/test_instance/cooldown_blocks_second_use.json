@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:cooldown_blocks_second_use",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

@@ -104,7 +104,7 @@ public final class KitTests {
         BlockPos targetRel = new BlockPos(2, 1, 0);
         helper.setBlock(sourceRel, Blocks.CHEST);
         helper.setBlock(targetRel, Blocks.CHEST);
-        ChestBlockEntity source = (ChestBlockEntity) helper.getBlockEntity(sourceRel);
+        ChestBlockEntity source = helper.getBlockEntity(sourceRel, ChestBlockEntity.class);
         source.setItem(0, new ItemStack(Items.GOLD_INGOT, 5));
         source.setItem(3, new ItemStack(Items.IRON_INGOT, 7));
         try {
@@ -118,7 +118,7 @@ public final class KitTests {
         BlockPos targetAbs = helper.absolutePos(targetRel);
         Check.isTrue(helper, Services.ITEMS.canInsertAll(kit.items(), helper.getLevel(), targetAbs, Direction.UP), "simulated insert fits");
         Check.isTrue(helper, Services.ITEMS.insertAll(kit.items(), helper.getLevel(), targetAbs, Direction.UP), "real insert");
-        ChestBlockEntity target = (ChestBlockEntity) helper.getBlockEntity(targetRel);
+        ChestBlockEntity target = helper.getBlockEntity(targetRel, ChestBlockEntity.class);
         int gold = 0;
         int iron = 0;
         for (int slot = 0; slot < target.getContainerSize(); slot++) {

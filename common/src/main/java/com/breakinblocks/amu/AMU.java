@@ -4,7 +4,7 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.platform.Services;
 import com.breakinblocks.amu.util.Leaderboard;
 import com.mojang.logging.LogUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
 public final class AMU {
@@ -14,12 +14,12 @@ public final class AMU {
     private AMU() {
     }
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     public static void init() {
-        LOGGER.info("All The Multiplayer Utilities initialising on {}", Services.PLATFORM.name());
+        LOGGER.info("Advanced Multiplayer Utilities initialising on {}", Services.PLATFORM.name());
         AMUConfig.load();
         LOGGER.debug("{} leaderboards registered", Leaderboard.all().size());
     }

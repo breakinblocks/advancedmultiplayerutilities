@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:warp_nbt_round_trip",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

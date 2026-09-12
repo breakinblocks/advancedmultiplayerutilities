@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:regression_weather_dimension_and_respawn",
+  "environment": "amu:solo_regression_weather_dimension_and_respawn",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

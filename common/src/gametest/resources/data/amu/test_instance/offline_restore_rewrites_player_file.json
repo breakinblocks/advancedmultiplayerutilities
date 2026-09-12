@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:offline_restore_rewrites_player_file",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

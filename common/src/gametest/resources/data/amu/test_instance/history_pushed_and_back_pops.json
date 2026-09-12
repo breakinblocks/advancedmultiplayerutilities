@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:history_pushed_and_back_pops",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

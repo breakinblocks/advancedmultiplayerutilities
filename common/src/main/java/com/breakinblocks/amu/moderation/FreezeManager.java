@@ -1,9 +1,9 @@
 package com.breakinblocks.amu.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.data.TeleportPos;
+import com.breakinblocks.amu.util.Translations;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -25,12 +25,12 @@ public final class FreezeManager {
 
     public static void freeze(ServerPlayer target) {
         PlayerDataStore.getOrCreate(target).ifPresent(data -> data.setFrozen(true, TeleportPos.of(target)));
-        target.displayClientMessage(Translations.translatable("amu.freeze.frozen").withStyle(ChatFormatting.RED), false);
+        target.sendSystemMessage(Translations.translatable("amu.freeze.frozen").withStyle(ChatFormatting.RED), false);
     }
 
     public static void unfreeze(ServerPlayer target) {
         PlayerDataStore.getOrCreate(target).ifPresent(data -> data.setFrozen(false, null));
-        target.displayClientMessage(Translations.translatable("amu.freeze.unfrozen").withStyle(ChatFormatting.GREEN), false);
+        target.sendSystemMessage(Translations.translatable("amu.freeze.unfrozen").withStyle(ChatFormatting.GREEN), false);
     }
 
     public static boolean allowsCommand(String rootLiteral) {
@@ -53,11 +53,11 @@ public final class FreezeManager {
             if (player.level() != level || player.position().distanceToSqr(target) > 0.01D) {
                 float yaw = anchor.yRot() == null ? player.getYRot() : anchor.yRot();
                 float pitch = anchor.xRot() == null ? player.getXRot() : anchor.xRot();
-                player.teleportTo(level, target.x, target.y, target.z, yaw, pitch);
+                player.teleportTo(level, target.x, target.y, target.z, Set.of(), yaw, pitch, false);
                 player.setDeltaMovement(Vec3.ZERO);
             }
             if (notify) {
-                player.displayClientMessage(Translations.translatable("amu.freeze.frozen").withStyle(ChatFormatting.RED), true);
+                player.sendSystemMessage(Translations.translatable("amu.freeze.frozen").withStyle(ChatFormatting.RED), true);
             }
         }
     }

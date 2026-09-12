@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:regression_stale_inventory_view",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

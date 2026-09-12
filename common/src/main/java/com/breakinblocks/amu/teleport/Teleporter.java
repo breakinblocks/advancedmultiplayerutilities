@@ -1,16 +1,17 @@
 package com.breakinblocks.amu.teleport;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.api.AMUEvents;
 import com.breakinblocks.amu.api.TeleportResult;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.platform.Services;
+import com.breakinblocks.amu.util.Translations;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -58,7 +59,7 @@ public final class Teleporter {
             return TeleportResult.ALREADY_REPORTED;
         }
         TeleportPos pos = resolved.get();
-        if (!player.hasPermissions(2) || !AMUConfig.get().teleportation.adminsExemptDimensionBlacklists) {
+        if (!player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) || !AMUConfig.get().teleportation.adminsExemptDimensionBlacklists) {
             TeleportResult blacklist = pos.checkDimensionBlacklists(player);
             if (!blacklist.isSuccess()) {
                 return blacklist;
@@ -72,15 +73,19 @@ public final class Teleporter {
         if (denied.isPresent()) {
             return TeleportResult.failed(denied.get());
         }
-        if (!Services.TELEPORT_HOOK.allowTeleport(player, Vec3.atBottomCenterOf(pos.pos()))) {
+        var targetLevel = player.level().getServer().getLevel(pos.dimension());
+        if (targetLevel == null) {
+            return TeleportResult.DIMENSION_NOT_FOUND;
+        }
+        if (!Services.TELEPORT_HOOK.allowTeleport(player, targetLevel, Vec3.atBottomCenterOf(pos.pos()))) {
             return TeleportResult.PREVENTED;
         }
         int warmup = config().warmup(player);
         if (warmup <= 0) {
             return teleportNow(player, pos);
         }
-        PENDING_ADD.put(player.getUUID(), new Warmup(player.getServer().getTickCount() + warmup * 20L, this, player.position(), pos));
-        player.displayClientMessage(Translations.translatable("amu.teleport.warmup", warmup).withStyle(ChatFormatting.YELLOW), true);
+        PENDING_ADD.put(player.getUUID(), new Warmup(player.level().getServer().getTickCount() + warmup * 20L, this, player.position(), pos));
+        player.sendSystemMessage(Translations.translatable("amu.teleport.warmup", warmup).withStyle(ChatFormatting.YELLOW), true);
         return TeleportResult.SUCCESS;
     }
 
@@ -123,10 +128,10 @@ public final class Teleporter {
                 warmup.teleporter().teleportNow(player, warmup.destination()).report(player);
             } else if (player.position().distanceToSqr(warmup.start()) > 0.25D) {
                 done.add(entry.getKey());
-                player.displayClientMessage(Translations.translatable("amu.teleport.interrupted").withStyle(ChatFormatting.RED), true);
+                player.sendSystemMessage(Translations.translatable("amu.teleport.interrupted").withStyle(ChatFormatting.RED), true);
             } else {
                 long seconds = (warmup.when() - now + 19L) / 20L;
-                player.displayClientMessage(Translations.translatable("amu.teleport.warmup", seconds).withStyle(ChatFormatting.YELLOW), true);
+                player.sendSystemMessage(Translations.translatable("amu.teleport.warmup", seconds).withStyle(ChatFormatting.YELLOW), true);
             }
         }
         done.forEach(WARMUPS::remove);
@@ -136,7 +141,7 @@ public final class Teleporter {
         if (WARMUPS.containsKey(player.getUUID()) || PENDING_ADD.containsKey(player.getUUID())) {
             PENDING_REMOVE.add(player.getUUID());
             PENDING_ADD.remove(player.getUUID());
-            player.displayClientMessage(Translations.translatable("amu.teleport.interrupted").withStyle(ChatFormatting.RED), true);
+            player.sendSystemMessage(Translations.translatable("amu.teleport.interrupted").withStyle(ChatFormatting.RED), true);
         }
     }
 

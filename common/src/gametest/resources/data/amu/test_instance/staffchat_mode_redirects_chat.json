@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:staffchat_mode_redirects_chat",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

@@ -1,6 +1,5 @@
 package com.breakinblocks.amu.commands.teleport;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.api.TeleportResult;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
@@ -8,6 +7,7 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.data.WorldData;
 import com.breakinblocks.amu.integration.Permissions;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
@@ -36,10 +36,10 @@ public final class WarpCommands implements AMUCommand {
                         .then(Commands.argument("name", StringArgumentType.greedyString())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(visibleWarps(context.getSource().getPlayer()), builder))
                                 .executes(context -> warp(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
-                Commands.literal("setwarp").requires(source -> source.hasPermission(2))
+                Commands.literal("setwarp").requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
                         .then(Commands.argument("name", StringArgumentType.greedyString())
                                 .executes(context -> setWarp(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
-                Commands.literal("delwarp").requires(source -> source.hasPermission(2))
+                Commands.literal("delwarp").requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
                         .then(Commands.argument("name", StringArgumentType.greedyString())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(WorldData.warps().names(), builder))
                                 .executes(context -> delWarp(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
@@ -48,7 +48,7 @@ public final class WarpCommands implements AMUCommand {
     }
 
     static boolean canUse(@Nullable ServerPlayer player, String name) {
-        return player == null || player.hasPermissions(2) || Permissions.getBool(player, true, "amu.warp." + name.toLowerCase());
+        return player == null || player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER) || Permissions.getBool(player, true, "amu.warp." + name.toLowerCase());
     }
 
     private static List<String> visibleWarps(@Nullable ServerPlayer player) {
@@ -64,16 +64,16 @@ public final class WarpCommands implements AMUCommand {
 
     private static int setWarp(ServerPlayer player, String name) {
         WorldData.warps().add(name, TeleportPos.of(player), player);
-        player.displayClientMessage(Translations.translatable("amu.warp.set", name.toLowerCase()), false);
+        player.sendSystemMessage(Translations.translatable("amu.warp.set", name.toLowerCase()), false);
         return 1;
     }
 
     private static int delWarp(ServerPlayer player, String name) {
         if (WorldData.warps().delete(name)) {
-            player.displayClientMessage(Translations.translatable("amu.warp.deleted", name.toLowerCase()), false);
+            player.sendSystemMessage(Translations.translatable("amu.warp.deleted", name.toLowerCase()), false);
             return 1;
         }
-        player.displayClientMessage(Translations.translatable("amu.warp.not_found"), false);
+        player.sendSystemMessage(Translations.translatable("amu.warp.not_found"), false);
         return 0;
     }
 

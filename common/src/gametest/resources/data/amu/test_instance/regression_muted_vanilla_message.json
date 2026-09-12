@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:regression_muted_vanilla_message",
+  "environment": "amu:solo_regression_muted_vanilla_message",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

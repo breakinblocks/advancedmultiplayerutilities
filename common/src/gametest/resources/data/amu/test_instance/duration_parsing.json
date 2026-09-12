@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:duration_parsing",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

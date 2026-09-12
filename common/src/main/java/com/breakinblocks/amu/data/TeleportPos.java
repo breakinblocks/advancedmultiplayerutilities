@@ -10,8 +10,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public final class TeleportPos {
@@ -55,17 +56,17 @@ public final class TeleportPos {
     }
 
     public static TeleportPos read(CompoundTag tag, @Nullable UUID playerId) {
-        ResourceLocation dim = ResourceLocation.tryParse(tag.getString("dim"));
+        Identifier dim = Identifier.tryParse(tag.getStringOr("dim", ""));
         ResourceKey<Level> key = dim == null ? Level.OVERWORLD : ResourceKey.create(Registries.DIMENSION, dim);
-        BlockPos pos = new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
-        Float yaw = tag.contains("yaw", Tag.TAG_FLOAT) ? tag.getFloat("yaw") : null;
-        Float pitch = tag.contains("pitch", Tag.TAG_FLOAT) ? tag.getFloat("pitch") : null;
+        BlockPos pos = new BlockPos(tag.getIntOr("x", 0), tag.getIntOr("y", 0), tag.getIntOr("z", 0));
+        Float yaw = tag.getFloat("yaw").isPresent() ? tag.getFloatOr("yaw", 0.0F) : null;
+        Float pitch = tag.getFloat("pitch").isPresent() ? tag.getFloatOr("pitch", 0.0F) : null;
         return new TeleportPos(key, pos, yaw, pitch, playerId);
     }
 
     public CompoundTag write() {
         CompoundTag tag = new CompoundTag();
-        tag.putString("dim", dimension.location().toString());
+        tag.putString("dim", dimension.identifier().toString());
         tag.putInt("x", pos.getX());
         tag.putInt("y", pos.getY());
         tag.putInt("z", pos.getZ());
@@ -118,7 +119,7 @@ public final class TeleportPos {
     }
 
     public TeleportPos safeFor(ServerPlayer player) {
-        ServerLevel level = player.getServer().getLevel(dimension);
+        ServerLevel level = player.level().getServer().getLevel(dimension);
         if (level == null) {
             return this;
         }
@@ -174,14 +175,16 @@ public final class TeleportPos {
     }
 
     private TeleportResult move(ServerPlayer player) {
-        ServerLevel level = player.getServer().getLevel(dimension);
+        ServerLevel level = player.level().getServer().getLevel(dimension);
         if (level == null) {
             return TeleportResult.DIMENSION_NOT_FOUND;
         }
         int xpLevel = player.experienceLevel;
         float yaw = yRot == null ? player.getYRot() : yRot;
         float pitch = xRot == null ? player.getXRot() : xRot;
-        player.teleportTo(level, pos.getX() + 0.5D, pos.getY() + 0.1D, pos.getZ() + 0.5D, yaw, pitch);
+        if (!player.teleportTo(level, pos.getX() + 0.5D, pos.getY() + 0.1D, pos.getZ() + 0.5D, Set.of(), yaw, pitch, false)) {
+            return TeleportResult.PREVENTED;
+        }
         player.setExperienceLevels(xpLevel);
         player.setDeltaMovement(Vec3.ZERO);
         player.connection.send(new ClientboundSetEntityMotionPacket(player));
@@ -198,7 +201,7 @@ public final class TeleportPos {
     }
 
     public String dimensionLabel() {
-        ResourceLocation id = dimension.location();
+        Identifier id = dimension.identifier();
         if (id.getNamespace().equals("minecraft")) {
             return switch (id.getPath()) {
                 case "overworld" -> "Overworld";
@@ -216,6 +219,6 @@ public final class TeleportPos {
 
     @Override
     public String toString() {
-        return dimension.location() + " " + posAsString();
+        return dimension.identifier() + " " + posAsString();
     }
 }

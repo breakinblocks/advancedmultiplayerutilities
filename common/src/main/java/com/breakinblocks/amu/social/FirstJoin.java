@@ -1,10 +1,10 @@
 package com.breakinblocks.amu.social;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.KitManager;
 import com.breakinblocks.amu.data.PlayerData;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -21,7 +21,7 @@ public final class FirstJoin {
         if (!config.enabled) {
             return;
         }
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
         for (String kitName : config.kits) {
             KitManager.get(kitName).ifPresentOrElse(kit -> {
                 try {
@@ -34,7 +34,7 @@ public final class FirstJoin {
             server.getPlayerList().broadcastSystemMessage(Translations.translatable("amu.first_join.welcome", player.getDisplayName()).withStyle(ChatFormatting.GOLD), false);
         }
         for (String command : config.commands) {
-            String resolved = command.replace("{player}", player.getGameProfile().getName());
+            String resolved = command.replace("{player}", player.getGameProfile().name());
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), resolved);
         }
     }

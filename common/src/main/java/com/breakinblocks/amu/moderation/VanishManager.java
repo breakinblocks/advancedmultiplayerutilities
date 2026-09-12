@@ -1,14 +1,15 @@
 package com.breakinblocks.amu.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
+import com.breakinblocks.amu.util.Translations;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 
 import java.util.List;
@@ -27,7 +28,7 @@ public final class VanishManager {
     }
 
     public static boolean canSee(ServerPlayer viewer, UUID target) {
-        return viewer.getUUID().equals(target) || viewer.hasPermissions(2) || !isVanished(target);
+        return viewer.getUUID().equals(target) || viewer.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) || !isVanished(target);
     }
 
     public static boolean canSee(ServerPlayer viewer, Entity target) {
@@ -41,8 +42,8 @@ public final class VanishManager {
         }
         data.setVanished(vanished);
         Component fakeMessage = Translations.translatable(vanished ? "multiplayer.player.left" : "multiplayer.player.joined", player.getDisplayName()).withStyle(ChatFormatting.YELLOW);
-        for (ServerPlayer viewer : player.getServer().getPlayerList().getPlayers()) {
-            if (viewer == player || viewer.hasPermissions(2)) {
+        for (ServerPlayer viewer : player.level().getServer().getPlayerList().getPlayers()) {
+            if (viewer == player || viewer.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
                 continue;
             }
             if (vanished) {
@@ -51,13 +52,13 @@ public final class VanishManager {
             } else {
                 viewer.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player)));
             }
-            viewer.displayClientMessage(fakeMessage, false);
+            viewer.sendSystemMessage(fakeMessage, false);
         }
-        for (ServerPlayer admin : player.getServer().getPlayerList().getPlayers()) {
-            if (admin.hasPermissions(2)) {
+        for (ServerPlayer admin : player.level().getServer().getPlayerList().getPlayers()) {
+            if (admin.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
                 admin.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player)));
             }
         }
-        player.displayClientMessage(Translations.translatable(vanished ? "amu.vanish.enabled" : "amu.vanish.disabled").withStyle(ChatFormatting.GRAY), false);
+        player.sendSystemMessage(Translations.translatable(vanished ? "amu.vanish.enabled" : "amu.vanish.disabled").withStyle(ChatFormatting.GRAY), false);
     }
 }

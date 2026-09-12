@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:regression_vanished_join_broadcast",
+  "environment": "amu:solo_regression_vanished_join_broadcast",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

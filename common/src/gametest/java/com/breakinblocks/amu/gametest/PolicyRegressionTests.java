@@ -58,7 +58,7 @@ public final class PolicyRegressionTests {
                 dispatcher.execute("amu rules", player.player().createCommandSourceStack());
                 var link = player.channel().outboundMessages().stream()
                         .filter(packet -> packet instanceof ClientboundSystemChatPacket p && p.content().getStyle().getClickEvent() != null)
-                        .map(packet -> ((ClientboundSystemChatPacket) packet).content().getStyle().getClickEvent().getValue()).findFirst().orElseThrow();
+                        .map(packet -> ((net.minecraft.network.chat.ClickEvent.RunCommand) ((ClientboundSystemChatPacket) packet).content().getStyle().getClickEvent()).command()).findFirst().orElseThrow();
                 Check.equal(helper, "/amu rules 2", link, "Pagination emits executable namespaced link");
                 Check.equal(helper, 1, dispatcher.execute(link.substring(1), player.player().createCommandSourceStack()), "Generated link executes");
                 for (String command : List.of("tpaccept 1", "tpdeny 1", "kit show example", "invbackup view Bob 1")) {

@@ -1,8 +1,8 @@
 package com.breakinblocks.amu.data;
 
 import com.breakinblocks.amu.AMU;
-import com.breakinblocks.amu.util.NbtFiles;
 import com.breakinblocks.amu.platform.Services;
+import com.breakinblocks.amu.util.NbtFiles;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -43,7 +43,7 @@ public final class PlayerDataStore {
         if (player == null || Services.PLATFORM.isFakePlayer(player)) {
             return Optional.empty();
         }
-        return Optional.of(LOADED.computeIfAbsent(player.getUUID(), id -> loaded(id, player.getGameProfile().getName())));
+        return Optional.of(LOADED.computeIfAbsent(player.getUUID(), id -> loaded(id, player.getGameProfile().name())));
     }
 
     public static Optional<PlayerData> getOrCreate(MinecraftServer server, UUID uuid) {
@@ -55,10 +55,10 @@ public final class PlayerDataStore {
         if (online != null) {
             return getOrCreate(online);
         }
-        if (server.getProfileCache() == null) {
+        if (server.services().nameToIdCache() == null) {
             return Optional.empty();
         }
-        return server.getProfileCache().get(uuid).map(profile -> LOADED.computeIfAbsent(uuid, id -> loaded(id, profile.getName())));
+        return server.services().nameToIdCache().get(uuid).map(profile -> LOADED.computeIfAbsent(uuid, id -> loaded(id, profile.name())));
     }
 
     private static PlayerData loaded(UUID uuid, String name) {

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:home_teleport_through_manager",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

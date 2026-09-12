@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:dimension_blacklist_refuses_non_admin",
+  "environment": "amu:solo_dimension_blacklist_refuses_non_admin",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

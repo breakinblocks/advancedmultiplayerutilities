@@ -1,7 +1,7 @@
 package com.breakinblocks.amu.teleport;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.config.AMUConfig;
+import com.breakinblocks.amu.util.Translations;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;

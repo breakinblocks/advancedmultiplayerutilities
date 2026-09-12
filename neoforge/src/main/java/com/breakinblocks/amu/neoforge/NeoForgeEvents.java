@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -91,7 +92,7 @@ public final class NeoForgeEvents {
     @SubscribeEvent
     public static void onDamage(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ServerEvents.onHurt(player, event.getNewDamage());
+            ServerEvents.onHurt(player, event.getHealthDamage());
         }
     }
 
@@ -127,7 +128,8 @@ public final class NeoForgeEvents {
     }
 
     @SubscribeEvent
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+    public static void onBlockBreak(BreakBlockEvent event) {
+        event.setNotifyClient(true);
         if (event.getPlayer() instanceof ServerPlayer player && !ServerEvents.onInteract(player)) {
             event.setCanceled(true);
         }

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:tempban_command_adds_ban_entry",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

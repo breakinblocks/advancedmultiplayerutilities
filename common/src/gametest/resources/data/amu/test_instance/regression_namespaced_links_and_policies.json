@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:regression_namespaced_links_and_policies",
+  "environment": "amu:solo_regression_namespaced_links_and_policies",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

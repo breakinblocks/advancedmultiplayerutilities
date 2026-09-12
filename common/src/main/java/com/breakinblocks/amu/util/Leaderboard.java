@@ -105,7 +105,7 @@ public final class Leaderboard<N extends Number> {
             return online.getStats();
         }
         File dir = server.getWorldPath(LevelResource.PLAYER_STATS_DIR).toFile();
-        return new ServerStatsCounter(server, new File(dir, uuid + ".json"));
+        return new ServerStatsCounter(server, new File(dir, uuid + ".json").toPath());
     }
 
     static {

@@ -1,6 +1,5 @@
 package com.breakinblocks.amu.commands.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerData;
@@ -8,7 +7,7 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.moderation.VanishManager;
 import com.breakinblocks.amu.util.TimeFormat;
-import com.mojang.authlib.GameProfile;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
@@ -21,6 +20,8 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.server.players.NameAndId;
 
 import java.util.List;
 
@@ -37,20 +38,20 @@ public final class SeenCommand implements AMUCommand {
                         .executes(ctx -> seen(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "player").iterator().next()))));
     }
 
-    private static int seen(CommandSourceStack source, GameProfile profile) throws CommandSyntaxException {
-        PlayerData data = PlayerDataStore.getOrCreate(source.getServer(), profile.getId()).orElse(null);
+    private static int seen(CommandSourceStack source, NameAndId profile) throws CommandSyntaxException {
+        PlayerData data = PlayerDataStore.getOrCreate(source.getServer(), profile.id()).orElse(null);
         if (data == null) {
-            source.sendFailure(Translations.translatable("amu.unknown_player", profile.getName()));
+            source.sendFailure(Translations.translatable("amu.unknown_player", profile.name()));
             return 0;
         }
-        boolean admin = source.hasPermission(2);
-        ServerPlayer online = source.getServer().getPlayerList().getPlayer(profile.getId());
-        boolean visibleOnline = online != null && (admin || !VanishManager.isVanished(profile.getId()));
+        boolean admin = source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        ServerPlayer online = source.getServer().getPlayerList().getPlayer(profile.id());
+        boolean visibleOnline = online != null && (admin || !VanishManager.isVanished(profile.id()));
         if (visibleOnline) {
-            source.sendSuccess(() -> Translations.translatable("amu.seen.online", profile.getName()).withStyle(ChatFormatting.GREEN), false);
+            source.sendSuccess(() -> Translations.translatable("amu.seen.online", profile.name()).withStyle(ChatFormatting.GREEN), false);
         } else {
             long logout = data.lastLogoutTime();
-            source.sendSuccess(() -> Translations.translatable("amu.seen.offline", profile.getName(), TimeFormat.dateTime(logout), TimeFormat.ago(logout)).withStyle(ChatFormatting.YELLOW), false);
+            source.sendSuccess(() -> Translations.translatable("amu.seen.offline", profile.name(), TimeFormat.dateTime(logout), TimeFormat.ago(logout)).withStyle(ChatFormatting.YELLOW), false);
         }
         long first = data.firstJoinTime();
         source.sendSuccess(() -> Translations.translatable("amu.seen.first_join", TimeFormat.dateTime(first)).withStyle(ChatFormatting.GRAY), false);
@@ -58,8 +59,8 @@ public final class SeenCommand implements AMUCommand {
             TeleportPos pos = online != null ? TeleportPos.of(online) : data.lastSeen();
             MutableComponent line = Translations.translatable("amu.seen.position", pos.dimensionLabel(), pos.posAsString()).withStyle(ChatFormatting.AQUA);
             line.withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/execute in " + pos.dimension().location() + " run tp @s " + pos.posAsString()))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Translations.translatable("amu.click_to_teleport"))));
+                    .withClickEvent(new ClickEvent.RunCommand( "/execute in " + pos.dimension().identifier() + " run tp @s " + pos.posAsString()))
+                    .withHoverEvent(new HoverEvent.ShowText( Translations.translatable("amu.click_to_teleport"))));
             source.sendSuccess(() -> line, false);
         }
         return 1;

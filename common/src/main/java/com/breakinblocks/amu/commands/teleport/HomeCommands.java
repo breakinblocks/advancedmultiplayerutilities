@@ -1,12 +1,11 @@
 package com.breakinblocks.amu.commands.teleport;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.data.SavedTeleportManager;
 import com.breakinblocks.amu.data.TeleportPos;
-import com.mojang.authlib.GameProfile;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -22,6 +21,8 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.server.players.NameAndId;
 
 import java.util.List;
 import java.util.Set;
@@ -53,9 +54,9 @@ public final class HomeCommands implements AMUCommand {
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(homeNames(context), builder))
                                 .executes(context -> delHome(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
                 Commands.literal("listhomes")
-                        .executes(context -> listHomes(context.getSource(), context.getSource().getPlayerOrException().getGameProfile()))
+                        .executes(context -> listHomes(context.getSource(), context.getSource().getPlayerOrException().nameAndId()))
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                                .requires(source -> source.getServer().isSingleplayer() || source.hasPermission(2))
+                                .requires(source -> source.getServer().isSingleplayer() || source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                                 .executes(context -> listHomes(context.getSource(), GameProfileArgument.getGameProfiles(context, "player").iterator().next())))
         );
     }
@@ -76,16 +77,16 @@ public final class HomeCommands implements AMUCommand {
         return PlayerDataStore.getOrCreate(player).map(data -> {
             int minY = AMUConfig.get().teleportation.home.homeMinY;
             if (player.blockPosition().getY() < minY) {
-                player.displayClientMessage(Translations.translatable("amu.home.y_too_low", minY).withStyle(ChatFormatting.RED), false);
+                player.sendSystemMessage(Translations.translatable("amu.home.y_too_low", minY).withStyle(ChatFormatting.RED), false);
                 return 0;
             }
             try {
                 data.homes().add(name, TeleportPos.of(player), player);
             } catch (SavedTeleportManager.TooManyDestinationsException e) {
-                player.displayClientMessage(Translations.translatable("amu.home.too_many").withStyle(ChatFormatting.RED), false);
+                player.sendSystemMessage(Translations.translatable("amu.home.too_many").withStyle(ChatFormatting.RED), false);
                 return 0;
             }
-            player.displayClientMessage(Translations.translatable("amu.home.set", name.toLowerCase()), false);
+            player.sendSystemMessage(Translations.translatable("amu.home.set", name.toLowerCase()), false);
             return 1;
         }).orElse(0);
     }
@@ -93,27 +94,27 @@ public final class HomeCommands implements AMUCommand {
     private static int delHome(ServerPlayer player, String name) {
         return PlayerDataStore.getOrCreate(player).map(data -> {
             if (data.homes().delete(name)) {
-                player.displayClientMessage(Translations.translatable("amu.home.deleted", name.toLowerCase()), false);
+                player.sendSystemMessage(Translations.translatable("amu.home.deleted", name.toLowerCase()), false);
                 return 1;
             }
-            player.displayClientMessage(Translations.translatable("amu.home.not_found").withStyle(ChatFormatting.RED), false);
+            player.sendSystemMessage(Translations.translatable("amu.home.not_found").withStyle(ChatFormatting.RED), false);
             return 0;
         }).orElse(0);
     }
 
-    private static int listHomes(CommandSourceStack source, GameProfile profile) {
-        return PlayerDataStore.getOrCreate(source.getServer(), profile.getId()).map(data -> {
+    private static int listHomes(CommandSourceStack source, NameAndId profile) {
+        return PlayerDataStore.getOrCreate(source.getServer(), profile.id()).map(data -> {
             if (data.homes().names().isEmpty()) {
                 source.sendSuccess(() -> Translations.translatable("amu.none"), false);
                 return 1;
             }
-            source.sendSuccess(() -> Translations.translatable("amu.home.list_header", profile.getName()).withStyle(ChatFormatting.GOLD), false);
+            source.sendSuccess(() -> Translations.translatable("amu.home.list_header", profile.name()).withStyle(ChatFormatting.GOLD), false);
             source.sendSuccess(() -> Component.literal("---").withStyle(ChatFormatting.GOLD), false);
             TeleportPos origin = new TeleportPos(source.getLevel().dimension(), BlockPos.containing(source.getPosition()));
             data.homes().entries().forEach(entry -> source.sendSuccess(() -> destinationLine(source, entry, origin), false));
             return 1;
         }).orElseGet(() -> {
-            source.sendFailure(Translations.translatable("amu.player.unknown", profile.getName()));
+            source.sendFailure(Translations.translatable("amu.player.unknown", profile.name()));
             return 0;
         });
     }
@@ -121,10 +122,10 @@ public final class HomeCommands implements AMUCommand {
     static MutableComponent destinationLine(CommandSourceStack source, SavedTeleportManager.Entry entry, TeleportPos origin) {
         MutableComponent line = Translations.translatable("amu.destination.line",
                 Component.literal(entry.name()).withStyle(ChatFormatting.AQUA), entry.destination().distanceString(origin));
-        if (source.hasPermission(2)) {
+        if (source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
             line.withStyle(Style.EMPTY
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/execute in " + entry.destination().dimension().location() + " run tp @s " + entry.destination().posAsString()))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Translations.translatable("amu.click_to_teleport"))));
+                    .withClickEvent(new ClickEvent.RunCommand( "/execute in " + entry.destination().dimension().identifier() + " run tp @s " + entry.destination().posAsString()))
+                    .withHoverEvent(new HoverEvent.ShowText( Translations.translatable("amu.click_to_teleport"))));
         }
         return line;
     }

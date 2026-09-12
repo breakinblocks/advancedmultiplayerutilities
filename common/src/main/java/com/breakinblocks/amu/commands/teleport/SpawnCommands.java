@@ -15,7 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -51,7 +51,7 @@ public final class SpawnCommands implements AMUCommand {
         if (data == null) {
             return 0;
         }
-        String override = AMUConfig.get().teleportation.spawn.dimensionOverrides.get(player.level().dimension().location().toString());
+        String override = AMUConfig.get().teleportation.spawn.dimensionOverrides.get(player.level().dimension().identifier().toString());
         if (override != null) {
             Optional<TeleportPos> warp = WorldData.warps().get(override);
             if (warp.isPresent()) {
@@ -65,11 +65,11 @@ public final class SpawnCommands implements AMUCommand {
             TeamBasesIntegration.sendToLobby(player);
             return 1;
         }
-        ServerLevel level = player.getServer().getLevel(Level.OVERWORLD);
+        ServerLevel level = player.level().getServer().getLevel(Level.OVERWORLD);
         if (level == null) {
             return 0;
         }
-        TeleportPos target = new TeleportPos(level.dimension(), level.getSharedSpawnPos(), level.getSharedSpawnAngle(), 0.0F);
+        TeleportPos target = new TeleportPos(level.dimension(), level.getRespawnData().pos(), level.getRespawnData().yaw(), 0.0F);
         return data.spawnTeleporter.teleport(player, p -> Optional.of(target)).report(player);
     }
 
@@ -78,21 +78,21 @@ public final class SpawnCommands implements AMUCommand {
         if (data == null) {
             return 0;
         }
-        ServerLevel level = player.getServer().getLevel(player.getRespawnDimension());
+        ServerLevel level = player.level().getServer().getLevel(player.getRespawnConfig() == null ? Level.OVERWORLD : player.getRespawnConfig().respawnData().dimension());
         if (level == null) {
             return 0;
         }
         TeleportPos target = null;
-        if (player.getRespawnPosition() != null) {
-            DimensionTransition transition = player.findRespawnPositionAndUseSpawnBlock(true, DimensionTransition.DO_NOTHING);
+        if (player.getRespawnConfig() != null) {
+            TeleportTransition transition = player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
             if (!transition.missingRespawnBlock()) {
-                target = new TeleportPos(transition.newLevel().dimension(), BlockPos.containing(transition.pos()), transition.yRot(), 0.0F);
+                target = new TeleportPos(transition.newLevel().dimension(), BlockPos.containing(transition.position()), transition.yRot(), 0.0F);
             }
         }
         if (target == null) {
-            ServerLevel overworld = player.getServer().getLevel(Level.OVERWORLD);
+            ServerLevel overworld = player.level().getServer().getLevel(Level.OVERWORLD);
             ServerLevel spawnLevel = overworld == null ? level : overworld;
-            target = new TeleportPos(spawnLevel.dimension(), spawnLevel.getSharedSpawnPos(), spawnLevel.getSharedSpawnAngle(), 0.0F);
+            target = new TeleportPos(spawnLevel.dimension(), spawnLevel.getRespawnData().pos(), spawnLevel.getRespawnData().yaw(), 0.0F);
         }
         TeleportPos destination = target;
         return data.playerSpawnTeleporter.teleport(player, p -> Optional.of(destination)).report(player);

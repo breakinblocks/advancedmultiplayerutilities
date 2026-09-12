@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:regression_anchor_charge_spent_on_cooldown",
+  "environment": "amu:solo_regression_anchor_charge_spent_on_cooldown",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

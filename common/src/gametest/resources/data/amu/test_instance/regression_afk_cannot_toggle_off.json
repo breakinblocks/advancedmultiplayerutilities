@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:regression_afk_cannot_toggle_off",
+  "environment": "amu:solo_regression_afk_cannot_toggle_off",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

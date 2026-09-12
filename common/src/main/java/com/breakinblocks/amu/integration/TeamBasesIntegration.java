@@ -13,6 +13,6 @@ public final class TeamBasesIntegration {
     }
 
     public static void sendToLobby(ServerPlayer player) {
-        player.getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack(), "ftbteambases lobby");
+        player.level().getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack(), "ftbteambases lobby");
     }
 }

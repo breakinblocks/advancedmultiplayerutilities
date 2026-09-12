@@ -1,17 +1,18 @@
 package com.breakinblocks.amu.commands.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.social.Announcements;
 import com.breakinblocks.amu.util.TextUtil;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +32,7 @@ public final class BroadcastCommands implements AMUCommand {
         }
         if (AMUConfig.get().misc.announcements.enabled) {
             builders.add(Commands.literal("announcements")
-                    .requires(source -> source.hasPermission(2))
+                    .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                     .then(Commands.literal("next").executes(ctx -> {
                         Announcements.sendNext(ctx.getSource().getServer());
                         ctx.getSource().sendSuccess(() -> Translations.translatable("amu.announcements.sent"), false);
@@ -43,7 +44,7 @@ public final class BroadcastCommands implements AMUCommand {
 
     private static LiteralArgumentBuilder<CommandSourceStack> broadcast(String literal) {
         return Commands.literal(literal)
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .then(Commands.argument("message", StringArgumentType.greedyString())
                         .executes(ctx -> send(ctx.getSource(), StringArgumentType.getString(ctx, "message"))));
     }

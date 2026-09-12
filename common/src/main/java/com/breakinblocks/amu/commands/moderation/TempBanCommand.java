@@ -1,10 +1,9 @@
 package com.breakinblocks.amu.commands.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.DurationInfo;
-import com.mojang.authlib.GameProfile;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -16,6 +15,8 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.UserBanListEntry;
 
 import java.util.Date;
@@ -31,7 +32,7 @@ public final class TempBanCommand implements AMUCommand {
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(Commands.literal("tempban")
-                .requires(source -> source.hasPermission(3))
+                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
                 .then(Commands.argument("player", GameProfileArgument.gameProfile())
                         .then(Commands.argument("duration", StringArgumentType.word())
                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Stream.of("5m", "1h", "1d", "1w", "*"), builder))
@@ -45,15 +46,15 @@ public final class TempBanCommand implements AMUCommand {
         DurationInfo info = DurationInfo.parse(StringArgumentType.getString(ctx, "duration"));
         String finalReason = reason.isBlank() ? Translations.translatable("amu.tempban.default_reason").getString() : reason;
         int count = 0;
-        for (GameProfile profile : GameProfileArgument.getGameProfiles(ctx, "player")) {
+        for (NameAndId profile : GameProfileArgument.getGameProfiles(ctx, "player")) {
             Date expires = info.isIndefinite() ? null : new Date(info.until());
             UserBanListEntry entry = new UserBanListEntry(profile, new Date(), source.getTextName(), expires, finalReason);
             source.getServer().getPlayerList().getBans().add(entry);
-            ServerPlayer online = source.getServer().getPlayerList().getPlayer(profile.getId());
+            ServerPlayer online = source.getServer().getPlayerList().getPlayer(profile.id());
             if (online != null) {
                 online.connection.disconnect(Translations.translatable("amu.tempban.kick", finalReason, info.description()));
             }
-            Component message = Translations.translatable("amu.tempban.banned", profile.getName(), source.getDisplayName(), info.description(), finalReason).withStyle(ChatFormatting.GOLD);
+            Component message = Translations.translatable("amu.tempban.banned", profile.name(), source.getDisplayName(), info.description(), finalReason).withStyle(ChatFormatting.GOLD);
             ModerationFeedback.notifyAdmins(source, null, message);
             count++;
         }

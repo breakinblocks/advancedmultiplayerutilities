@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:kit_cooldown_and_one_time",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

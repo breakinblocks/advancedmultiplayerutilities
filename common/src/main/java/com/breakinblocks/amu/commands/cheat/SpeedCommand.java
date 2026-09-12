@@ -1,17 +1,18 @@
 package com.breakinblocks.amu.commands.cheat;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -19,7 +20,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import java.util.List;
 
 public final class SpeedCommand implements AMUCommand {
-    private static final ResourceLocation SPEED_BOOST = AMU.id("speed_boost");
+    private static final Identifier SPEED_BOOST = AMU.id("speed_boost");
 
     public SpeedCommand() {
     }
@@ -34,7 +35,7 @@ public final class SpeedCommand implements AMUCommand {
         return List.of(Commands.literal("speed")
                 .executes(context -> show(context.getSource(), context.getSource().getPlayerOrException()))
                 .then(Commands.argument("boost_percent", IntegerArgumentType.integer(-100, 2000))
-                        .requires(source -> source.hasPermission(2))
+                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                         .executes(context -> set(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "boost_percent")))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(context -> set(context.getSource(), EntityArgument.getPlayer(context, "player"), IntegerArgumentType.getInteger(context, "boost_percent"))))));
@@ -69,7 +70,7 @@ public final class SpeedCommand implements AMUCommand {
         }
         source.sendSuccess(() -> message, false);
         if (!source.isPlayer() || source.getPlayer() != target) {
-            target.displayClientMessage(message, false);
+            target.sendSystemMessage(message, false);
         }
     }
 }

@@ -1,10 +1,10 @@
 package com.breakinblocks.amu.commands.chat;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.events.ServerEvents;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
@@ -13,6 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.List;
 
@@ -35,7 +36,7 @@ public final class NicknameCommands implements AMUCommand {
                         .then(Commands.argument("nickname", StringArgumentType.greedyString())
                                 .executes(context -> nickname(context.getSource(), context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "nickname"), false))),
                 Commands.literal("nicknamefor")
-                        .requires(source -> source.hasPermission(2))
+                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(context -> nickname(context.getSource(), EntityArgument.getPlayer(context, "player"), "", true))
                                 .then(Commands.argument("nickname", StringArgumentType.greedyString())
@@ -55,10 +56,10 @@ public final class NicknameCommands implements AMUCommand {
             if (admin) {
                 source.sendSuccess(() -> message, true);
                 if (source.getPlayer() != target) {
-                    target.displayClientMessage(message, false);
+                    target.sendSystemMessage(message, false);
                 }
             } else {
-                target.displayClientMessage(message, false);
+                target.sendSystemMessage(message, false);
             }
             data.sendTabName(source.getServer());
             return 1;

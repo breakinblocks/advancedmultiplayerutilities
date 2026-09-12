@@ -18,7 +18,7 @@ public final class TextUtil {
     public static String placeholders(String text, MinecraftServer server, @Nullable ServerPlayer player) {
         String result = text;
         if (player != null) {
-            result = result.replace("{player}", player.getDisplayName().getString()).replace("{name}", player.getGameProfile().getName());
+            result = result.replace("{player}", player.getDisplayName().getString()).replace("{name}", player.getGameProfile().name());
         }
         result = result.replace("{online}", Integer.toString(server.getPlayerCount()))
                 .replace("{max}", Integer.toString(server.getMaxPlayers()))

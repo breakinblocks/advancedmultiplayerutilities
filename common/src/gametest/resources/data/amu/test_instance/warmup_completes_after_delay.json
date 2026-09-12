@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:warmup_completes_after_delay",
+  "environment": "amu:solo_warmup_completes_after_delay",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

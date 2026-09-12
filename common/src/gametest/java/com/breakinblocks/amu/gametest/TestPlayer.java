@@ -76,7 +76,7 @@ public final class TestPlayer implements GameTestListener {
     }
 
     public String name() {
-        return player.getGameProfile().getName();
+        return player.getGameProfile().name();
     }
 
     public GameProfile profile() {
@@ -101,7 +101,7 @@ public final class TestPlayer implements GameTestListener {
     }
 
     public void op() {
-        server.getPlayerList().getOps().add(new ServerOpListEntry(player.getGameProfile(), 4, false));
+        server.getPlayerList().getOps().add(new ServerOpListEntry(player.nameAndId(), net.minecraft.server.permissions.LevelBasedPermissionSet.forLevel(net.minecraft.server.permissions.PermissionLevel.OWNERS), false));
     }
 
     public void run(String command) {
@@ -139,7 +139,7 @@ public final class TestPlayer implements GameTestListener {
         try {
             server.getPlayerList().remove(player);
         } catch (Exception e) {
-            AMU.LOGGER.error("Failed to remove game test player {}", player.getGameProfile().getName(), e);
+            AMU.LOGGER.error("Failed to remove game test player {}", player.getGameProfile().name(), e);
         }
         channel.outboundMessages().clear();
     }

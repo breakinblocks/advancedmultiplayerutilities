@@ -1,9 +1,9 @@
 package com.breakinblocks.amu.social;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
+import com.breakinblocks.amu.util.Translations;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -85,12 +85,12 @@ public final class AfkTracker {
 
     private static void setAfk(ServerPlayer player, PlayerData data, boolean afk) {
         data.setAfk(afk);
-        data.sendTabName(player.getServer());
+        data.sendTabName(player.level().getServer());
         if (AMUConfig.get().misc.afk.broadcast) {
             Component message = Translations.translatable(afk ? "amu.afk.now_afk" : "amu.afk.no_longer_afk", player.getDisplayName()).withStyle(ChatFormatting.GRAY);
-            player.getServer().getPlayerList().broadcastSystemMessage(message, false);
+            player.level().getServer().getPlayerList().broadcastSystemMessage(message, false);
         } else {
-            player.displayClientMessage(Translations.translatable(afk ? "amu.afk.you_are_afk" : "amu.afk.you_are_back").withStyle(ChatFormatting.GRAY), true);
+            player.sendSystemMessage(Translations.translatable(afk ? "amu.afk.you_are_afk" : "amu.afk.you_are_back").withStyle(ChatFormatting.GRAY), true);
         }
     }
 }

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:tpa_creates_request_and_target_accepts",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

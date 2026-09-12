@@ -10,7 +10,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 
@@ -180,7 +180,7 @@ public final class AMUConfig {
             if (costItem == null || costItem.isBlank()) {
                 return Optional.empty();
             }
-            ResourceLocation id = ResourceLocation.tryParse(costItem);
+            Identifier id = Identifier.tryParse(costItem);
             return id == null ? Optional.empty() : BuiltInRegistries.ITEM.getOptional(id);
         }
     }

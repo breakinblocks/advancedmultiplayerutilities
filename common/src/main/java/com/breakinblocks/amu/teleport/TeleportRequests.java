@@ -1,7 +1,7 @@
 package com.breakinblocks.amu.teleport;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.config.AMUConfig;
+import com.breakinblocks.amu.util.Translations;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -68,10 +68,10 @@ public final class TeleportRequests {
                 ServerPlayer source = server.getPlayerList().getPlayer(request.source());
                 ServerPlayer target = server.getPlayerList().getPlayer(request.target());
                 if (source != null) {
-                    source.displayClientMessage(message, false);
+                    source.sendSystemMessage(message, false);
                 }
                 if (target != null) {
-                    target.displayClientMessage(message, false);
+                    target.sendSystemMessage(message, false);
                 }
                 iterator.remove();
             }

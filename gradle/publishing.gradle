@@ -14,7 +14,7 @@ publishMods {
         projectId = curseforge_project_id
         accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
         minecraftVersions.add(minecraft_version)
-        javaVersions.add(JavaVersion.VERSION_21)
+        javaVersions.add(JavaVersion.VERSION_25)
         clientRequired = false
         serverRequired = true
         optional('ftb-ranks', 'luckperms', 'ftb-team-bases')

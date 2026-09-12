@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:tpa_deny_by_target_removes_request",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

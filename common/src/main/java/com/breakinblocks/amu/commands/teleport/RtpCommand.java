@@ -1,11 +1,11 @@
 package com.breakinblocks.amu.commands.teleport;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.teleport.DimensionFilter;
 import com.breakinblocks.amu.teleport.RtpSearch;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
@@ -15,6 +15,7 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.List;
 
@@ -56,18 +57,18 @@ public final class RtpCommand implements AMUCommand {
     }
 
     private static int rtp(ServerPlayer player, ServerLevel target, int minDistance, int maxDistance) {
-        ServerLevel level = target == null ? player.serverLevel() : target;
+        ServerLevel level = target == null ? player.level() : target;
         if (maxDistance < minDistance) {
-            player.displayClientMessage(Translations.translatable("amu.rtp.max_less_than_min").withStyle(ChatFormatting.RED), false);
+            player.sendSystemMessage(Translations.translatable("amu.rtp.max_less_than_min").withStyle(ChatFormatting.RED), false);
             return 0;
         }
-        boolean exempt = player.hasPermissions(2) && AMUConfig.get().teleportation.adminsExemptDimensionBlacklists;
+        boolean exempt = player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) && AMUConfig.get().teleportation.adminsExemptDimensionBlacklists;
         if (!exempt && !DimensionFilter.isRtpAllowed(level.dimension())) {
-            player.displayClientMessage(Translations.translatable("amu.rtp.not_here").withStyle(ChatFormatting.RED), false);
+            player.sendSystemMessage(Translations.translatable("amu.rtp.not_here").withStyle(ChatFormatting.RED), false);
             return 0;
         }
         return PlayerDataStore.getOrCreate(player).map(data -> data.rtpTeleporter.teleport(player, p -> {
-            p.displayClientMessage(Translations.translatable("amu.rtp.looking"), false);
+            p.sendSystemMessage(Translations.translatable("amu.rtp.looking"), false);
             return RtpSearch.find(level, p, minDistance, maxDistance);
         }).report(player)).orElse(0);
     }

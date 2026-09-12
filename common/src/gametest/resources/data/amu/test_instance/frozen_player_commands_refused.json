@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:frozen_player_commands_refused",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

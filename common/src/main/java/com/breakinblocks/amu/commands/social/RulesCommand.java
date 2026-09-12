@@ -1,10 +1,10 @@
 package com.breakinblocks.amu.commands.social;
 
-import com.breakinblocks.amu.util.Translations;
-import com.breakinblocks.amu.commands.CommandNames;
 import com.breakinblocks.amu.commands.AMUCommand;
+import com.breakinblocks.amu.commands.CommandNames;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.TextUtil;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
@@ -49,8 +49,8 @@ public final class RulesCommand implements AMUCommand {
         if (page < pages.size()) {
             int next = page + 1;
             Style style = Style.EMPTY.withColor(ChatFormatting.AQUA).withUnderlined(true)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, CommandNames.action("rules " + next)))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Translations.translatable("amu.rules.next_page_hover", next)));
+                    .withClickEvent(new ClickEvent.RunCommand( CommandNames.action("rules " + next)))
+                    .withHoverEvent(new HoverEvent.ShowText( Translations.translatable("amu.rules.next_page_hover", next)));
             source.sendSuccess(() -> Translations.translatable("amu.rules.next_page").withStyle(style), false);
         }
         return 1;

@@ -78,8 +78,8 @@ public abstract class SavedTeleportManager {
 
     public void read(CompoundTag tag) {
         destinations.clear();
-        for (String key : tag.getAllKeys()) {
-            destinations.put(key, TeleportPos.read(tag.getCompound(key), owner()));
+        for (String key : tag.keySet()) {
+            destinations.put(key, TeleportPos.read(tag.getCompoundOrEmpty(key), owner()));
         }
     }
 

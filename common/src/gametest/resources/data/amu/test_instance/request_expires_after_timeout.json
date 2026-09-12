@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:request_expires_after_timeout",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

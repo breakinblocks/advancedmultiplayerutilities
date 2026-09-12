@@ -10,6 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
 
 public final class StaffChat {
     private StaffChat() {
@@ -20,11 +22,11 @@ public final class StaffChat {
     }
 
     public static boolean canUse(ServerPlayer player) {
-        return player.hasPermissions(AMUConfig.get().admin.staffchat.minLevel);
+        return player.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(AMUConfig.get().admin.staffchat.minLevel)));
     }
 
     public static boolean canUse(CommandSourceStack source) {
-        return source.hasPermission(AMUConfig.get().admin.staffchat.minLevel);
+        return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(AMUConfig.get().admin.staffchat.minLevel)));
     }
 
     public static boolean inMode(ServerPlayer player) {
@@ -37,8 +39,8 @@ public final class StaffChat {
                 .append(senderName.copy().withStyle(ChatFormatting.AQUA))
                 .append(Component.literal(": " + message).withStyle(ChatFormatting.AQUA));
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.hasPermissions(config.minLevel)) {
-                player.displayClientMessage(line, false);
+            if (player.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(config.minLevel)))) {
+                player.sendSystemMessage(line, false);
             }
         }
         AMU.LOGGER.info("[StaffChat] {}: {}", senderName.getString(), message);

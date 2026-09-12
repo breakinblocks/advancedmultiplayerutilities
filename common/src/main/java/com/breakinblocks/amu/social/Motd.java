@@ -14,7 +14,7 @@ public final class Motd {
             return;
         }
         for (String line : config.lines) {
-            player.displayClientMessage(TextUtil.formatted(line, player.getServer(), player), false);
+            player.sendSystemMessage(TextUtil.formatted(line, player.level().getServer(), player), false);
         }
     }
 }

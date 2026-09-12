@@ -1,9 +1,9 @@
 package com.breakinblocks.amu.data;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.AMU;
-import net.minecraft.nbt.CompoundTag;
 import com.breakinblocks.amu.util.NbtFiles;
+import com.breakinblocks.amu.util.Translations;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -117,7 +117,7 @@ public final class WorldData {
         for (UUID id : expired) {
             ServerPlayer player = minecraftServer.getPlayerList().getPlayer(id);
             if (player != null) {
-                player.displayClientMessage(Translations.translatable("amu.mute.expired", player.getDisplayName()), false);
+                player.sendSystemMessage(Translations.translatable("amu.mute.expired", player.getDisplayName()), false);
             }
             PlayerDataStore.getOrCreate(minecraftServer, id).ifPresent(data -> {
                 data.setMuted(false);
@@ -140,16 +140,16 @@ public final class WorldData {
                 WARPS.read(new CompoundTag());
                 MUTE_TIMEOUTS.clear();
                 KitManager.clear();
-                WARPS.read(tag.getCompound("warps"));
-                CompoundTag mutes = tag.getCompound("mute_timeouts");
-                for (String key : mutes.getAllKeys()) {
+                WARPS.read(tag.getCompoundOrEmpty("warps"));
+                CompoundTag mutes = tag.getCompoundOrEmpty("mute_timeouts");
+                for (String key : mutes.keySet()) {
                     try {
-                        MUTE_TIMEOUTS.put(UUID.fromString(key), mutes.getLong(key));
+                        MUTE_TIMEOUTS.put(UUID.fromString(key), mutes.getLongOr(key, 0L));
                     } catch (IllegalArgumentException ignored) {
                     }
                 }
-                KitManager.load(tag.getCompound("kits"), server.registryAccess());
-                announcementIndex = tag.getInt("announcement_index");
+                KitManager.load(tag.getCompoundOrEmpty("kits"), server.registryAccess());
+                announcementIndex = tag.getIntOr("announcement_index", 0);
             });
         } catch (IOException | RuntimeException e) {
             server = null;

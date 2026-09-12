@@ -1,6 +1,10 @@
 {
   "pack": {
     "description": "${mod_name} resources",
-    "pack_format": 48
+    "min_format": 84,
+    "max_format": [
+      101,
+      1
+    ]
   }
 }

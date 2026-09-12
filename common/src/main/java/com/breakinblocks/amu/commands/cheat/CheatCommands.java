@@ -1,16 +1,17 @@
 package com.breakinblocks.amu.commands.cheat;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.platform.Services;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.player.Abilities;
 
 import java.util.ArrayList;
@@ -51,7 +52,7 @@ public final class CheatCommands implements AMUCommand {
 
     private static LiteralArgumentBuilder<CommandSourceStack> simple(String name, ToIntFunction<ServerPlayer> action) {
         return Commands.literal(name)
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .executes(context -> action.applyAsInt(context.getSource().getPlayerOrException()))
                 .then(Commands.argument("target", EntityArgument.player())
                         .executes(context -> action.applyAsInt(EntityArgument.getPlayer(context, "target"))));
@@ -84,11 +85,11 @@ public final class CheatCommands implements AMUCommand {
                     abilities.mayfly = false;
                     abilities.flying = false;
                 }
-                player.displayClientMessage(Translations.translatable("amu.flight.disabled"), true);
+                player.sendSystemMessage(Translations.translatable("amu.flight.disabled"), true);
             } else {
                 data.setCanFly(true);
                 abilities.mayfly = true;
-                player.displayClientMessage(Translations.translatable("amu.flight.enabled"), true);
+                player.sendSystemMessage(Translations.translatable("amu.flight.enabled"), true);
             }
             player.onUpdateAbilities();
             return 1;
@@ -101,11 +102,11 @@ public final class CheatCommands implements AMUCommand {
             if (data.isGod()) {
                 data.setGod(false);
                 abilities.invulnerable = false;
-                player.displayClientMessage(Translations.translatable("amu.god.disabled"), true);
+                player.sendSystemMessage(Translations.translatable("amu.god.disabled"), true);
             } else {
                 data.setGod(true);
                 abilities.invulnerable = true;
-                player.displayClientMessage(Translations.translatable("amu.god.enabled"), true);
+                player.sendSystemMessage(Translations.translatable("amu.god.enabled"), true);
             }
             player.onUpdateAbilities();
             return 1;

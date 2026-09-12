@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:rtp_finds_position_in_range",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

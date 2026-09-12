@@ -118,7 +118,7 @@ public final class TeleportTests {
         TestCleanup cleanup = TestCleanup.attach(helper);
         AMUConfig.Blacklists blacklists = AMUConfig.get().teleportation.blacklists;
         List<String> original = blacklists.to;
-        blacklists.to = new ArrayList<>(List.of(helper.getLevel().dimension().location().toString()));
+        blacklists.to = new ArrayList<>(List.of(helper.getLevel().dimension().identifier().toString()));
         cleanup.onFinish(() -> blacklists.to = original);
         cleanup.dimensionFilters();
         TestPlayer player = TestPlayer.join(helper);
@@ -133,7 +133,7 @@ public final class TeleportTests {
         TestCleanup cleanup = TestCleanup.attach(helper);
         AMUConfig.Blacklists blacklists = AMUConfig.get().teleportation.blacklists;
         List<String> original = blacklists.to;
-        blacklists.to = new ArrayList<>(List.of(helper.getLevel().dimension().location().toString()));
+        blacklists.to = new ArrayList<>(List.of(helper.getLevel().dimension().identifier().toString()));
         cleanup.onFinish(() -> blacklists.to = original);
         cleanup.dimensionFilters();
         TestPlayer admin = TestPlayer.join(helper);
@@ -197,7 +197,7 @@ public final class TeleportTests {
         BlockPos pos = found.get().pos();
         double distance = Math.sqrt((double) pos.getX() * pos.getX() + (double) pos.getZ() * pos.getZ());
         Check.isTrue(helper, distance <= 22.0D, "rtp position should be within the requested range, was " + distance);
-        Check.isTrue(helper, pos.getY() > helper.getLevel().getMinBuildHeight(), "rtp position should be above the world floor");
+        Check.isTrue(helper, pos.getY() > helper.getLevel().getMinY(), "rtp position should be above the world floor");
         helper.succeed();
     }
 

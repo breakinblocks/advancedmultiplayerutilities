@@ -1,8 +1,8 @@
 package com.breakinblocks.amu.neoforge;
 
 import com.breakinblocks.amu.AMU;
-import com.breakinblocks.amu.net.UpdateTabNamePayload;
 import com.breakinblocks.amu.neoforge.client.AMUNeoForgeClient;
+import com.breakinblocks.amu.net.UpdateTabNamePayload;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;

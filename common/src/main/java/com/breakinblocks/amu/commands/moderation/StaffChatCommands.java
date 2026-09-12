@@ -1,11 +1,11 @@
 package com.breakinblocks.amu.commands.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.moderation.StaffChat;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
@@ -40,7 +40,7 @@ public final class StaffChatCommands implements AMUCommand {
     private static int send(CommandSourceStack source, String message) {
         ServerPlayer player = source.getPlayer();
         if (player != null && PlayerDataStore.get(player.getUUID()).map(PlayerData::isMuted).orElse(false)) {
-            player.displayClientMessage(Translations.translatable("amu.mute.you_are_muted").withStyle(ChatFormatting.RED), false);
+            player.sendSystemMessage(Translations.translatable("amu.mute.you_are_muted").withStyle(ChatFormatting.RED), false);
             return 0;
         }
         StaffChat.send(source.getServer(), source.getDisplayName(), message);
@@ -51,7 +51,7 @@ public final class StaffChatCommands implements AMUCommand {
         return PlayerDataStore.getOrCreate(player).map(data -> {
             boolean enabled = !data.staffChatMode();
             data.setStaffChatMode(enabled);
-            player.displayClientMessage(Translations.translatable(enabled ? "amu.staffchat.mode_on" : "amu.staffchat.mode_off").withStyle(ChatFormatting.AQUA), false);
+            player.sendSystemMessage(Translations.translatable(enabled ? "amu.staffchat.mode_on" : "amu.staffchat.mode_off").withStyle(ChatFormatting.AQUA), false);
             return 1;
         }).orElse(0);
     }

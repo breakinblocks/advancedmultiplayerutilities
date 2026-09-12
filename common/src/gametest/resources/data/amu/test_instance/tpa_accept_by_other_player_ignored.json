@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:tpa_accept_by_other_player_ignored",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

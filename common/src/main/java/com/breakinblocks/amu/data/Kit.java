@@ -1,6 +1,7 @@
 package com.breakinblocks.amu.data;
 
 import com.breakinblocks.amu.integration.Permissions;
+import com.breakinblocks.amu.util.ItemNbt;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.core.HolderLookup;
@@ -60,7 +61,7 @@ public final class Kit {
     public CompoundTag write(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         ListTag list = new ListTag();
-        items.forEach(stack -> list.add(stack.save(provider)));
+        items.forEach(stack -> list.add(ItemNbt.write(stack, provider)));
         tag.put("items", list);
         tag.putLong("cooldown", cooldown);
         tag.putBoolean("auto_grant", autoGrant);
@@ -69,15 +70,15 @@ public final class Kit {
 
     public static Kit read(String name, CompoundTag tag, HolderLookup.Provider provider) {
         List<ItemStack> items = new ArrayList<>();
-        ListTag list = tag.getList("items", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("items");
         for (int i = 0; i < list.size(); i++) {
-            ItemStack.parse(provider, list.getCompound(i)).ifPresent(items::add);
+            items.add(ItemNbt.read(provider, list.getCompoundOrEmpty(i)));
         }
-        return new Kit(name, items, tag.getLong("cooldown"), tag.getBoolean("auto_grant"));
+        return new Kit(name, items, tag.getLongOr("cooldown", 0L), tag.getBooleanOr("auto_grant", false));
     }
 
     public boolean playerCanClaim(@Nullable ServerPlayer player) {
-        return player == null || player.hasPermissions(2) || hasPermissionNode(player, name);
+        return player == null || player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER) || hasPermissionNode(player, name);
     }
 
     public static boolean hasPermissionNode(ServerPlayer player, String kitName) {
@@ -118,7 +119,7 @@ public final class Kit {
                 return false;
             }
             if (throwOnCooldown) {
-                throw KitManager.ONE_TIME_ONLY.create(name, player.getGameProfile().getName());
+                throw KitManager.ONE_TIME_ONLY.create(name, player.getGameProfile().name());
             }
             return true;
         }

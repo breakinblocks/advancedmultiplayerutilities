@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:mute_blocks_chat_and_expires",
+  "environment": "amu:shared",
+  "structure": "amu:empty",
+  "max_ticks": 400
+}

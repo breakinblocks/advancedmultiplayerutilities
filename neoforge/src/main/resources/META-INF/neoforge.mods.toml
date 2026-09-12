@@ -1,13 +1,13 @@
 modLoader = "javafml"
 loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
-issueTrackerURL = "https://github.com/breakinblocks/allthemultiplayerutilities/issues"
+issueTrackerURL = "https://github.com/breakinblocks/advancedmultiplayerutilities/issues"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
-displayURL = "https://github.com/breakinblocks/allthemultiplayerutilities"
+displayURL = "https://github.com/breakinblocks/advancedmultiplayerutilities"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 displayTest = "IGNORE_ALL_VERSION"

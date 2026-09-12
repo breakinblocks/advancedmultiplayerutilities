@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 
 public final class ModerationTests {
     private ModerationTests() {
@@ -63,16 +63,16 @@ public final class ModerationTests {
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(0, 1, 2));
         zombie.setNoAi(true);
         TargetingConditions conditions = TargetingConditions.forCombat();
-        Check.isTrue(helper, conditions.test(zombie, player.player()), "visible player is a valid target (canAttack=" + zombie.canAttack(player.player())
+        Check.isTrue(helper, conditions.test(helper.getLevel(), zombie, player.player()), "visible player is a valid target (canAttack=" + zombie.canAttack(player.player())
                 + " seenAsEnemy=" + player.player().canBeSeenAsEnemy() + " invulnerable=" + player.player().getAbilities().invulnerable
                 + " difficulty=" + helper.getLevel().getDifficulty() + " alive=" + player.player().isAlive() + " spectator=" + player.player().isSpectator()
-                + " vanished=" + VanishManager.isVanished(player.player()) + " canAttackType=" + zombie.canAttackType(EntityType.PLAYER)
-                + " allied=" + zombie.isAlliedTo(player.player()) + " nullAttacker=" + conditions.test(null, player.player()) + ")");
+                + " vanished=" + VanishManager.isVanished(player.player())
+                + " allied=" + zombie.isAlliedTo(player.player()) + " nullAttacker=" + conditions.test(helper.getLevel(), null, player.player()) + ")");
         VanishManager.setVanished(player.player(), true);
         cleanup.onFinish(() -> VanishManager.setVanished(player.player(), false));
-        Check.isFalse(helper, conditions.test(zombie, player.player()), "vanished player is not a valid target");
+        Check.isFalse(helper, conditions.test(helper.getLevel(), zombie, player.player()), "vanished player is not a valid target");
         VanishManager.setVanished(player.player(), false);
-        Check.isTrue(helper, conditions.test(zombie, player.player()), "target valid again after unvanish");
+        Check.isTrue(helper, conditions.test(helper.getLevel(), zombie, player.player()), "target valid again after unvanish");
         helper.succeed();
     }
 
@@ -93,9 +93,9 @@ public final class ModerationTests {
         TestPlayer admin = TestPlayer.join(helper);
         admin.op();
         TestPlayer victim = TestPlayer.join(helper);
-        cleanup.onFinish(() -> admin.server().getPlayerList().getBans().remove(victim.profile()));
+        cleanup.onFinish(() -> admin.server().getPlayerList().getBans().remove(victim.player().nameAndId()));
         admin.run("tempban @a[name=" + victim.name() + "] 1h gametest");
-        Check.isTrue(helper, admin.server().getPlayerList().getBans().isBanned(victim.profile()), "ban list entry created");
+        Check.isTrue(helper, admin.server().getPlayerList().getBans().isBanned(victim.player().nameAndId()), "ban list entry created");
         helper.succeed();
     }
 

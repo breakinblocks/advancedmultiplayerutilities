@@ -5,7 +5,7 @@ import com.breakinblocks.amu.events.ServerEvents;
 import com.breakinblocks.amu.net.UpdateTabNamePayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -20,13 +20,12 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 
 public final class AMUFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         AMU.init();
-        PayloadTypeRegistry.playS2C().register(UpdateTabNamePayload.TYPE, UpdateTabNamePayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(UpdateTabNamePayload.TYPE, UpdateTabNamePayload.STREAM_CODEC);
 
         ServerLifecycleEvents.SERVER_STARTING.register(ServerEvents::onServerStarting);
         ServerLifecycleEvents.SERVER_STOPPED.register(ServerEvents::onServerStopped);
@@ -48,12 +47,12 @@ public final class AMUFabric implements ModInitializer {
                 ServerEvents.onHurt(player, taken);
             }
         });
-        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> ServerEvents.onChangedDimension(player));
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> ServerEvents.onChangedDimension(player));
 
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !(player instanceof ServerPlayer sp) || ServerEvents.onInteract(sp));
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp) ? InteractionResult.FAIL : InteractionResult.PASS);
         UseItemCallback.EVENT.register((player, level, hand) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp)
-                ? InteractionResultHolder.fail(player.getItemInHand(hand)) : InteractionResultHolder.pass(player.getItemInHand(hand)));
+                ? InteractionResult.FAIL : InteractionResult.PASS);
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp) ? InteractionResult.FAIL : InteractionResult.PASS);
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp) ? InteractionResult.FAIL : InteractionResult.PASS);
     }

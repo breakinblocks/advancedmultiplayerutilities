@@ -1,7 +1,7 @@
 package com.breakinblocks.amu.data;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.platform.Services;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -42,8 +42,8 @@ public final class KitManager {
 
     public static void load(CompoundTag tag, HolderLookup.Provider provider) {
         KITS.clear();
-        for (String key : tag.getAllKeys()) {
-            KITS.put(key, Kit.read(key, tag.getCompound(key), provider));
+        for (String key : tag.keySet()) {
+            KITS.put(key, Kit.read(key, tag.getCompoundOrEmpty(key), provider));
         }
     }
 
@@ -91,9 +91,9 @@ public final class KitManager {
 
     public static void createFromPlayer(String name, ServerPlayer player, long cooldown, boolean hotbarOnly) throws CommandSyntaxException {
         List<ItemStack> source = new ArrayList<>();
-        int count = hotbarOnly ? 9 : player.getInventory().items.size();
+        int count = hotbarOnly ? 9 : player.getInventory().getNonEquipmentItems().size();
         for (int i = 0; i < count; i++) {
-            source.add(player.getInventory().items.get(i));
+            source.add(player.getInventory().getItem(i));
         }
         create(name, cooldown, source);
     }

@@ -1,11 +1,10 @@
 package com.breakinblocks.amu.commands.misc;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Leaderboard;
 import com.breakinblocks.amu.util.TimeFormat;
-import com.mojang.authlib.GameProfile;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -13,6 +12,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.stats.Stats;
 
 import java.util.List;
@@ -32,13 +33,13 @@ public final class PlaytimeCommand implements AMUCommand {
         return List.of(Commands.literal("playtime")
                 .executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    return show(ctx.getSource(), player.getGameProfile().getName(), player.getUUID());
+                    return show(ctx.getSource(), player.getGameProfile().name(), player.getUUID());
                 })
                 .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                        .requires(source -> source.hasPermission(2))
+                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                         .executes(ctx -> {
-                            GameProfile profile = GameProfileArgument.getGameProfiles(ctx, "player").iterator().next();
-                            return show(ctx.getSource(), profile.getName(), profile.getId());
+                            NameAndId profile = GameProfileArgument.getGameProfiles(ctx, "player").iterator().next();
+                            return show(ctx.getSource(), profile.name(), profile.id());
                         })));
     }
 

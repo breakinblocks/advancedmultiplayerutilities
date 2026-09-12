@@ -1,8 +1,7 @@
 package com.breakinblocks.amu.commands.kit;
 
-import com.breakinblocks.amu.util.Translations;
-import com.breakinblocks.amu.commands.CommandNames;
 import com.breakinblocks.amu.commands.AMUCommand;
+import com.breakinblocks.amu.commands.CommandNames;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.Kit;
 import com.breakinblocks.amu.data.KitManager;
@@ -11,6 +10,7 @@ import com.breakinblocks.amu.platform.Services;
 import com.breakinblocks.amu.util.BlockUtil;
 import com.breakinblocks.amu.util.DurationInfo;
 import com.breakinblocks.amu.util.TimeFormat;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -28,6 +28,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
@@ -52,7 +53,7 @@ public final class KitCommands implements AMUCommand {
 
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
-        LiteralArgumentBuilder<CommandSourceStack> kit = Commands.literal("kit").requires(source -> source.hasPermission(2));
+        LiteralArgumentBuilder<CommandSourceStack> kit = Commands.literal("kit").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
         kit.then(Commands.literal("create_from_player_inv")
                 .then(Commands.argument("name", StringArgumentType.word())
                         .executes(context -> createFromPlayer(context.getSource(), StringArgumentType.getString(context, "name"), "", false))
@@ -151,7 +152,7 @@ public final class KitCommands implements AMUCommand {
         Collection<Kit> kits = KitManager.all();
         source.sendSuccess(() -> Translations.translatable("amu.kit.count", kits.size()).withStyle(ChatFormatting.AQUA), false);
         kits.stream().sorted(Comparator.comparing(Kit::name)).forEach(kit -> source.sendSuccess(() -> Component.literal("• " + kit.name())
-                .withStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, CommandNames.action("kit show " + kit.name())))), false));
+                .withStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW).withClickEvent(new ClickEvent.RunCommand( CommandNames.action("kit show " + kit.name())))), false));
         return 1;
     }
 
@@ -180,7 +181,7 @@ public final class KitCommands implements AMUCommand {
 
     private static int give(CommandSourceStack source, String name, Collection<ServerPlayer> players) throws CommandSyntaxException {
         ServerPlayer self = source.getPlayer();
-        if (!source.hasPermission(2) && self != null && players.size() == 1 && players.contains(self) && !Kit.hasPermissionNode(self, name)) {
+        if (!source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) && self != null && players.size() == 1 && players.contains(self) && !Kit.hasPermissionNode(self, name)) {
             throw KitManager.NO_PERMISSION.create(name);
         }
         for (ServerPlayer player : players) {

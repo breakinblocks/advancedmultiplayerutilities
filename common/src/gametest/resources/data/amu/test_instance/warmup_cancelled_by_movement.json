@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:warmup_cancelled_by_movement",
+  "environment": "amu:solo_warmup_cancelled_by_movement",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

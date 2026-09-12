@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:afk_marks_idle_player_and_clears_on_activity",
+  "environment": "amu:solo_afk_marks_idle_player_and_clears_on_activity",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}
