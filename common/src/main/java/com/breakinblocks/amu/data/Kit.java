@@ -3,7 +3,6 @@ package com.breakinblocks.amu.data;
 import com.breakinblocks.amu.integration.Permissions;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -57,21 +56,24 @@ public final class Kit {
         return new Kit(name, items, cooldown, newAutoGrant);
     }
 
-    public CompoundTag write(HolderLookup.Provider provider) {
+    public CompoundTag write() {
         CompoundTag tag = new CompoundTag();
         ListTag list = new ListTag();
-        items.forEach(stack -> list.add(stack.save(provider)));
+        items.forEach(stack -> list.add(stack.save(new CompoundTag())));
         tag.put("items", list);
         tag.putLong("cooldown", cooldown);
         tag.putBoolean("auto_grant", autoGrant);
         return tag;
     }
 
-    public static Kit read(String name, CompoundTag tag, HolderLookup.Provider provider) {
+    public static Kit read(String name, CompoundTag tag) {
         List<ItemStack> items = new ArrayList<>();
         ListTag list = tag.getList("items", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            ItemStack.parse(provider, list.getCompound(i)).ifPresent(items::add);
+            ItemStack stack = ItemStack.of(list.getCompound(i));
+            if (!stack.isEmpty()) {
+                items.add(stack);
+            }
         }
         return new Kit(name, items, tag.getLong("cooldown"), tag.getBoolean("auto_grant"));
     }

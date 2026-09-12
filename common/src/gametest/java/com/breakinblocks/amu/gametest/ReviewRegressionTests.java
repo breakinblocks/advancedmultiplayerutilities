@@ -23,16 +23,14 @@ public final class ReviewRegressionTests {
         tests.addIsolated("regression_vanished_join_broadcast", helper -> {
             var viewer=TestPlayer.join(helper);
             var profile=new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"regression_vanished");
-            var cookie=net.minecraft.server.network.CommonListenerCookie.createInitial(profile,false);
-            var joining=new net.minecraft.server.level.ServerPlayer(viewer.server(),helper.getLevel(),profile,cookie.clientInformation());
+            var joining=new net.minecraft.server.level.ServerPlayer(viewer.server(),helper.getLevel(),profile);
             var connection=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
             var embedded=new io.netty.channel.embedded.EmbeddedChannel(connection);
-            joining.connection=new net.minecraft.server.network.ServerGamePacketListenerImpl(viewer.server(),connection,joining,cookie);
             var persisted = new com.breakinblocks.amu.data.PlayerData(profile.getId(), profile.getName());
             persisted.setVanished(true);
             persisted.saveIfChanged();
             channel(viewer).outboundMessages().clear();
-            viewer.server().getPlayerList().placeNewPlayer(connection,joining,cookie);
+            viewer.server().getPlayerList().placeNewPlayer(connection,joining);
             TestCleanup.attach(helper).onFinish(() -> {viewer.server().getPlayerList().remove(joining);embedded.outboundMessages().clear();});
             boolean leaked=channel(viewer).outboundMessages().stream().anyMatch(packet -> packet instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket p && p.content().getString().contains("regression_vanished") && p.content().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("multiplayer.player.joined"));
             Check.isFalse(helper,leaked,"Vanished login is hidden from ordinary viewers");
@@ -69,7 +67,7 @@ public final class ReviewRegressionTests {
             com.breakinblocks.amu.social.ClientView.setWeather(player.player(),com.breakinblocks.amu.data.PlayerData.WeatherOverride.CLEAR);
             helper.runAfterDelay(10, () -> {
                 var packets=channel(player).outboundMessages().stream().filter(p -> p instanceof net.minecraft.network.protocol.game.ClientboundGameEventPacket e && e.getEvent()==net.minecraft.network.protocol.game.ClientboundGameEventPacket.RAIN_LEVEL_CHANGE).toList();
-                var last=(net.minecraft.network.protocol.game.ClientboundGameEventPacket)packets.getLast();
+                var last=(net.minecraft.network.protocol.game.ClientboundGameEventPacket)packets.get(packets.size()-1);
                 Check.isTrue(helper,last.getParam()==0,"Weather transition preserves CLEAR override");
                 helper.succeed();
             });
@@ -87,7 +85,7 @@ public final class ReviewRegressionTests {
                     var packets = channel(player).outboundMessages().stream()
                             .filter(packet -> packet instanceof net.minecraft.network.protocol.game.ClientboundGameEventPacket event && event.getEvent() == type).toList();
                     Check.isFalse(helper, packets.isEmpty(), "Personal weather resynchronizes after respawn");
-                    var last = (net.minecraft.network.protocol.game.ClientboundGameEventPacket) packets.getLast();
+                    var last = (net.minecraft.network.protocol.game.ClientboundGameEventPacket) packets.get(packets.size() - 1);
                     Check.isTrue(helper, last.getParam() == 1.0F, "Thunder override survives dimension change and respawn");
                 }
                 com.breakinblocks.amu.social.ClientView.setWeather(player.player(), com.breakinblocks.amu.data.PlayerData.WeatherOverride.NONE);

@@ -1,6 +1,5 @@
 package com.breakinblocks.amu.backup;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -184,7 +183,7 @@ public final class InventorySnapshot {
         player.getEnderChestInventory().setChanged();
     }
 
-    public CompoundTag write(HolderLookup.Provider provider) {
+    public CompoundTag write() {
         CompoundTag tag = new CompoundTag();
         tag.putLong("time", time);
         tag.putString("reason", reason);
@@ -194,41 +193,41 @@ public final class InventorySnapshot {
         tag.putInt("x", x);
         tag.putInt("y", y);
         tag.putInt("z", z);
-        tag.put("main", writeList(main, provider));
-        tag.put("armor", writeList(armor, provider));
-        tag.put("offhand", offhand.saveOptional(provider));
-        tag.put("ender_chest", writeList(enderChest, provider));
+        tag.put("main", writeList(main));
+        tag.put("armor", writeList(armor));
+        tag.put("offhand", offhand.save(new CompoundTag()));
+        tag.put("ender_chest", writeList(enderChest));
         tag.putInt("xp_level", xpLevel);
         tag.putFloat("xp_progress", xpProgress);
         tag.putInt("xp_total", xpTotal);
         return tag;
     }
 
-    public static InventorySnapshot read(CompoundTag tag, HolderLookup.Provider provider) {
+    public static InventorySnapshot read(CompoundTag tag) {
         return new InventorySnapshot(tag.getLong("time"), tag.getString("reason"), tag.getString("label"), tag.getString("player_name"),
                 tag.getString("dimension"), tag.getInt("x"), tag.getInt("y"), tag.getInt("z"),
-                readList(tag.getList("main", Tag.TAG_COMPOUND), provider), readList(tag.getList("armor", Tag.TAG_COMPOUND), provider),
-                ItemStack.parseOptional(provider, tag.getCompound("offhand")), readList(tag.getList("ender_chest", Tag.TAG_COMPOUND), provider),
+                readList(tag.getList("main", Tag.TAG_COMPOUND)), readList(tag.getList("armor", Tag.TAG_COMPOUND)),
+                ItemStack.of(tag.getCompound("offhand")), readList(tag.getList("ender_chest", Tag.TAG_COMPOUND)),
                 tag.getInt("xp_level"), tag.getFloat("xp_progress"), tag.getInt("xp_total"));
     }
 
-    private static ListTag writeList(List<ItemStack> stacks, HolderLookup.Provider provider) {
+    private static ListTag writeList(List<ItemStack> stacks) {
         ListTag list = new ListTag();
         for (ItemStack stack : stacks) {
-            list.add(stack.saveOptional(provider));
+            list.add(stack.save(new CompoundTag()));
         }
         return list;
     }
 
-    private static List<ItemStack> readList(ListTag list, HolderLookup.Provider provider) {
+    private static List<ItemStack> readList(ListTag list) {
         List<ItemStack> stacks = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
-            stacks.add(ItemStack.parseOptional(provider, list.getCompound(i)));
+            stacks.add(ItemStack.of(list.getCompound(i)));
         }
         return stacks;
     }
 
-    public ListTag vanillaInventoryTag(HolderLookup.Provider provider) {
+    public ListTag vanillaInventoryTag() {
         ListTag list = new ListTag();
         NonNullList<ItemStack> all = NonNullList.withSize(MAIN_SIZE + ARMOR_SIZE + 1, ItemStack.EMPTY);
         for (int i = 0; i < MAIN_SIZE && i < main.size(); i++) {
@@ -243,20 +242,20 @@ public final class InventorySnapshot {
             if (!stack.isEmpty()) {
                 CompoundTag entry = new CompoundTag();
                 entry.putByte("Slot", (byte) (slot < MAIN_SIZE ? slot : slot < MAIN_SIZE + ARMOR_SIZE ? 100 + (slot - MAIN_SIZE) : 150));
-                list.add(stack.save(provider, entry));
+                list.add(stack.save(entry));
             }
         }
         return list;
     }
 
-    public ListTag vanillaEnderTag(HolderLookup.Provider provider) {
+    public ListTag vanillaEnderTag() {
         ListTag list = new ListTag();
         for (int slot = 0; slot < enderChest.size(); slot++) {
             ItemStack stack = enderChest.get(slot);
             if (!stack.isEmpty()) {
                 CompoundTag entry = new CompoundTag();
                 entry.putByte("Slot", (byte) slot);
-                list.add(stack.save(provider, entry));
+                list.add(stack.save(entry));
             }
         }
         return list;

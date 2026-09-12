@@ -21,7 +21,6 @@ dependencies {
 }
 
 loom {
-    accessWidenerPath = file('src/main/resources/amu.accesswidener')
     mods {
         "${mod_id}" { sourceSet sourceSets.main }
         "${mod_id}_gametest" { sourceSet sourceSets.gametest }

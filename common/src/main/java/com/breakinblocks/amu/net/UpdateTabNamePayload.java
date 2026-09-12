@@ -2,27 +2,23 @@ package com.breakinblocks.amu.net;
 
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.data.PlayerData;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.UUID;
 
-public record UpdateTabNamePayload(UUID uuid, String name, String nickname, PlayerData.RecordingStatus recording, boolean afk) implements CustomPacketPayload {
-    public static final Type<UpdateTabNamePayload> TYPE = new Type<>(AMU.id("update_tab_name"));
-    public static final StreamCodec<FriendlyByteBuf, UpdateTabNamePayload> STREAM_CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC, UpdateTabNamePayload::uuid,
-            ByteBufCodecs.STRING_UTF8, UpdateTabNamePayload::name,
-            ByteBufCodecs.STRING_UTF8, UpdateTabNamePayload::nickname,
-            ByteBufCodecs.VAR_INT.map(PlayerData.RecordingStatus::byOrdinal, PlayerData.RecordingStatus::ordinal), UpdateTabNamePayload::recording,
-            ByteBufCodecs.BOOL, UpdateTabNamePayload::afk,
-            UpdateTabNamePayload::new
-    );
+public record UpdateTabNamePayload(UUID uuid, String name, String nickname, PlayerData.RecordingStatus recording, boolean afk) {
+    public static final ResourceLocation ID = AMU.id("update_tab_name");
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static void write(UpdateTabNamePayload payload, FriendlyByteBuf buf) {
+        buf.writeUUID(payload.uuid());
+        buf.writeUtf(payload.name());
+        buf.writeUtf(payload.nickname());
+        buf.writeVarInt(payload.recording().ordinal());
+        buf.writeBoolean(payload.afk());
+    }
+
+    public static UpdateTabNamePayload read(FriendlyByteBuf buf) {
+        return new UpdateTabNamePayload(buf.readUUID(), buf.readUtf(), buf.readUtf(), PlayerData.RecordingStatus.byOrdinal(buf.readVarInt()), buf.readBoolean());
     }
 }

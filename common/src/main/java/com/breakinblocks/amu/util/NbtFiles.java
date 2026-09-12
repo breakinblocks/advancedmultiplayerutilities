@@ -1,7 +1,6 @@
 package com.breakinblocks.amu.util;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 
 import java.io.IOException;
@@ -26,11 +25,11 @@ public final class NbtFiles {
             return;
         }
         try {
-            reader.accept(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()));
+            reader.accept(NbtIo.readCompressed(file.toFile()));
             return;
         } catch (IOException | RuntimeException primaryFailure) {
             try {
-                reader.accept(NbtIo.readCompressed(backup, NbtAccounter.unlimitedHeap()));
+                reader.accept(NbtIo.readCompressed(backup.toFile()));
                 Path recovery = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".recovery");
                 try {
                     Files.copy(backup, recovery, StandardCopyOption.REPLACE_EXISTING);
@@ -50,7 +49,7 @@ public final class NbtFiles {
         Files.createDirectories(file.getParent());
         Path pending = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".pending");
         try {
-            NbtIo.writeCompressed(tag, pending);
+            NbtIo.writeCompressed(tag, pending.toFile());
             try (FileChannel channel = FileChannel.open(pending, StandardOpenOption.WRITE)) {
                 channel.force(true);
             }

@@ -15,11 +15,11 @@ public final class AMU {
     }
 
     public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+        return new ResourceLocation(MOD_ID, path);
     }
 
     public static void init() {
-        LOGGER.info("All The Multiplayer Utilities initialising on {}", Services.PLATFORM.name());
+        LOGGER.info("Advanced Multiplayer Utilities initialising on {}", Services.PLATFORM.name());
         AMUConfig.load();
         LOGGER.debug("{} leaderboards registered", Leaderboard.all().size());
     }

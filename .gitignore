@@ -1,48 +1,81 @@
-# Markdown: only the root documents
-*.md
-*.MD
-!/README.md
-!/LICENSE.md
-!/CHANGELOG.md
-
 # Gradle
 .gradle/
 build/
 out/
-gradle-app.setting
-.gradletasknamecache
-local.properties
+classes/
+
+# Gradle Wrapper (tracked on purpose)
 !gradle/wrapper/gradle-wrapper.jar
 !gradle/wrapper/gradle-wrapper.properties
-
-# NeoForge / ModDevGradle / Loom
-run/
-run-*/
-runs/
-logs/
-src/generated/resources/.cache/
 
 # IntelliJ IDEA
 .idea/
 *.iml
 *.ipr
 *.iws
-
-# Visual Studio Code
-.vscode/
-.history/
-*.vsix
-*.code-workspace
+.idea_modules/
 
 # Eclipse
 .classpath
+.eclipse/
 .project
 .settings/
 bin/
-.apt_generated/
-.factorypath
 
-# OS
+# VSCode
+.vscode/
+*.code-workspace
+
+# Minecraft mod development
+run/
+run-gametest/
+runs/
+logs/
+*.log
+crash-reports/
+
+# NeoForge: ignore datagen cache/scratch but keep the resources output tracked
+src/generated/*
+!src/generated/resources/
+src/generated/resources/.cache/
+
+# OS generated files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
 desktop.ini
+
+# Java
+*.class
+hs_err_pid*
+replay_pid*
+
+# Misc
+*.bak
+*.tmp
+*.swp
+*~
+local.properties
+
+art/*.aseprite
+
+# Markdown: ignored by default. Tracked: root README, LICENSE and CHANGELOG,
+# release changelogs, docs and wiki pages, and markdown inside mod sources
+*.md
+!/README.md
+!/LICENSE.md
+!/CHANGELOG.md
+!/metadata/changelogs/**/*.md
+!/docs/**/*.md
+!/wiki/**/*.md
+!**/src/**/*.md
+
+# Batch files: only the Gradle wrapper
+*.bat
+!gradlew.bat
+
+/tools/

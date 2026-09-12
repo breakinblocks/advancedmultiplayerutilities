@@ -12,11 +12,10 @@
     "client": ["com.breakinblocks.amu.fabric.AMUFabricClient"]
   },
   "mixins": ["amu.mixins.json", "amu.fabric.mixins.json"],
-  "accessWidener": "amu.accesswidener",
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
-    "minecraft": "~1.21.1",
-    "java": ">=21",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
     "fabric-api": "*"
   },
   "suggests": {

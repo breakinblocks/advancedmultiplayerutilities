@@ -4,9 +4,7 @@ import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.WorldData;
 import net.minecraft.Util;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,7 +48,7 @@ public final class InventoryBackups {
         Path file = dir.resolve(snapshot.fileName());
         try {
             Files.createDirectories(dir);
-            NbtIo.writeCompressed(snapshot.write(player.registryAccess()), file);
+            NbtIo.writeCompressed(snapshot.write(), file.toFile());
         } catch (IOException e) {
             AMU.LOGGER.error("Failed to write inventory snapshot {}: {}", file, e.toString());
             return Optional.empty();
@@ -88,10 +86,10 @@ public final class InventoryBackups {
         return file.getFileName().toString().matches("[0-9]+-death(?:-[A-Za-z0-9_-]+)?\\.dat");
     }
 
-    public static Optional<InventorySnapshot> load(Path file, HolderLookup.Provider provider) {
+    public static Optional<InventorySnapshot> load(Path file) {
         try {
-            CompoundTag tag = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
-            return Optional.of(InventorySnapshot.read(tag, provider));
+            CompoundTag tag = NbtIo.readCompressed(file.toFile());
+            return Optional.of(InventorySnapshot.read(tag));
         } catch (IOException | RuntimeException e) {
             AMU.LOGGER.error("Failed to read inventory snapshot {}: {}", file, e.toString());
             return Optional.empty();
@@ -192,19 +190,18 @@ public final class InventoryBackups {
             return false;
         }
         try {
-            CompoundTag tag = NbtIo.readCompressed(datFile, NbtAccounter.unlimitedHeap());
-            HolderLookup.Provider provider = server.registryAccess();
+            CompoundTag tag = NbtIo.readCompressed(datFile.toFile());
             if (inventory) {
-                tag.put("Inventory", snapshot.vanillaInventoryTag(provider));
+                tag.put("Inventory", snapshot.vanillaInventoryTag());
                 tag.putInt("XpLevel", snapshot.xpLevel());
                 tag.putFloat("XpP", snapshot.xpProgress());
                 tag.putInt("XpTotal", snapshot.xpTotal());
             }
             if (enderChest) {
-                tag.put("EnderItems", snapshot.vanillaEnderTag(provider));
+                tag.put("EnderItems", snapshot.vanillaEnderTag());
             }
             Path temp = File.createTempFile(uuid + "-", ".dat", playerDir.toFile()).toPath();
-            NbtIo.writeCompressed(tag, temp);
+            NbtIo.writeCompressed(tag, temp.toFile());
             Path backup = playerDir.resolve(uuid + ".dat_old");
             Util.safeReplaceFile(datFile, temp, backup);
             return true;

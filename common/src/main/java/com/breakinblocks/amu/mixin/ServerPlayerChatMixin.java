@@ -1,6 +1,7 @@
 package com.breakinblocks.amu.mixin;
 
 import com.breakinblocks.amu.social.Messaging;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.OutgoingChatMessage;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +28,7 @@ public abstract class ServerPlayerChatMixin {
             ci.cancel();
             return;
         }
-        if (bound.chatType().is(ChatType.MSG_COMMAND_INCOMING)) {
+        if (self.server.registryAccess().registryOrThrow(Registries.CHAT_TYPE).getResourceKey(bound.chatType()).filter(ChatType.MSG_COMMAND_INCOMING::equals).isPresent()) {
             Messaging.recordPartner(self.getUUID(), sender);
         }
     }

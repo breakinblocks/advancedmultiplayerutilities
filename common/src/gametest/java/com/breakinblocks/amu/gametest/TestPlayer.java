@@ -9,13 +9,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -43,13 +41,12 @@ public final class TestPlayer implements GameTestListener {
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
         GameProfile profile = new GameProfile(UUID.randomUUID(), "amu_test_" + COUNTER.incrementAndGet());
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
-        ServerPlayer player = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
+        ServerPlayer player = new ServerPlayer(server, level, profile);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         EmbeddedChannel channel = new EmbeddedChannel(connection);
-        server.getPlayerList().placeNewPlayer(connection, player, cookie);
+        server.getPlayerList().placeNewPlayer(connection, player);
         TestPlayer test = new TestPlayer(server, channel, player);
-        helper.testInfo.addListener(test);
+        TestInfoAccess.listen(helper, test);
         test.moveTo(helper, new BlockPos(0, 1, 0));
         player.setGameMode(GameType.SURVIVAL);
         player.setNoGravity(true);
@@ -58,7 +55,7 @@ public final class TestPlayer implements GameTestListener {
     }
 
     public void respawn() {
-        player = server.getPlayerList().respawn(player, true, net.minecraft.world.entity.Entity.RemovalReason.CHANGED_DIMENSION);
+        player = server.getPlayerList().respawn(player, true);
         player.connection.player = player;
         player.setNoGravity(true);
     }
@@ -149,16 +146,12 @@ public final class TestPlayer implements GameTestListener {
     }
 
     @Override
-    public void testPassed(GameTestInfo testInfo, GameTestRunner runner) {
+    public void testPassed(GameTestInfo testInfo) {
         leave();
     }
 
     @Override
-    public void testFailed(GameTestInfo testInfo, GameTestRunner runner) {
+    public void testFailed(GameTestInfo testInfo) {
         leave();
-    }
-
-    @Override
-    public void testAddedForRerun(GameTestInfo original, GameTestInfo copy, GameTestRunner runner) {
     }
 }

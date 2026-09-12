@@ -1,14 +1,20 @@
 plugins {
     id 'multiloader-common'
-    id 'net.neoforged.moddev'
+    id 'net.neoforged.moddev.legacyforge'
 }
 
-neoForge {
-    neoFormVersion = neo_form_version
+legacyForge {
+    mcpVersion = mcp_version
+}
+
+configurations.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute module("net.neoforged:minecraft-dependencies:${mcp_version}") using module("net.neoforged:minecraft-dependencies:${minecraft_version}")
+    }
 }
 
 dependencies {
-    compileOnly 'org.spongepowered:mixin:0.8.7'
+    compileOnly 'org.spongepowered:mixin:0.8.5'
 }
 
 configurations {

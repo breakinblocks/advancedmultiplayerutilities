@@ -64,7 +64,7 @@ public final class TextUtil {
         if (formatting != null && formatting.isColor()) {
             return Optional.ofNullable(TextColor.fromLegacyFormat(formatting));
         }
-        return TextColor.parseColor(value).result();
+        return Optional.ofNullable(TextColor.parseColor(value));
     }
 
     public static Style styleFor(String colorName) {

@@ -5,7 +5,6 @@ import com.breakinblocks.amu.teleport.DimensionFilter;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +18,7 @@ public final class TestCleanup implements GameTestListener {
 
     public static TestCleanup attach(GameTestHelper helper) {
         TestCleanup cleanup = new TestCleanup();
-        helper.testInfo.addListener(cleanup);
+        TestInfoAccess.listen(helper, cleanup);
         return cleanup;
     }
 
@@ -51,16 +50,12 @@ public final class TestCleanup implements GameTestListener {
     }
 
     @Override
-    public void testPassed(GameTestInfo testInfo, GameTestRunner runner) {
+    public void testPassed(GameTestInfo testInfo) {
         restore();
     }
 
     @Override
-    public void testFailed(GameTestInfo testInfo, GameTestRunner runner) {
+    public void testFailed(GameTestInfo testInfo) {
         restore();
-    }
-
-    @Override
-    public void testAddedForRerun(GameTestInfo original, GameTestInfo copy, GameTestRunner runner) {
     }
 }

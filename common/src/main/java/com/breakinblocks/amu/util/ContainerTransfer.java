@@ -62,7 +62,7 @@ public final class ContainerTransfer {
                     int moved = Math.min(limit, remaining.getCount());
                     contents[slot] = remaining.copyWithCount(moved);
                     remaining.shrink(moved);
-                } else if (ItemStack.isSameItemSameComponents(existing, remaining) && existing.getCount() < limit) {
+                } else if (ItemStack.isSameItemSameTags(existing, remaining) && existing.getCount() < limit) {
                     int moved = Math.min(limit - existing.getCount(), remaining.getCount());
                     existing.grow(moved);
                     remaining.shrink(moved);

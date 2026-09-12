@@ -34,7 +34,7 @@ public final class FabricItemTransferService implements ItemTransferService {
             if (!view.isResourceBlank() && view.getAmount() > 0) {
                 long remaining = view.getAmount();
                 ItemVariant variant = view.getResource();
-                int max = variant.getItem().getDefaultMaxStackSize();
+                int max = variant.getItem().getMaxStackSize();
                 while (remaining > 0) {
                     int count = (int) Math.min(max, remaining);
                     items.add(variant.toStack(count));

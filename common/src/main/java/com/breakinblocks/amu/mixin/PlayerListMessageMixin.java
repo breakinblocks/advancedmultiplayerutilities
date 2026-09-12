@@ -1,7 +1,6 @@
 package com.breakinblocks.amu.mixin;
 
 import org.spongepowered.asm.mixin.Unique;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.network.Connection;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.moderation.VanishManager;
@@ -28,13 +27,13 @@ public abstract class PlayerListMessageMixin {
     private ServerPlayer amu$joiningPlayer;
 
     @Inject(method = "placeNewPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V"))
-    private void amu$loadJoiningPlayer(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
+    private void amu$loadJoiningPlayer(Connection connection, ServerPlayer player, CallbackInfo ci) {
         PlayerDataStore.getOrCreate(player);
         amu$joiningPlayer = player;
     }
 
     @Inject(method = "placeNewPlayer", at = @At("RETURN"))
-    private void amu$clearJoiningPlayer(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
+    private void amu$clearJoiningPlayer(Connection connection, ServerPlayer player, CallbackInfo ci) {
         amu$joiningPlayer = null;
     }
 

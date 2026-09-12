@@ -1,23 +1,27 @@
-# All The Multiplayer Utilities
+# Advanced Multiplayer Utilities
 
-Server utility commands for Minecraft 1.21.1 on NeoForge and Fabric: homes, warps, spawn, back, random teleport, teleport requests, kits, moderation, nicknames, AFK, private messaging, per-player time and weather, inventory backups and more.
+Server utility commands for Minecraft 1.20.1 on Forge and Fabric: homes, warps, spawn, back, random teleport, teleport requests, kits, moderation, nicknames, AFK, private messaging, per-player time and weather, inventory backups and more.
 
-Mod id `amu`. Behaviour is specified in `SPEC.md`.
+Mod id `amu`.
 
 ## Build
 
+Requires Java 17. This branch targets Forge 47.4.23 and Fabric API 0.92.12+1.20.1. The `1.21.1` and `26.1.2` branches carry the newer ports.
+
 ```bash
-./gradlew build            # jars in neoforge/build/libs and fabric/build/libs
-./gradlew :neoforge:runServer
+./gradlew build            # jars in forge/build/libs and fabric/build/libs
+./gradlew :forge:runServer
 ./gradlew :fabric:runServer
 ```
+
+The Forge jar in `forge/build/libs` is already reobfuscated to SRG names; `publishMods` uploads that jar.
 
 ## Tests
 
 GameTests are shared in `common/src/gametest` and run on both loaders:
 
 ```bash
-./gradlew :neoforge:runGameTestServer
+./gradlew :forge:runGameTestServer
 ./gradlew :fabric:runGametest
 ```
 
@@ -32,4 +36,4 @@ Each run starts a test server, executes every test and exits non-zero on failure
 
 AMU stores player records in `<world>/amu/playerdata/` and shared data in `<world>/amu/data.dat`. Saves use a temporary file and atomic replacement, retaining the previous record as `.dat_old`. Missing or unreadable primary records recover from that backup. If neither copy can be read, loading fails without replacing the record with defaults. Player wipes remove both copies.
 
-On NeoForge, putting a kit into a block requires an inventory handler with rollback support. Unsupported handlers are rejected before inserting items.
+On Forge, putting a kit into a block requires an inventory handler with rollback support. Unsupported handlers are rejected before inserting items.

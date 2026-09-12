@@ -10,16 +10,17 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.UUID;
 
 public final class SpeedCommand implements AMUCommand {
-    private static final ResourceLocation SPEED_BOOST = AMU.id("speed_boost");
+    private static final UUID SPEED_BOOST = UUID.nameUUIDFromBytes(AMU.id("speed_boost").toString().getBytes(StandardCharsets.UTF_8));
 
     public SpeedCommand() {
     }
@@ -51,7 +52,7 @@ public final class SpeedCommand implements AMUCommand {
             instance.removeModifier(SPEED_BOOST);
             double multiplier = percent / 100.0D;
             if (multiplier != 0.0D) {
-                instance.addPermanentModifier(new AttributeModifier(SPEED_BOOST, multiplier, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                instance.addPermanentModifier(new AttributeModifier(SPEED_BOOST, "AMU speed boost", multiplier, AttributeModifier.Operation.MULTIPLY_BASE));
             }
             report(source, target, instance);
         }
@@ -62,8 +63,8 @@ public final class SpeedCommand implements AMUCommand {
         AttributeModifier modifier = instance == null ? null : instance.getModifier(SPEED_BOOST);
         Component message;
         if (modifier != null) {
-            int percent = (int) Math.round(modifier.amount() * 100.0D);
-            message = Translations.translatable("amu.speed.boost", target.getDisplayName(), Translations.translatable(instance.getAttribute().value().getDescriptionId()), percent);
+            int percent = (int) Math.round(modifier.getAmount() * 100.0D);
+            message = Translations.translatable("amu.speed.boost", target.getDisplayName(), Translations.translatable(instance.getAttribute().getDescriptionId()), percent);
         } else {
             message = Translations.translatable("amu.speed.none", target.getDisplayName());
         }

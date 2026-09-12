@@ -137,7 +137,7 @@ public final class KitTests {
 
     private static void nbtRoundTrip(GameTestHelper helper) {
         Kit kit = new Kit("gt_kit_nbt", List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.BREAD, 12)), 3600L, true);
-        Kit copy = Kit.read(kit.name(), kit.write(helper.getLevel().registryAccess()), helper.getLevel().registryAccess());
+        Kit copy = Kit.read(kit.name(), kit.write());
         Check.equal(helper, 2, copy.items().size(), "items after round trip");
         Check.isTrue(helper, copy.items().get(1).is(Items.BREAD) && copy.items().get(1).getCount() == 12, "bread stack preserved");
         Check.equal(helper, 3600L, copy.cooldown(), "cooldown preserved");

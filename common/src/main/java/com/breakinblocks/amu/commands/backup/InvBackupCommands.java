@@ -21,7 +21,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -149,7 +148,7 @@ public final class InvBackupCommands implements AMUCommand {
             Path file = files.get(i);
             int index = i + 1;
             String name = file.getFileName().toString();
-            Optional<InventorySnapshot> snapshot = InventoryBackups.load(file, source.getServer().registryAccess());
+            Optional<InventorySnapshot> snapshot = InventoryBackups.load(file);
             String reason = snapshot.map(s -> s.label() == null || s.label().isBlank() ? s.reason() : s.reason() + " " + s.label()).orElse("?");
             int items = snapshot.map(InventorySnapshot::itemCount).orElse(0);
             int xp = snapshot.map(InventorySnapshot::xpLevel).orElse(0);
@@ -200,7 +199,7 @@ public final class InvBackupCommands implements AMUCommand {
 
     private static ItemStack marker(Item item, Component name) {
         ItemStack stack = new ItemStack(item);
-        stack.set(DataComponents.CUSTOM_NAME, name.copy().withStyle(style -> style.withItalic(false)));
+        stack.setHoverName(name.copy().withStyle(style -> style.withItalic(false)));
         return stack;
     }
 
@@ -222,7 +221,7 @@ public final class InvBackupCommands implements AMUCommand {
             source.sendFailure(Translations.translatable("amu.invbackup.no_death_snapshot", profile.getName()));
             return 0;
         }
-        Optional<InventorySnapshot> snapshot = InventoryBackups.load(death.get(), source.getServer().registryAccess());
+        Optional<InventorySnapshot> snapshot = InventoryBackups.load(death.get());
         if (snapshot.isEmpty()) {
             source.sendFailure(Translations.translatable("amu.invbackup.load_failed", death.get().getFileName().toString()));
             return 0;
@@ -294,7 +293,7 @@ public final class InvBackupCommands implements AMUCommand {
             source.sendFailure(Translations.translatable("amu.invbackup.not_found", id));
             return null;
         }
-        Optional<InventorySnapshot> snapshot = InventoryBackups.load(file.get(), source.getServer().registryAccess());
+        Optional<InventorySnapshot> snapshot = InventoryBackups.load(file.get());
         if (snapshot.isEmpty()) {
             source.sendFailure(Translations.translatable("amu.invbackup.load_failed", file.get().getFileName().toString()));
             return null;

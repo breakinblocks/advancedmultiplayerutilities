@@ -15,7 +15,6 @@ import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -60,8 +59,8 @@ public final class OfflineTeleportCommand implements AMUCommand {
             return 0;
         }
         ServerLevel level = source.getLevel();
-        server.getProfileCache().getAsync(name).whenComplete((profile, throwable) -> server.executeIfPossible(() -> {
-            if (profile == null || profile.isEmpty()) {
+        server.getProfileCache().getAsync(name, profile -> server.executeIfPossible(() -> {
+            if (profile.isEmpty()) {
                 source.sendFailure(Translations.translatable("amu.player.unknown", name));
             } else {
                 byId(source, profile.get().getId(), level, coordinates);
@@ -83,7 +82,7 @@ public final class OfflineTeleportCommand implements AMUCommand {
             return 0;
         }
         try {
-            CompoundTag tag = NbtIo.readCompressed(datFile, NbtAccounter.unlimitedHeap());
+            CompoundTag tag = NbtIo.readCompressed(datFile.toFile());
             Vec3 target = coordinates.getPosition(source);
             ListTag pos = new ListTag();
             pos.add(DoubleTag.valueOf(target.x));
@@ -92,7 +91,7 @@ public final class OfflineTeleportCommand implements AMUCommand {
             tag.put("Pos", pos);
             tag.putString("Dimension", level.dimension().location().toString());
             Path temp = File.createTempFile(uuid + "-", ".dat", playerDir.toFile()).toPath();
-            NbtIo.writeCompressed(tag, temp);
+            NbtIo.writeCompressed(tag, temp.toFile());
             Util.safeReplaceFile(datFile, temp, playerDir.resolve(uuid + ".dat_old"));
             String formatted = String.format(Locale.ROOT, "[%.2f, %.2f, %.2f]", target.x, target.y, target.z);
             source.sendSuccess(() -> Translations.translatable("amu.tp_offline.moved", uuid.toString(), formatted, level.dimension().location().toString()), true);

@@ -6,7 +6,6 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.events.ServerEvents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
@@ -42,7 +41,7 @@ public final class BackupTests {
         player.player().getInventory().clearContent();
         player.player().getEnderChestInventory().clearContent();
         player.player().setExperienceLevels(0);
-        InventorySnapshot snapshot = InventoryBackups.load(file, player.player().registryAccess()).orElse(null);
+        InventorySnapshot snapshot = InventoryBackups.load(file).orElse(null);
         Check.notNull(helper, snapshot, "loaded snapshot");
         Check.equal(helper, "manual", snapshot.reason(), "snapshot reason");
         snapshot.applyInventory(player.player());
@@ -101,14 +100,14 @@ public final class BackupTests {
         player.give(4, new ItemStack(Items.NETHERITE_INGOT, 3));
         player.player().getEnderChestInventory().setItem(0, new ItemStack(Items.SHULKER_SHELL, 2));
         Path file = InventoryBackups.snapshot(player.player(), "manual", "offline").orElseThrow();
-        InventorySnapshot snapshot = InventoryBackups.load(file, player.player().registryAccess()).orElseThrow();
+        InventorySnapshot snapshot = InventoryBackups.load(file).orElseThrow();
         player.player().getInventory().clearContent();
         player.player().getEnderChestInventory().clearContent();
         player.server().getPlayerList().saveAll();
         Check.isTrue(helper, InventoryBackups.restoreOffline(player.server(), player.id(), snapshot, true, true), "offline restore reported success");
         Path dat = player.server().getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player.id() + ".dat");
         try {
-            CompoundTag tag = NbtIo.readCompressed(dat, NbtAccounter.unlimitedHeap());
+            CompoundTag tag = NbtIo.readCompressed(dat.toFile());
             Check.equal(helper, 1, tag.getList("Inventory", Tag.TAG_COMPOUND).size(), "inventory entries written to the player file");
             Check.equal(helper, 1, tag.getList("EnderItems", Tag.TAG_COMPOUND).size(), "ender chest entries written to the player file");
         } catch (IOException e) {

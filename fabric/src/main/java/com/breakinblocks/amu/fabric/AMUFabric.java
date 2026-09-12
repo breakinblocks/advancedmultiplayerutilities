@@ -2,7 +2,6 @@ package com.breakinblocks.amu.fabric;
 
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.events.ServerEvents;
-import com.breakinblocks.amu.net.UpdateTabNamePayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
@@ -16,7 +15,6 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -26,11 +24,9 @@ public final class AMUFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         AMU.init();
-        PayloadTypeRegistry.playS2C().register(UpdateTabNamePayload.TYPE, UpdateTabNamePayload.STREAM_CODEC);
 
         ServerLifecycleEvents.SERVER_STARTING.register(ServerEvents::onServerStarting);
         ServerLifecycleEvents.SERVER_STOPPED.register(ServerEvents::onServerStopped);
-        ServerLifecycleEvents.BEFORE_SAVE.register((server, flush, force) -> ServerEvents.onLevelSave(server));
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> ServerEvents.registerCommands(dispatcher));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerEvents.onPlayerJoin(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ServerEvents.onPlayerQuit(handler.player));
@@ -43,10 +39,11 @@ public final class AMUFabric implements ModInitializer {
             }
             return true;
         });
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseAmount, taken, blocked) -> {
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayer player) {
-                ServerEvents.onHurt(player, taken);
+                ServerEvents.onHurt(player, amount);
             }
+            return true;
         });
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> ServerEvents.onChangedDimension(player));
 

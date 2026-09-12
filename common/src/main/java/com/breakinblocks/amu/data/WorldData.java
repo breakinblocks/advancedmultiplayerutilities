@@ -148,7 +148,7 @@ public final class WorldData {
                     } catch (IllegalArgumentException ignored) {
                     }
                 }
-                KitManager.load(tag.getCompound("kits"), server.registryAccess());
+                KitManager.load(tag.getCompound("kits"));
                 announcementIndex = tag.getInt("announcement_index");
             });
         } catch (IOException | RuntimeException e) {
@@ -168,7 +168,7 @@ public final class WorldData {
         CompoundTag mutes = new CompoundTag();
         MUTE_TIMEOUTS.forEach((id, until) -> mutes.putLong(id.toString(), until));
         tag.put("mute_timeouts", mutes);
-        tag.put("kits", KitManager.save(server.registryAccess()));
+        tag.put("kits", KitManager.save());
         tag.putInt("announcement_index", announcementIndex);
         try {
             NbtFiles.save(file, tag);

@@ -8,7 +8,6 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,16 +39,16 @@ public final class KitManager {
     private KitManager() {
     }
 
-    public static void load(CompoundTag tag, HolderLookup.Provider provider) {
+    public static void load(CompoundTag tag) {
         KITS.clear();
         for (String key : tag.getAllKeys()) {
-            KITS.put(key, Kit.read(key, tag.getCompound(key), provider));
+            KITS.put(key, Kit.read(key, tag.getCompound(key)));
         }
     }
 
-    public static CompoundTag save(HolderLookup.Provider provider) {
+    public static CompoundTag save() {
         CompoundTag tag = new CompoundTag();
-        KITS.forEach((name, kit) -> tag.put(name, kit.write(provider)));
+        KITS.forEach((name, kit) -> tag.put(name, kit.write()));
         return tag;
     }
 

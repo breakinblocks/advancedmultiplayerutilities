@@ -14,8 +14,9 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -83,10 +84,11 @@ public final class SpawnCommands implements AMUCommand {
             return 0;
         }
         TeleportPos target = null;
-        if (player.getRespawnPosition() != null) {
-            DimensionTransition transition = player.findRespawnPositionAndUseSpawnBlock(true, DimensionTransition.DO_NOTHING);
-            if (!transition.missingRespawnBlock()) {
-                target = new TeleportPos(transition.newLevel().dimension(), BlockPos.containing(transition.pos()), transition.yRot(), 0.0F);
+        BlockPos respawn = player.getRespawnPosition();
+        if (respawn != null) {
+            Optional<Vec3> spawn = Player.findRespawnPositionAndUseSpawnBlock(level, respawn, player.getRespawnAngle(), player.isRespawnForced(), true);
+            if (spawn.isPresent()) {
+                target = new TeleportPos(level.dimension(), BlockPos.containing(spawn.get()), player.getRespawnAngle(), 0.0F);
             }
         }
         if (target == null) {

@@ -4,7 +4,6 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.util.NbtFiles;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 
 import java.io.IOException;
@@ -33,10 +32,10 @@ public final class PersistenceRegressionTests {
                 CompoundTag second = new CompoundTag();
                 second.putString("value", "latest");
                 NbtFiles.save(file, second);
-                Check.equal(helper, "retained", NbtIo.readCompressed(backup, NbtAccounter.unlimitedHeap()).getString("value"), "Previous valid record retained");
+                Check.equal(helper, "retained", NbtIo.readCompressed(backup.toFile()).getString("value"), "Previous valid record retained");
                 Files.writeString(file, "interrupted write");
                 NbtFiles.load(file, tag -> Check.equal(helper, "retained", tag.getString("value"), "Corrupt primary recovers backup"));
-                Check.equal(helper, "retained", NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getString("value"), "Recovered primary is valid");
+                Check.equal(helper, "retained", NbtIo.readCompressed(file.toFile()).getString("value"), "Recovered primary is valid");
                 Files.delete(backup);
                 Files.createDirectory(backup);
                 Files.writeString(backup.resolve("blocked"), "prevent replacement");
@@ -47,7 +46,7 @@ public final class PersistenceRegressionTests {
                     failed = true;
                 }
                 Check.isTrue(helper, failed, "Induced backup replacement failure is reported");
-                Check.equal(helper, "retained", NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getString("value"), "Failed write preserves primary");
+                Check.equal(helper, "retained", NbtIo.readCompressed(file.toFile()).getString("value"), "Failed write preserves primary");
                 helper.succeed();
             } catch (IOException e) {
                 throw new RuntimeException(e);
