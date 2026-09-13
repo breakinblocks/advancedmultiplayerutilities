@@ -1,0 +1,45 @@
+{
+  "teleportation": {
+    "rtp": {
+      "cooldown": 0,
+      "min_distance": 16,
+      "max_distance": 48,
+      "max_tries": 20
+    },
+    "home": {
+      "cooldown": 0,
+      "max": 3
+    },
+    "back": {
+      "cooldown": 0
+    },
+    "spawn": {
+      "cooldown": 0
+    },
+    "warp": {
+      "cooldown": 0
+    },
+    "tpa": {
+      "cooldown": 0
+    }
+  },
+  "misc": {
+    "announcements": {
+      "enabled": true,
+      "interval_seconds": 3600,
+      "messages": ["Selftest announcement one", "Selftest announcement two"]
+    },
+    "motd": {
+      "enabled": true,
+      "lines": ["&6Welcome to the selftest server, {player}"]
+    },
+    "rules": {
+      "enabled": true,
+      "pages": [["&aRule one: be nice"], ["&aRule two: have fun"]]
+    },
+    "first_join": {
+      "enabled": true,
+      "broadcast": true
+    }
+  }
+}

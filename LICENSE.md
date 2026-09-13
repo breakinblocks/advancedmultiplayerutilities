@@ -2,11 +2,11 @@
 
 Copyright 2026 Saymayhem LLC
 
-BBLib is made available under two sets of terms: the **PolyForm Shield License 1.0.0**
+Advanced Multiplayer Utilities is made available under two sets of terms: the **PolyForm Shield License 1.0.0**
 and the **PolyForm Perimeter License 1.0.0**, both reproduced in full below. Your use of
 the software must comply with both.
 
-Required Notice: Copyright 2026 Saymayhem LLC (https://github.com/breakinblocks/bblib)
+Required Notice: Copyright 2026 Saymayhem LLC (https://github.com/breakinblocks/advancedmultiplayerutilities)
 
 ---
 
