@@ -1,12 +1,12 @@
 # Advanced Multiplayer Utilities
 
-Server utility commands for Minecraft 26.1.2 on NeoForge and Fabric: homes, warps, spawn, back, random teleport, teleport requests, kits, moderation, nicknames, AFK, private messaging, per-player time and weather, inventory backups and more.
+Server utility commands for Minecraft 26.2 on NeoForge and Fabric: homes, warps, spawn, back, random teleport, teleport requests, kits, moderation, nicknames, AFK, private messaging, per-player time and weather, inventory backups and more.
 
 Mod id `amu`. Behaviour is specified in `SPEC.md`.
 
 ## Build
 
-Requires Java 25. This branch uses NeoForge 26.1.2.109 and Fabric API 0.155.3+26.1.2. The `1.21.1` branch preserves the reviewed pre-port baseline.
+Requires Java 25. This branch uses NeoForge 26.2.0.87 and Fabric API 0.160.0+26.2.
 
 ```bash
 ./gradlew build            # jars in neoforge/build/libs and fabric/build/libs

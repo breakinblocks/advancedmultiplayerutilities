@@ -9,6 +9,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
 import java.util.Optional;
 
 public final class TextUtil {
@@ -60,9 +61,15 @@ public final class TextUtil {
         if (value == null || value.isBlank()) {
             return Optional.empty();
         }
-        ChatFormatting formatting = ChatFormatting.getByName(value.toUpperCase());
-        if (formatting != null && formatting.isColor()) {
-            return Optional.ofNullable(TextColor.fromLegacyFormat(formatting));
+        String legacyName = value.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+        for (ChatFormatting formatting : ChatFormatting.values()) {
+            if (formatting.name().toLowerCase(Locale.ROOT).replace("_", "").equals(legacyName)) {
+                TextColor color = TextColor.fromLegacyFormat(formatting);
+                if (color != null) {
+                    return Optional.of(color);
+                }
+                break;
+            }
         }
         return TextColor.parseColor(value).result();
     }

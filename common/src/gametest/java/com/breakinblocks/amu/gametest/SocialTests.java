@@ -5,7 +5,9 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.social.AfkTracker;
 import com.breakinblocks.amu.social.ClientView;
 import com.breakinblocks.amu.social.Messaging;
+import com.breakinblocks.amu.util.TextUtil;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.TextColor;
 
 public final class SocialTests {
     private SocialTests() {
@@ -16,6 +18,20 @@ public final class SocialTests {
         tests.add("ignore_and_reply_partner_tracking", SocialTests::messaging);
         tests.add("client_time_and_weather_overrides", SocialTests::clientView);
         tests.add("ptime_and_pweather_commands", SocialTests::clientViewCommands);
+        tests.add("color_names_and_hex", SocialTests::colors);
+    }
+
+    private static void colors(GameTestHelper helper) {
+        for (String name : new String[]{"dark_blue", "DARK_BLUE", "Dark Blue", "dark-blue", "darkblue"}) {
+            Check.equal(helper, TextColor.DARK_BLUE, TextUtil.parseColor(name).orElse(null), "legacy color name " + name);
+        }
+        Check.equal(helper, 0x12ABEF, TextUtil.parseColor("#12aBeF").orElseThrow().getValue(), "hex color");
+        for (String invalid : new String[]{null, "", " ", "bold", "reset", "unknown", "#nothex", "#1000000"}) {
+            Check.isTrue(helper, TextUtil.parseColor(invalid).isEmpty(), "invalid color " + invalid);
+        }
+        Check.equal(helper, TextColor.GOLD, TextUtil.styleFor("unknown").getColor(), "invalid color uses the default style");
+        Check.equal(helper, "Hi there", TextUtil.colored("&aHi &rthere").getString(), "legacy ampersand codes still parse");
+        helper.succeed();
     }
 
     private static void afk(GameTestHelper helper) {

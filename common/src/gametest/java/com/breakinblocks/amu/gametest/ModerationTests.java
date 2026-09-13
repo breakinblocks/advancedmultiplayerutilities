@@ -7,7 +7,7 @@ import com.breakinblocks.amu.moderation.FreezeManager;
 import com.breakinblocks.amu.moderation.VanishManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 
@@ -60,7 +60,7 @@ public final class ModerationTests {
     private static void vanishTargeting(GameTestHelper helper) {
         TestCleanup cleanup = TestCleanup.attach(helper);
         TestPlayer player = TestPlayer.join(helper);
-        Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(0, 1, 2));
+        Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(0, 1, 2));
         zombie.setNoAi(true);
         TargetingConditions conditions = TargetingConditions.forCombat();
         Check.isTrue(helper, conditions.test(helper.getLevel(), zombie, player.player()), "visible player is a valid target (canAttack=" + zombie.canAttack(player.player())
