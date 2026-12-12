@@ -12,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
@@ -60,7 +61,7 @@ public final class RtpSearch {
         BlockPos start = new BlockPos(surface.getX(), level.getSeaLevel(), surface.getZ());
         for (BlockPos pos : BlockPos.spiralAround(start, 16, Direction.EAST, Direction.SOUTH)) {
             BlockState state = level.getBlockState(pos);
-            if (state.blocksMotion() && !state.is(IGNORE_RTP_BLOCKS)
+            if (state.is(BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP) && !state.is(IGNORE_RTP_BLOCKS)
                     && level.isEmptyBlock(pos.above(1)) && level.isEmptyBlock(pos.above(2)) && level.isEmptyBlock(pos.above(3))) {
                 return pos.immutable();
             }

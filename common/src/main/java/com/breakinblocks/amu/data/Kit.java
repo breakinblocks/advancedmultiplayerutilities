@@ -9,6 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -97,7 +98,7 @@ public final class Kit {
         for (ItemStack stack : items) {
             ItemStack copy = stack.copy();
             if (!player.getInventory().add(copy)) {
-                ItemEntity dropped = player.drop(copy, false);
+                ItemEntity dropped = player.drop(copy, false, Prediction.SERVER_ONLY);
                 if (dropped != null) {
                     dropped.setNoPickUpDelay();
                     dropped.setTarget(player.getUUID());
