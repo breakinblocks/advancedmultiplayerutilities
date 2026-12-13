@@ -11,13 +11,13 @@ import com.breakinblocks.amu.integration.Permissions;
 import com.breakinblocks.amu.moderation.VanishManager;
 import com.breakinblocks.amu.teleport.TeleportRequests;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -46,10 +46,10 @@ public final class TpaCommands implements AMUCommand {
                         .executes(context -> request(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "target"), false))),
                 Commands.literal("tpahere").then(Commands.argument("target", EntityArgument.player())
                         .executes(context -> request(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "target"), true))),
-                Commands.literal("tpaccept").then(Commands.argument("id", StringArgumentType.string())
-                        .executes(context -> accept(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))),
-                Commands.literal("tpdeny").then(Commands.argument("id", StringArgumentType.string())
-                        .executes(context -> deny(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))),
+                Commands.literal("tpaccept").then(Commands.argument("id", StringArgument.string())
+                        .executes(context -> accept(context.getSource().getPlayerOrException(), StringArgument.getString(context, "id")))),
+                Commands.literal("tpdeny").then(Commands.argument("id", StringArgument.string())
+                        .executes(context -> deny(context.getSource().getPlayerOrException(), StringArgument.getString(context, "id")))),
                 Commands.literal("tptoggle").executes(context -> toggle(context.getSource().getPlayerOrException())),
                 Commands.literal("tpauto")
                         .executes(context -> listAuto(context.getSource().getPlayerOrException()))

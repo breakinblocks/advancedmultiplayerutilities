@@ -6,13 +6,14 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.moderation.StaffChat;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
 
 import java.util.List;
 
@@ -24,16 +25,17 @@ public final class StaffChatCommands implements AMUCommand {
 
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
+        PermissionCheck level = new PermissionCheck.Require(StaffChat.requiredPermission());
         return List.of(
                 Commands.literal("staffchat")
-                        .requires(StaffChat::canUse)
-                        .then(Commands.argument("message", StringArgumentType.greedyString())
-                                .executes(ctx -> send(ctx.getSource(), StringArgumentType.getString(ctx, "message")))),
+                        .requires(Commands.hasPermission(level))
+                        .then(Commands.argument("message", StringArgument.greedyString())
+                                .executes(ctx -> send(ctx.getSource(), StringArgument.getString(ctx, "message")))),
                 Commands.literal("sc")
-                        .requires(StaffChat::canUse)
+                        .requires(Commands.hasPermission(level))
                         .executes(ctx -> toggle(ctx.getSource().getPlayerOrException()))
-                        .then(Commands.argument("message", StringArgumentType.greedyString())
-                                .executes(ctx -> send(ctx.getSource(), StringArgumentType.getString(ctx, "message"))))
+                        .then(Commands.argument("message", StringArgument.greedyString())
+                                .executes(ctx -> send(ctx.getSource(), StringArgument.getString(ctx, "message"))))
         );
     }
 

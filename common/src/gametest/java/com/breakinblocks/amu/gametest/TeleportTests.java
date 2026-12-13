@@ -10,6 +10,10 @@ import com.breakinblocks.amu.teleport.RtpSearch;
 import com.breakinblocks.amu.teleport.Teleporter;
 import com.breakinblocks.amu.util.DurationInfo;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.ParseBox;
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.ServerPlayerSuggestionContext;
+import net.minecraft.commands.SuggestionBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.Level;
@@ -35,6 +39,7 @@ public final class TeleportTests {
         tests.add("back_command_returns_player", TeleportTests::backCommand);
         tests.add("rtp_finds_position_in_range", TeleportTests::rtpFinds);
         tests.addIsolated("rtp_dimension_filters", TeleportTests::rtpFilters);
+        tests.addIsolated("rtp_command_permissions", TeleportTests::rtpCommandPermissions);
         tests.add("duration_parsing", TeleportTests::durationParsing);
     }
 
@@ -222,6 +227,36 @@ public final class TeleportTests {
         DimensionFilter.clearCaches();
         Check.isFalse(helper, DimensionFilter.isRtpAllowed(Level.OVERWORLD), "wildcard blacklist refuses the overworld");
         helper.succeed();
+    }
+
+    private static void rtpCommandPermissions(GameTestHelper helper) {
+        TestPlayer player = TestPlayer.join(helper);
+        AMUConfig.Rtp rtp = AMUConfig.get().teleportation.rtp;
+        boolean original = rtp.allowOtherDimension;
+        TestCleanup.attach(helper).onFinish(() -> rtp.allowOtherDimension = original);
+        var commands = player.server().getCommands();
+        var suggestions = new ServerPlayerSuggestionContext(player.player());
+        String command = "rtp dimension minecraft:overworld";
+        for (boolean allowed : List.of(false, true)) {
+            rtp.allowOtherDimension = allowed;
+            Check.equal(helper, allowed, parses(commands.parseBox().parse(command, ParseContext.of(player.player()))),
+                    "player packet respects the dimension permission");
+            Check.equal(helper, allowed, parses(commands.parseBox().parse(command, ParseContext.of(player.player().createCommandSourceStack()))),
+                    "command source respects the dimension permission");
+            var clientTree = SuggestionBox.fromPacket(commands.suggestionBox().toPacket(player.player()));
+            Check.equal(helper, allowed, clientTree.parse("rtp dim", suggestions).computeSuggestions().join()
+                    .getList().stream().anyMatch(entry -> entry.getText().equals("dimension")), "visible RTP arguments");
+        }
+        helper.succeed();
+    }
+
+    private static boolean parses(ParseBox.Result result) {
+        try {
+            result.unpack();
+            return true;
+        } catch (CommandSyntaxException e) {
+            return false;
+        }
     }
 
     private static void durationParsing(GameTestHelper helper) {

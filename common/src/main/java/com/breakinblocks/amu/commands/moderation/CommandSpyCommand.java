@@ -6,11 +6,11 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 
 import java.util.List;
 
@@ -23,7 +23,7 @@ public final class CommandSpyCommand implements AMUCommand {
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(Commands.literal("commandspy")
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     return PlayerDataStore.getOrCreate(player).map(data -> {

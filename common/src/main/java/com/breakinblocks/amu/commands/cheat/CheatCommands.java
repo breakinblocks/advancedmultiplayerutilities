@@ -6,12 +6,12 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.platform.Services;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.player.Abilities;
 
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ public final class CheatCommands implements AMUCommand {
 
     private static LiteralArgumentBuilder<CommandSourceStack> simple(String name, ToIntFunction<ServerPlayer> action) {
         return Commands.literal(name)
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(context -> action.applyAsInt(context.getSource().getPlayerOrException()))
                 .then(Commands.argument("target", EntityArgument.player())
                         .executes(context -> action.applyAsInt(EntityArgument.getPlayer(context, "target"))));

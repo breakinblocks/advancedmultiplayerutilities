@@ -5,11 +5,11 @@ import com.breakinblocks.amu.commands.CommandNames;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.TextUtil;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -31,8 +31,8 @@ public final class RulesCommand implements AMUCommand {
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(Commands.literal("rules")
                 .executes(ctx -> show(ctx.getSource(), 1))
-                .then(Commands.argument("page", IntegerArgumentType.integer(1))
-                        .executes(ctx -> show(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "page")))));
+                .then(Commands.argument("page", IntegerArgument.integer(1))
+                        .executes(ctx -> show(ctx.getSource(), IntegerArgument.getInteger(ctx, "page")))));
     }
 
     private static int show(CommandSourceStack source, int page) {

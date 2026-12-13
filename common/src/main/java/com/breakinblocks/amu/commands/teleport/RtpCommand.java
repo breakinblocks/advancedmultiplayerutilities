@@ -1,17 +1,18 @@
 package com.breakinblocks.amu.commands.teleport;
 
 import com.breakinblocks.amu.commands.AMUCommand;
+import com.breakinblocks.amu.commands.CommandPermissions;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.teleport.DimensionFilter;
 import com.breakinblocks.amu.teleport.RtpSearch;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,27 +34,27 @@ public final class RtpCommand implements AMUCommand {
         AMUConfig.Rtp rtp = AMUConfig.get().teleportation.rtp;
         return List.of(Commands.literal("rtp")
                 .executes(context -> rtp(context.getSource().getPlayerOrException(), null, rtp.minDistance, rtp.maxDistance))
-                .then(Commands.argument("maxDistance", IntegerArgumentType.integer(rtp.minDistance, rtp.maxDistance))
-                        .requires(source -> source.getPlayer() != null && rtp.customMax(source.getPlayer()))
-                        .executes(context -> rtp(context.getSource().getPlayerOrException(), null, rtp.minDistance, IntegerArgumentType.getInteger(context, "maxDistance"))))
-                .then(Commands.argument("minDistance", IntegerArgumentType.integer(0, rtp.maxDistance))
-                        .requires(source -> source.getPlayer() != null && rtp.customMinMax(source.getPlayer()))
-                        .then(Commands.argument("maxDistance", IntegerArgumentType.integer(0, rtp.maxDistance))
+                .then(Commands.argument("maxDistance", IntegerArgument.integer(rtp.minDistance, rtp.maxDistance))
+                        .requires(Commands.hasPermission(CommandPermissions.RTP_CUSTOM_MAX))
+                        .executes(context -> rtp(context.getSource().getPlayerOrException(), null, rtp.minDistance, IntegerArgument.getInteger(context, "maxDistance"))))
+                .then(Commands.argument("minDistance", IntegerArgument.integer(0, rtp.maxDistance))
+                        .requires(Commands.hasPermission(CommandPermissions.RTP_CUSTOM_MIN_MAX))
+                        .then(Commands.argument("maxDistance", IntegerArgument.integer(0, rtp.maxDistance))
                                 .executes(context -> rtp(context.getSource().getPlayerOrException(), null,
-                                        IntegerArgumentType.getInteger(context, "minDistance"), IntegerArgumentType.getInteger(context, "maxDistance")))))
+                                        IntegerArgument.getInteger(context, "minDistance"), IntegerArgument.getInteger(context, "maxDistance")))))
                 .then(Commands.literal("dimension")
-                        .requires(source -> source.getPlayer() != null && rtp.otherDimension(source.getPlayer()))
+                        .requires(Commands.hasPermission(CommandPermissions.RTP_OTHER_DIMENSION))
                         .then(Commands.argument("dimension", DimensionArgument.dimension())
                                 .executes(context -> rtp(context.getSource().getPlayerOrException(), DimensionArgument.getDimension(context, "dimension"), rtp.minDistance, rtp.maxDistance))
-                                .then(Commands.argument("maxDistance", IntegerArgumentType.integer(rtp.minDistance, rtp.maxDistance))
-                                        .requires(source -> source.getPlayer() != null && rtp.customMax(source.getPlayer()))
+                                .then(Commands.argument("maxDistance", IntegerArgument.integer(rtp.minDistance, rtp.maxDistance))
+                                        .requires(Commands.hasPermission(CommandPermissions.RTP_CUSTOM_MAX))
                                         .executes(context -> rtp(context.getSource().getPlayerOrException(), DimensionArgument.getDimension(context, "dimension"),
-                                                rtp.minDistance, IntegerArgumentType.getInteger(context, "maxDistance"))))
-                                .then(Commands.argument("minDistance", IntegerArgumentType.integer(0, rtp.maxDistance))
-                                        .requires(source -> source.getPlayer() != null && rtp.customMinMax(source.getPlayer()))
-                                        .then(Commands.argument("maxDistance", IntegerArgumentType.integer(0, rtp.maxDistance))
+                                                rtp.minDistance, IntegerArgument.getInteger(context, "maxDistance"))))
+                                .then(Commands.argument("minDistance", IntegerArgument.integer(0, rtp.maxDistance))
+                                        .requires(Commands.hasPermission(CommandPermissions.RTP_CUSTOM_MIN_MAX))
+                                        .then(Commands.argument("maxDistance", IntegerArgument.integer(0, rtp.maxDistance))
                                                 .executes(context -> rtp(context.getSource().getPlayerOrException(), DimensionArgument.getDimension(context, "dimension"),
-                                                        IntegerArgumentType.getInteger(context, "minDistance"), IntegerArgumentType.getInteger(context, "maxDistance"))))))));
+                                                        IntegerArgument.getInteger(context, "minDistance"), IntegerArgument.getInteger(context, "maxDistance"))))))));
     }
 
     private static int rtp(ServerPlayer player, ServerLevel target, int minDistance, int maxDistance) {

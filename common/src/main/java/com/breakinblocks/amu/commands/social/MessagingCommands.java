@@ -7,12 +7,12 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.social.Messaging;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,8 +37,8 @@ public final class MessagingCommands implements AMUCommand {
                 privateMessage("pm"),
                 privateMessage("m"),
                 Commands.literal("r")
-                        .then(Commands.argument("message", StringArgumentType.greedyString())
-                                .executes(ctx -> reply(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "message")))),
+                        .then(Commands.argument("message", StringArgument.greedyString())
+                                .executes(ctx -> reply(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "message")))),
                 Commands.literal("ignore")
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> ignore(ctx.getSource().getPlayerOrException(), EntityArgument.getPlayer(ctx, "player")))),
@@ -50,8 +50,8 @@ public final class MessagingCommands implements AMUCommand {
     private static LiteralArgumentBuilder<CommandSourceStack> privateMessage(String literal) {
         return Commands.literal(literal)
                 .then(Commands.argument("player", EntityArgument.player())
-                        .then(Commands.argument("message", StringArgumentType.greedyString())
-                                .executes(ctx -> send(ctx.getSource().getPlayerOrException(), EntityArgument.getPlayer(ctx, "player"), StringArgumentType.getString(ctx, "message")))));
+                        .then(Commands.argument("message", StringArgument.greedyString())
+                                .executes(ctx -> send(ctx.getSource().getPlayerOrException(), EntityArgument.getPlayer(ctx, "player"), StringArgument.getString(ctx, "message")))));
     }
 
     private static boolean muted(ServerPlayer sender) {

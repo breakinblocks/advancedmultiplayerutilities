@@ -6,11 +6,11 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.social.ClientView;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -37,8 +37,8 @@ public final class ClientViewCommands implements AMUCommand {
                     .then(Commands.literal("night").executes(ctx -> setTime(ctx.getSource().getPlayerOrException(), 13000L)))
                     .then(Commands.literal("midnight").executes(ctx -> setTime(ctx.getSource().getPlayerOrException(), 18000L)))
                     .then(Commands.literal("reset").executes(ctx -> setTime(ctx.getSource().getPlayerOrException(), -1L)))
-                    .then(Commands.argument("ticks", IntegerArgumentType.integer(0, 24000))
-                            .executes(ctx -> setTime(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "ticks")))));
+                    .then(Commands.argument("ticks", IntegerArgument.integer(0, 24000))
+                            .executes(ctx -> setTime(ctx.getSource().getPlayerOrException(), IntegerArgument.getInteger(ctx, "ticks")))));
         }
         if (AMUConfig.get().misc.pweather.enabled) {
             builders.add(Commands.literal("pweather")

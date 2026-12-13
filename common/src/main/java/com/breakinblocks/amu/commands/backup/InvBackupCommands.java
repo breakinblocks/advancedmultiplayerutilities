@@ -7,26 +7,28 @@ import com.breakinblocks.amu.commands.CommandNames;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.util.Util;
 import net.minecraft.world.SimpleContainer;
@@ -60,42 +62,42 @@ public final class InvBackupCommands implements AMUCommand {
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(Commands.literal("invbackup")
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("save")
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
                                 .executes(ctx -> save(ctx, ""))
-                                .then(Commands.argument("label", StringArgumentType.word())
-                                        .executes(ctx -> save(ctx, StringArgumentType.getString(ctx, "label"))))))
+                                .then(Commands.argument("label", StringArgument.word())
+                                        .executes(ctx -> save(ctx, StringArgument.getString(ctx, "label"))))))
                 .then(Commands.literal("list")
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
                                 .executes(ctx -> list(ctx, 1))
-                                .then(Commands.argument("page", IntegerArgumentType.integer(1))
-                                        .executes(ctx -> list(ctx, IntegerArgumentType.getInteger(ctx, "page"))))))
+                                .then(Commands.argument("page", IntegerArgument.integer(1))
+                                        .executes(ctx -> list(ctx, IntegerArgument.getInteger(ctx, "page"))))))
                 .then(Commands.literal("view")
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                                .then(Commands.argument("id", StringArgumentType.string())
-                                        .suggests(InvBackupCommands::suggestFiles)
+                                .then(Commands.argument("id", StringArgument.string())
+                                        .suggests(SuggestionProviders.serverOnly(InvBackupCommands::suggestFiles))
                                         .executes(ctx -> view(ctx, false)))))
                 .then(Commands.literal("viewender")
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                                .then(Commands.argument("id", StringArgumentType.string())
-                                        .suggests(InvBackupCommands::suggestFiles)
+                                .then(Commands.argument("id", StringArgument.string())
+                                        .suggests(SuggestionProviders.serverOnly(InvBackupCommands::suggestFiles))
                                         .executes(ctx -> view(ctx, true)))))
                 .then(Commands.literal("restore")
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                                .then(Commands.argument("id", StringArgumentType.string())
-                                        .suggests(InvBackupCommands::suggestFiles)
-                                        .executes(ctx -> restore(ctx, StringArgumentType.getString(ctx, "id"), true, false))
-                                        .then(Commands.literal("inventory").executes(ctx -> restore(ctx, StringArgumentType.getString(ctx, "id"), true, false)))
-                                        .then(Commands.literal("enderchest").executes(ctx -> restore(ctx, StringArgumentType.getString(ctx, "id"), false, true)))
-                                        .then(Commands.literal("all").executes(ctx -> restore(ctx, StringArgumentType.getString(ctx, "id"), true, true))))))
+                                .then(Commands.argument("id", StringArgument.string())
+                                        .suggests(SuggestionProviders.serverOnly(InvBackupCommands::suggestFiles))
+                                        .executes(ctx -> restore(ctx, StringArgument.getString(ctx, "id"), true, false))
+                                        .then(Commands.literal("inventory").executes(ctx -> restore(ctx, StringArgument.getString(ctx, "id"), true, false)))
+                                        .then(Commands.literal("enderchest").executes(ctx -> restore(ctx, StringArgument.getString(ctx, "id"), false, true)))
+                                        .then(Commands.literal("all").executes(ctx -> restore(ctx, StringArgument.getString(ctx, "id"), true, true))))))
                 .then(Commands.literal("restoredeath")
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
                                 .executes(InvBackupCommands::restoreDeath)))
                 .then(Commands.literal("delete")
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                                .then(Commands.argument("id", StringArgumentType.string())
-                                        .suggests(InvBackupCommands::suggestFiles)
+                                .then(Commands.argument("id", StringArgument.string())
+                                        .suggests(SuggestionProviders.serverOnly(InvBackupCommands::suggestFiles))
                                         .executes(ctx -> delete(ctx, false))
                                         .then(Commands.literal("confirm").executes(ctx -> delete(ctx, true))))))
                 .then(Commands.literal("prune")
@@ -107,11 +109,14 @@ public final class InvBackupCommands implements AMUCommand {
         return GameProfileArgument.getGameProfiles(ctx, "player").iterator().next();
     }
 
-    private static CompletableFuture<Suggestions> suggestFiles(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> suggestFiles(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
+        if (!(ctx.getSource().entity() instanceof ServerPlayer player)) {
+            return builder.buildFuture();
+        }
         try {
-            NameAndId profile = profile(ctx);
+            NameAndId profile = ctx.getArgument("player", GameProfileArgument.Result.class).getNames(player.createCommandSourceStack()).iterator().next();
             Stream<String> names = InventoryBackups.list(profile.id()).stream().map(path -> path.getFileName().toString());
-            return SharedSuggestionProvider.suggest(names, builder);
+            return SuggestionContext.suggest(names, builder);
         } catch (CommandSyntaxException e) {
             return builder.buildFuture();
         }
@@ -170,7 +175,7 @@ public final class InvBackupCommands implements AMUCommand {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer viewer = source.getPlayerOrException();
         NameAndId profile = profile(ctx);
-        InventorySnapshot snapshot = require(source, profile, StringArgumentType.getString(ctx, "id"));
+        InventorySnapshot snapshot = require(source, profile, StringArgument.getString(ctx, "id"));
         if (snapshot == null) {
             return 0;
         }
@@ -253,9 +258,9 @@ public final class InvBackupCommands implements AMUCommand {
     private static int delete(CommandContext<CommandSourceStack> ctx, boolean confirm) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         NameAndId profile = profile(ctx);
-        Optional<Path> file = InventoryBackups.resolve(profile.id(), StringArgumentType.getString(ctx, "id"));
+        Optional<Path> file = InventoryBackups.resolve(profile.id(), StringArgument.getString(ctx, "id"));
         if (file.isEmpty()) {
-            source.sendFailure(Translations.translatable("amu.invbackup.not_found", StringArgumentType.getString(ctx, "id")));
+            source.sendFailure(Translations.translatable("amu.invbackup.not_found", StringArgument.getString(ctx, "id")));
             return 0;
         }
         UUID actor = source.getPlayer() == null ? Util.NIL_UUID : source.getPlayer().getUUID();

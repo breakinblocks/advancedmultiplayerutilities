@@ -4,6 +4,7 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.SavedTeleportManager;
 import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.data.WorldData;
+import net.minecraft.commands.ServerPlayerSuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -71,6 +72,10 @@ public final class HomeWarpTests {
         BlockPos origin = player.player().blockPosition();
         player.run("sethome cmdhome");
         Check.isTrue(helper, player.data().homes().get("cmdhome").isPresent(), "/sethome stored the home");
+        var suggestions = player.server().getCommands().suggestionBox()
+                .parse("home cmd", new ServerPlayerSuggestionContext(player.player())).computeSuggestions().join();
+        Check.isTrue(helper, suggestions.getList().stream().anyMatch(entry -> entry.getText().equals("cmdhome")),
+                "/home suggests the caller's saved homes");
         player.moveTo(helper, new BlockPos(5, 1, 5));
         player.run("home cmdhome");
         Check.isTrue(helper, player.isAt(origin), "/home returned the player");

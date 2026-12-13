@@ -4,15 +4,15 @@ import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -34,11 +34,11 @@ public final class SpeedCommand implements AMUCommand {
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(Commands.literal("speed")
                 .executes(context -> show(context.getSource(), context.getSource().getPlayerOrException()))
-                .then(Commands.argument("boost_percent", IntegerArgumentType.integer(-100, 2000))
-                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-                        .executes(context -> set(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "boost_percent")))
+                .then(Commands.argument("boost_percent", IntegerArgument.integer(-100, 2000))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .executes(context -> set(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgument.getInteger(context, "boost_percent")))
                         .then(Commands.argument("player", EntityArgument.player())
-                                .executes(context -> set(context.getSource(), EntityArgument.getPlayer(context, "player"), IntegerArgumentType.getInteger(context, "boost_percent"))))));
+                                .executes(context -> set(context.getSource(), EntityArgument.getPlayer(context, "player"), IntegerArgument.getInteger(context, "boost_percent"))))));
     }
 
     private static int show(CommandSourceStack source, ServerPlayer target) {

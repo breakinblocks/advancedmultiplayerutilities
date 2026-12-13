@@ -11,19 +11,23 @@ import com.breakinblocks.amu.util.BlockUtil;
 import com.breakinblocks.amu.util.DurationInfo;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -38,10 +42,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Stream;
 
 public final class KitCommands implements AMUCommand {
     private static final DynamicCommandExceptionType UNKNOWN_PLAYER_ID = new DynamicCommandExceptionType(id -> Translations.translatable("amu.kit.unknown_player_id", id));
+
+    private static final SuggestionProvider<CommandSourceStack> COOLDOWNS =
+            SuggestLiteralString.suggestLiteral("5m", "10m", "1h", "1d", "1w", "*", "<number>[smhdw]");
 
     public KitCommands() {
     }
@@ -53,77 +59,73 @@ public final class KitCommands implements AMUCommand {
 
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
-        LiteralArgumentBuilder<CommandSourceStack> kit = Commands.literal("kit").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+        LiteralArgumentBuilder<CommandSourceStack> kit = Commands.literal("kit").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         kit.then(Commands.literal("create_from_player_inv")
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .executes(context -> createFromPlayer(context.getSource(), StringArgumentType.getString(context, "name"), "", false))
-                        .then(Commands.argument("cooldown", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> suggestCooldowns(builder))
-                                .executes(context -> createFromPlayer(context.getSource(), StringArgumentType.getString(context, "name"), StringArgumentType.getString(context, "cooldown"), false)))));
+                .then(Commands.argument("name", StringArgument.word())
+                        .executes(context -> createFromPlayer(context.getSource(), StringArgument.getString(context, "name"), "", false))
+                        .then(Commands.argument("cooldown", StringArgument.greedyString())
+                                .suggests(COOLDOWNS)
+                                .executes(context -> createFromPlayer(context.getSource(), StringArgument.getString(context, "name"), StringArgument.getString(context, "cooldown"), false)))));
         kit.then(Commands.literal("create_from_player_hotbar")
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .executes(context -> createFromPlayer(context.getSource(), StringArgumentType.getString(context, "name"), "", true))
-                        .then(Commands.argument("cooldown", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> suggestCooldowns(builder))
-                                .executes(context -> createFromPlayer(context.getSource(), StringArgumentType.getString(context, "name"), StringArgumentType.getString(context, "cooldown"), true)))));
+                .then(Commands.argument("name", StringArgument.word())
+                        .executes(context -> createFromPlayer(context.getSource(), StringArgument.getString(context, "name"), "", true))
+                        .then(Commands.argument("cooldown", StringArgument.greedyString())
+                                .suggests(COOLDOWNS)
+                                .executes(context -> createFromPlayer(context.getSource(), StringArgument.getString(context, "name"), StringArgument.getString(context, "cooldown"), true)))));
         kit.then(Commands.literal("create_from_block_inv")
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .executes(context -> createFromBlock(context.getSource(), StringArgumentType.getString(context, "name"), ""))
-                        .then(Commands.argument("cooldown", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> suggestCooldowns(builder))
-                                .executes(context -> createFromBlock(context.getSource(), StringArgumentType.getString(context, "name"), StringArgumentType.getString(context, "cooldown"))))));
+                .then(Commands.argument("name", StringArgument.word())
+                        .executes(context -> createFromBlock(context.getSource(), StringArgument.getString(context, "name"), ""))
+                        .then(Commands.argument("cooldown", StringArgument.greedyString())
+                                .suggests(COOLDOWNS)
+                                .executes(context -> createFromBlock(context.getSource(), StringArgument.getString(context, "name"), StringArgument.getString(context, "cooldown"))))));
         kit.then(Commands.literal("delete")
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestKits(null, builder))
-                        .executes(context -> delete(context.getSource(), StringArgumentType.getString(context, "name")))));
+                .then(Commands.argument("name", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestKits(null, builder)))
+                        .executes(context -> delete(context.getSource(), StringArgument.getString(context, "name")))));
         kit.then(Commands.literal("list").executes(context -> list(context.getSource())));
         kit.then(Commands.literal("show")
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestKits(null, builder))
-                        .executes(context -> show(context.getSource(), StringArgumentType.getString(context, "name")))));
+                .then(Commands.argument("name", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestKits(null, builder)))
+                        .executes(context -> show(context.getSource(), StringArgument.getString(context, "name")))));
         kit.then(Commands.literal("give")
                 .then(Commands.argument("players", EntityArgument.players())
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .suggests((context, builder) -> suggestKits(null, builder))
-                                .executes(context -> give(context.getSource(), StringArgumentType.getString(context, "name"), EntityArgument.getPlayers(context, "players"))))));
+                        .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestKits(null, builder)))
+                                .executes(context -> give(context.getSource(), StringArgument.getString(context, "name"), EntityArgument.getPlayers(context, "players"))))));
         kit.then(Commands.literal("put_in_block_inv")
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestKits(null, builder))
-                        .executes(context -> putInBlock(context.getSource(), StringArgumentType.getString(context, "name")))));
+                .then(Commands.argument("name", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestKits(null, builder)))
+                        .executes(context -> putInBlock(context.getSource(), StringArgument.getString(context, "name")))));
         kit.then(Commands.literal("cooldown")
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestKits(null, builder))
-                        .then(Commands.argument("cooldown", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> suggestCooldowns(builder))
-                                .executes(context -> setCooldown(context.getSource(), StringArgumentType.getString(context, "name"), StringArgumentType.getString(context, "cooldown"))))));
+                .then(Commands.argument("name", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestKits(null, builder)))
+                        .then(Commands.argument("cooldown", StringArgument.greedyString())
+                                .suggests(COOLDOWNS)
+                                .executes(context -> setCooldown(context.getSource(), StringArgument.getString(context, "name"), StringArgument.getString(context, "cooldown"))))));
         kit.then(Commands.literal("reset_cooldown")
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestKits(null, builder))
-                        .executes(context -> resetAll(context.getSource(), StringArgumentType.getString(context, "name")))
+                .then(Commands.argument("name", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestKits(null, builder)))
+                        .executes(context -> resetAll(context.getSource(), StringArgument.getString(context, "name")))
                         .then(Commands.argument("player", EntityArgument.player())
-                                .executes(context -> resetOne(context.getSource(), StringArgumentType.getString(context, "name"), EntityArgument.getPlayer(context, "player").getUUID())))
+                                .executes(context -> resetOne(context.getSource(), StringArgument.getString(context, "name"), EntityArgument.getPlayer(context, "player").getUUID())))
                         .then(Commands.argument("id", UuidArgument.uuid())
-                                .executes(context -> resetOne(context.getSource(), StringArgumentType.getString(context, "name"), UuidArgument.getUuid(context, "id"))))));
+                                .executes(context -> resetOne(context.getSource(), StringArgument.getString(context, "name"), UuidArgument.getUuid(context, "id"))))));
         kit.then(Commands.literal("set_autogrant")
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestKits(null, builder))
-                        .then(Commands.argument("grant", BoolArgumentType.bool())
-                                .executes(context -> setAutoGrant(context.getSource(), StringArgumentType.getString(context, "name"), BoolArgumentType.getBool(context, "grant"))))));
+                .then(Commands.argument("name", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestKits(null, builder)))
+                        .then(Commands.argument("grant", BooleanArgument.bool())
+                                .executes(context -> setAutoGrant(context.getSource(), StringArgument.getString(context, "name"), BooleanArgument.getBool(context, "grant"))))));
 
         LiteralArgumentBuilder<CommandSourceStack> giveMe = Commands.literal("give_me_kit")
-                .then(Commands.argument("name", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestKits(context.getSource().getPlayer(), builder))
-                        .executes(context -> give(context.getSource(), StringArgumentType.getString(context, "name"), List.of(context.getSource().getPlayerOrException()))));
+                .then(Commands.argument("name", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestKits(context.getSource().entity() instanceof ServerPlayer player ? player : null, builder)))
+                        .executes(context -> give(context.getSource(), StringArgument.getString(context, "name"), List.of(context.getSource().getPlayerOrException()))));
         return List.of(kit, giveMe);
-    }
-
-    private static CompletableFuture<Suggestions> suggestCooldowns(SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(Stream.of("5m", "10m", "1h", "1d", "1w", "*", "<number>[smhdw]"), builder);
     }
 
     private static CompletableFuture<Suggestions> suggestKits(@Nullable ServerPlayer player, SuggestionsBuilder builder) {
         List<String> names = KitManager.all().stream().filter(kit -> kit.playerCanClaim(player)).map(Kit::name).toList();
-        return SharedSuggestionProvider.suggest(names, builder);
+        return SuggestionContext.suggest(names, builder);
     }
 
     private static int createFromPlayer(CommandSourceStack source, String name, String cooldown, boolean hotbarOnly) throws CommandSyntaxException {

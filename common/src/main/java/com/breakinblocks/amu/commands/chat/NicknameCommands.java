@@ -5,15 +5,15 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.events.ServerEvents;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 
 import java.util.List;
 
@@ -33,14 +33,14 @@ public final class NicknameCommands implements AMUCommand {
         return List.of(
                 Commands.literal("nickname")
                         .executes(context -> nickname(context.getSource(), context.getSource().getPlayerOrException(), "", false))
-                        .then(Commands.argument("nickname", StringArgumentType.greedyString())
-                                .executes(context -> nickname(context.getSource(), context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "nickname"), false))),
+                        .then(Commands.argument("nickname", StringArgument.greedyString())
+                                .executes(context -> nickname(context.getSource(), context.getSource().getPlayerOrException(), StringArgument.getString(context, "nickname"), false))),
                 Commands.literal("nicknamefor")
-                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(context -> nickname(context.getSource(), EntityArgument.getPlayer(context, "player"), "", true))
-                                .then(Commands.argument("nickname", StringArgumentType.greedyString())
-                                        .executes(context -> nickname(context.getSource(), EntityArgument.getPlayer(context, "player"), StringArgumentType.getString(context, "nickname"), true)))));
+                                .then(Commands.argument("nickname", StringArgument.greedyString())
+                                        .executes(context -> nickname(context.getSource(), EntityArgument.getPlayer(context, "player"), StringArgument.getString(context, "nickname"), true)))));
     }
 
     private static int nickname(CommandSourceStack source, ServerPlayer target, String nick, boolean admin) {

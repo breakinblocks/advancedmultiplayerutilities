@@ -8,11 +8,13 @@ import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.data.WorldData;
 import com.breakinblocks.amu.integration.Permissions;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,16 +35,16 @@ public final class WarpCommands implements AMUCommand {
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(
                 Commands.literal("warp")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(visibleWarps(context.getSource().getPlayer()), builder))
-                                .executes(context -> warp(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
-                Commands.literal("setwarp").requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
-                                .executes(context -> setWarp(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
-                Commands.literal("delwarp").requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(WorldData.warps().names(), builder))
-                                .executes(context -> delWarp(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
+                        .then(Commands.argument("name", StringArgument.greedyString())
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(visibleWarps(context.getSource().entity() instanceof ServerPlayer player ? player : null), builder)))
+                                .executes(context -> warp(context.getSource().getPlayerOrException(), StringArgument.getString(context, "name")))),
+                Commands.literal("setwarp").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("name", StringArgument.greedyString())
+                                .executes(context -> setWarp(context.getSource().getPlayerOrException(), StringArgument.getString(context, "name")))),
+                Commands.literal("delwarp").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("name", StringArgument.greedyString())
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(WorldData.warps().names(), builder)))
+                                .executes(context -> delWarp(context.getSource().getPlayerOrException(), StringArgument.getString(context, "name")))),
                 Commands.literal("listwarps").executes(context -> listWarps(context.getSource()))
         );
     }

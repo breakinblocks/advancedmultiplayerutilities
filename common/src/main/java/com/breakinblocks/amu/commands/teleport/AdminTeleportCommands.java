@@ -9,6 +9,7 @@ import com.breakinblocks.amu.util.BlockUtil;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
@@ -18,7 +19,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -43,18 +43,18 @@ public final class AdminTeleportCommands implements AMUCommand {
         AMUConfig.Teleportation config = AMUConfig.get().teleportation;
         List<LiteralArgumentBuilder<CommandSourceStack>> builders = new ArrayList<>();
         if (config.tpl.enabled) {
-            builders.add(Commands.literal("teleport_last").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+            builders.add(Commands.literal("teleport_last").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                     .then(Commands.argument("player", GameProfileArgument.gameProfile())
                             .executes(context -> teleportLast(context.getSource().getPlayerOrException(),
                                     GameProfileArgument.getGameProfiles(context, "player").iterator().next()))));
         }
         if (config.tpx.enabled) {
-            builders.add(Commands.literal("tpx").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+            builders.add(Commands.literal("tpx").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                     .then(Commands.argument("dimension", DimensionArgument.dimension())
                             .executes(context -> tpx(context.getSource().getPlayerOrException(), DimensionArgument.getDimension(context, "dimension")))));
         }
         if (config.jump.enabled) {
-            builders.add(Commands.literal("jump").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+            builders.add(Commands.literal("jump").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                     .executes(context -> jump(context.getSource().getPlayerOrException())));
         }
         return builders;

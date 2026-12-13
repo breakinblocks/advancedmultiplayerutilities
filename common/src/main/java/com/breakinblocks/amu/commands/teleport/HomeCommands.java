@@ -1,19 +1,21 @@
 package com.breakinblocks.amu.commands.teleport;
 
 import com.breakinblocks.amu.commands.AMUCommand;
+import com.breakinblocks.amu.commands.CommandPermissions;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.data.SavedTeleportManager;
 import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -41,29 +43,28 @@ public final class HomeCommands implements AMUCommand {
         return List.of(
                 Commands.literal("home")
                         .executes(context -> home(context.getSource().getPlayerOrException(), "home"))
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(homeNames(context), builder))
-                                .executes(context -> home(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
+                        .then(Commands.argument("name", StringArgument.greedyString())
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(homeNames(context), builder)))
+                                .executes(context -> home(context.getSource().getPlayerOrException(), StringArgument.getString(context, "name")))),
                 Commands.literal("sethome")
                         .executes(context -> setHome(context.getSource().getPlayerOrException(), "home"))
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
-                                .executes(context -> setHome(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
+                        .then(Commands.argument("name", StringArgument.greedyString())
+                                .executes(context -> setHome(context.getSource().getPlayerOrException(), StringArgument.getString(context, "name")))),
                 Commands.literal("delhome")
                         .executes(context -> delHome(context.getSource().getPlayerOrException(), "home"))
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(homeNames(context), builder))
-                                .executes(context -> delHome(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))),
+                        .then(Commands.argument("name", StringArgument.greedyString())
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(homeNames(context), builder)))
+                                .executes(context -> delHome(context.getSource().getPlayerOrException(), StringArgument.getString(context, "name")))),
                 Commands.literal("listhomes")
                         .executes(context -> listHomes(context.getSource(), context.getSource().getPlayerOrException().nameAndId()))
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                                .requires(source -> source.getServer().isSingleplayer() || source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                                .requires(Commands.hasPermission(CommandPermissions.LIST_OTHER_HOMES))
                                 .executes(context -> listHomes(context.getSource(), GameProfileArgument.getGameProfiles(context, "player").iterator().next())))
         );
     }
 
-    private static Set<String> homeNames(CommandContext<CommandSourceStack> context) {
-        ServerPlayer player = context.getSource().getPlayer();
-        if (player == null) {
+    private static Set<String> homeNames(CommandContext<? extends SuggestionContext> context) {
+        if (!(context.getSource().entity() instanceof ServerPlayer player)) {
             return Set.of();
         }
         return PlayerDataStore.getOrCreate(player).map(data -> data.homes().names()).orElse(Set.of());

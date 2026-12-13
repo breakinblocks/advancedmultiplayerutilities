@@ -8,11 +8,11 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.storage.LevelResource;
@@ -41,7 +41,7 @@ public final class WipePlayerCommand implements AMUCommand {
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(Commands.literal("wipe_player")
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
                 .then(Commands.argument("player", GameProfileArgument.gameProfile())
                         .executes(ctx -> wipe(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "player").iterator().next(), false))
                         .then(Commands.literal("confirm")

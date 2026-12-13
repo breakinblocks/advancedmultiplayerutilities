@@ -5,12 +5,13 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.integration.Permissions;
 import com.breakinblocks.amu.moderation.VanishManager;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -33,13 +34,13 @@ public final class NearCommand implements AMUCommand {
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(Commands.literal("near")
                 .executes(ctx -> show(ctx.getSource(), ctx.getSource().getPlayerOrException(), DEFAULT_RADIUS))
-                .then(Commands.argument("radius", IntegerArgumentType.integer(1))
-                        .executes(ctx -> show(ctx.getSource(), ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "radius"))))
+                .then(Commands.argument("radius", IntegerArgument.integer(1))
+                        .executes(ctx -> show(ctx.getSource(), ctx.getSource().getPlayerOrException(), IntegerArgument.getInteger(ctx, "radius"))))
                 .then(Commands.argument("player", EntityArgument.player())
-                        .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(ctx -> show(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), DEFAULT_RADIUS))
-                        .then(Commands.argument("radius", IntegerArgumentType.integer(1))
-                                .executes(ctx -> show(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), IntegerArgumentType.getInteger(ctx, "radius"))))));
+                        .then(Commands.argument("radius", IntegerArgument.integer(1))
+                                .executes(ctx -> show(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), IntegerArgument.getInteger(ctx, "radius"))))));
     }
 
     private static int show(CommandSourceStack source, ServerPlayer target, int requestedRadius) {

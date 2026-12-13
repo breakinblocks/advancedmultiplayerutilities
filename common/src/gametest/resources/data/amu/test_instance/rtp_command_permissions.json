@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "amu:rtp_command_permissions",
+  "environment": "amu:solo_rtp_command_permissions",
+  "structure": "amu:empty",
+  "max_ticks": 200
+}

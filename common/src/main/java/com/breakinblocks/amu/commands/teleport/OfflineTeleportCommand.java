@@ -3,12 +3,13 @@ package com.breakinblocks.amu.commands.teleport;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
@@ -20,7 +21,6 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.storage.LevelResource;
@@ -46,15 +46,17 @@ public final class OfflineTeleportCommand implements AMUCommand {
 
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
-        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("tp_offline").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-                .then(Commands.literal("name").then(Commands.argument("player", StringArgumentType.word())
+        return List.of(command("tp_offline"), command("tpo"));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> command(String name) {
+        return Commands.literal(name).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("name").then(Commands.argument("player", StringArgument.word())
                         .then(Commands.argument("pos", Vec3Argument.vec3())
-                                .executes(context -> byName(context.getSource(), StringArgumentType.getString(context, "player"), Vec3Argument.getCoordinates(context, "pos"))))))
+                                .executes(context -> byName(context.getSource(), StringArgument.getString(context, "player"), Vec3Argument.getCoordinates(context, "pos"))))))
                 .then(Commands.literal("id").then(Commands.argument("player_id", UuidArgument.uuid())
                         .then(Commands.argument("pos", Vec3Argument.vec3())
                                 .executes(context -> byId(context.getSource(), UuidArgument.getUuid(context, "player_id"), context.getSource().getLevel(), Vec3Argument.getCoordinates(context, "pos"))))));
-        LiteralArgumentBuilder<CommandSourceStack> alias = Commands.literal("tpo").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).redirect(root.build());
-        return List.of(root, alias);
     }
 
     private static int byName(CommandSourceStack source, String name, Coordinates coordinates) {

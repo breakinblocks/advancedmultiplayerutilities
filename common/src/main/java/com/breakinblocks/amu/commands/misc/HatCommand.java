@@ -3,10 +3,10 @@ package com.breakinblocks.amu.commands.misc;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,7 +23,7 @@ public final class HatCommand implements AMUCommand {
 
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
-        return List.of(Commands.literal("hat").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).executes(ctx -> {
+        return List.of(Commands.literal("hat").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
             ServerPlayer player = ctx.getSource().getPlayerOrException();
             ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
             ItemStack hand = player.getItemBySlot(EquipmentSlot.MAINHAND);

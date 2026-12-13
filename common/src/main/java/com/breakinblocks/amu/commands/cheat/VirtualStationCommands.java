@@ -4,11 +4,11 @@ import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -45,7 +45,7 @@ public final class VirtualStationCommands implements AMUCommand {
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         AMUConfig.Misc misc = AMUConfig.get().misc;
-        LiteralArgumentBuilder<CommandSourceStack> open = Commands.literal("open").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+        LiteralArgumentBuilder<CommandSourceStack> open = Commands.literal("open").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         if (misc.anvil.enabled) {
             open.then(station("anvil", "block.minecraft.anvil", VirtualAnvilMenu::new));
         }

@@ -4,15 +4,15 @@ import com.breakinblocks.amu.backup.InventoryBackups;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -29,14 +29,14 @@ public final class ClearCommands implements AMUCommand {
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(
                 Commands.literal("clearinv")
-                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> clearInventory(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))),
                 Commands.literal("clearground")
-                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(ctx -> clearGround(ctx.getSource(), 64))
-                        .then(Commands.argument("radius", IntegerArgumentType.integer(1, 512))
-                                .executes(ctx -> clearGround(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius"))))
+                        .then(Commands.argument("radius", IntegerArgument.integer(1, 512))
+                                .executes(ctx -> clearGround(ctx.getSource(), IntegerArgument.getInteger(ctx, "radius"))))
         );
     }
 

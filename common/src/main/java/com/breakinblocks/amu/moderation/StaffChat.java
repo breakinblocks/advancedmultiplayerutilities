@@ -5,7 +5,6 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -21,12 +20,12 @@ public final class StaffChat {
         return AMUConfig.get().admin.staffchat.enabled;
     }
 
-    public static boolean canUse(ServerPlayer player) {
-        return player.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(AMUConfig.get().admin.staffchat.minLevel)));
+    public static Permission requiredPermission() {
+        return new Permission.HasCommandLevel(PermissionLevel.byId(AMUConfig.get().admin.staffchat.minLevel));
     }
 
-    public static boolean canUse(CommandSourceStack source) {
-        return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(AMUConfig.get().admin.staffchat.minLevel)));
+    public static boolean canUse(ServerPlayer player) {
+        return player.permissions().hasPermission(requiredPermission());
     }
 
     public static boolean inMode(ServerPlayer player) {
@@ -39,7 +38,7 @@ public final class StaffChat {
                 .append(senderName.copy().withStyle(ChatFormatting.AQUA))
                 .append(Component.literal(": " + message).withStyle(ChatFormatting.AQUA));
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(config.minLevel)))) {
+            if (canUse(player)) {
                 player.sendSystemMessage(line, false);
             }
         }

@@ -8,12 +8,12 @@ import com.breakinblocks.amu.events.ServerEvents;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 
 import java.util.List;
 
@@ -37,7 +37,7 @@ public final class RecordingCommands implements AMUCommand {
         return Commands.literal(name)
                 .executes(context -> toggle(context.getSource().getPlayerOrException(), status))
                 .then(Commands.argument("player", EntityArgument.player())
-                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(context -> toggle(EntityArgument.getPlayer(context, "player"), status)));
     }
 
