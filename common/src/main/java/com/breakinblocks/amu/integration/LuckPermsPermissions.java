@@ -1,28 +1,28 @@
 package com.breakinblocks.amu.integration;
 
 import com.breakinblocks.amu.AMU;
+import java.util.Optional;
+import java.util.UUID;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.query.QueryOptions;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.Optional;
-import java.util.UUID;
-
 public final class LuckPermsPermissions implements PermissionProvider {
-    LuckPermsPermissions() {
-    }
+    LuckPermsPermissions() {}
 
     @Override
     public int getInt(ServerPlayer player, int def, String node) {
-        return meta(player.getUUID(), node).map(value -> {
-            try {
-                return Integer.parseInt(value);
-            } catch (NumberFormatException e) {
-                return def;
-            }
-        }).orElse(def);
+        return meta(player.getUUID(), node)
+                .map(value -> {
+                    try {
+                        return Integer.parseInt(value);
+                    } catch (NumberFormatException e) {
+                        return def;
+                    }
+                })
+                .orElse(def);
     }
 
     @Override

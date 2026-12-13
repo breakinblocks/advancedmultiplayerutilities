@@ -1,12 +1,9 @@
 package com.breakinblocks.amu.gametest;
 
-
-
 import java.util.Collection;
 
 public final class AMUTests {
-    private AMUTests() {
-    }
+    private AMUTests() {}
 
     public static Collection<TestCase> generate() {
         TestRegistrar tests = new TestRegistrar();

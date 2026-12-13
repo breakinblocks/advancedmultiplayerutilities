@@ -39,12 +39,10 @@ import com.breakinblocks.amu.commands.teleport.RtpCommand;
 import com.breakinblocks.amu.commands.teleport.SpawnCommands;
 import com.breakinblocks.amu.commands.teleport.TpaCommands;
 import com.breakinblocks.amu.commands.teleport.WarpCommands;
-
 import java.util.List;
 
 public final class AMUCommands {
-    private AMUCommands() {
-    }
+    private AMUCommands() {}
 
     public static List<AMUCommand> all() {
         return List.of(
@@ -86,7 +84,6 @@ public final class AMUCommands {
                 new MessagingCommands(),
                 new ClientViewCommands(),
                 new MotdCommand(),
-                new RulesCommand()
-        );
+                new RulesCommand());
     }
 }

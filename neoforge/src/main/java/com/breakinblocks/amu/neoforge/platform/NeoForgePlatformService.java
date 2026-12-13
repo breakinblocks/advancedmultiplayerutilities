@@ -1,13 +1,12 @@
 package com.breakinblocks.amu.neoforge.platform;
 
 import com.breakinblocks.amu.platform.PlatformService;
+import java.nio.file.Path;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.util.FakePlayer;
-
-import java.nio.file.Path;
 
 public final class NeoForgePlatformService implements PlatformService {
     @Override

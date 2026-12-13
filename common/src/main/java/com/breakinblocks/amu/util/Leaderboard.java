@@ -1,11 +1,5 @@
 package com.breakinblocks.amu.util;
 
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.ServerStatsCounter;
-import net.minecraft.stats.Stats;
-import net.minecraft.world.level.storage.LevelResource;
-
 import java.io.File;
 import java.text.NumberFormat;
 import java.util.Collection;
@@ -17,6 +11,11 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.ServerStatsCounter;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.level.storage.LevelResource;
 
 public final class Leaderboard<N extends Number> {
     private static final Map<String, Leaderboard<?>> ALL = new LinkedHashMap<>();
@@ -50,7 +49,9 @@ public final class Leaderboard<N extends Number> {
     }
 
     public String title() {
-        return Stream.of(name.split("_")).map(s -> Character.toTitleCase(s.charAt(0)) + s.substring(1).toLowerCase()).collect(Collectors.joining(" "));
+        return Stream.of(name.split("_"))
+                .map(s -> Character.toTitleCase(s.charAt(0)) + s.substring(1).toLowerCase())
+                .collect(Collectors.joining(" "));
     }
 
     public Leaderboard<N> value(Function<ServerStatsCounter, N> getter) {
@@ -110,17 +111,27 @@ public final class Leaderboard<N extends Number> {
 
     static {
         add("deaths", 0).value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.DEATHS)));
-        add("time_played", 0).value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.PLAY_TIME))).formatTime();
-        add("deaths_per_hour", 0.0D).value(stats -> {
-            int deaths = stats.getValue(Stats.CUSTOM.get(Stats.DEATHS));
-            int time = stats.getValue(Stats.CUSTOM.get(Stats.PLAY_TIME));
-            return deaths > 0 && time >= 72000 ? deaths * 72000.0D / time : 0.0D;
-        }).format(TimeFormat::twoDecimals);
+        add("time_played", 0)
+                .value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.PLAY_TIME)))
+                .formatTime();
+        add("deaths_per_hour", 0.0D)
+                .value(stats -> {
+                    int deaths = stats.getValue(Stats.CUSTOM.get(Stats.DEATHS));
+                    int time = stats.getValue(Stats.CUSTOM.get(Stats.PLAY_TIME));
+                    return deaths > 0 && time >= 72000 ? deaths * 72000.0D / time : 0.0D;
+                })
+                .format(TimeFormat::twoDecimals);
         add("player_kills", 0).value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.PLAYER_KILLS)));
         add("mob_kills", 0).value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.MOB_KILLS)));
-        add("damage_dealt", 0).value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.DAMAGE_DEALT))).formatTenths();
+        add("damage_dealt", 0)
+                .value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.DAMAGE_DEALT)))
+                .formatTenths();
         add("jumps", 0).value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.JUMP)));
-        add("distance_walked", 0).value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.WALK_ONE_CM))).formatDistance();
-        add("time_since_death", 0).value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH))).formatTime();
+        add("distance_walked", 0)
+                .value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.WALK_ONE_CM)))
+                .formatDistance();
+        add("time_since_death", 0)
+                .value(stats -> stats.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH)))
+                .formatTime();
     }
 }

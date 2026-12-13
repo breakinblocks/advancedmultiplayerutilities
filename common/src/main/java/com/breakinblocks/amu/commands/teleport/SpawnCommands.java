@@ -9,6 +9,11 @@ import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.data.WorldData;
 import com.breakinblocks.amu.integration.TeamBasesIntegration;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -17,17 +22,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-
 public final class SpawnCommands implements AMUCommand {
     private static final Set<String> WARNED_WARPS = new HashSet<>();
 
-    public SpawnCommands() {
-    }
+    public SpawnCommands() {}
 
     @Override
     public boolean enabled() {
@@ -38,10 +36,12 @@ public final class SpawnCommands implements AMUCommand {
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         List<LiteralArgumentBuilder<CommandSourceStack>> builders = new ArrayList<>();
         if (AMUConfig.get().teleportation.spawn.enabled) {
-            builders.add(Commands.literal("spawn").executes(context -> spawn(context.getSource().getPlayerOrException())));
+            builders.add(Commands.literal("spawn")
+                    .executes(context -> spawn(context.getSource().getPlayerOrException())));
         }
         if (AMUConfig.get().teleportation.playerspawn.enabled) {
-            builders.add(Commands.literal("playerspawn").executes(context -> playerSpawn(context.getSource().getPlayerOrException())));
+            builders.add(Commands.literal("playerspawn")
+                    .executes(context -> playerSpawn(context.getSource().getPlayerOrException())));
         }
         return builders;
     }
@@ -51,7 +51,11 @@ public final class SpawnCommands implements AMUCommand {
         if (data == null) {
             return 0;
         }
-        String override = AMUConfig.get().teleportation.spawn.dimensionOverrides.get(player.level().dimension().identifier().toString());
+        String override = AMUConfig.get()
+                .teleportation
+                .spawn
+                .dimensionOverrides
+                .get(player.level().dimension().identifier().toString());
         if (override != null) {
             Optional<TeleportPos> warp = WorldData.warps().get(override);
             if (warp.isPresent()) {
@@ -69,7 +73,11 @@ public final class SpawnCommands implements AMUCommand {
         if (level == null) {
             return 0;
         }
-        TeleportPos target = new TeleportPos(level.dimension(), level.getRespawnData().pos(), level.getRespawnData().yaw(), 0.0F);
+        TeleportPos target = new TeleportPos(
+                level.dimension(),
+                level.getRespawnData().pos(),
+                level.getRespawnData().yaw(),
+                0.0F);
         return data.spawnTeleporter.teleport(player, p -> Optional.of(target)).report(player);
     }
 
@@ -78,23 +86,39 @@ public final class SpawnCommands implements AMUCommand {
         if (data == null) {
             return 0;
         }
-        ServerLevel level = player.level().getServer().getLevel(player.getRespawnConfig() == null ? Level.OVERWORLD : player.getRespawnConfig().respawnData().dimension());
+        ServerLevel level = player.level()
+                .getServer()
+                .getLevel(
+                        player.getRespawnConfig() == null
+                                ? Level.OVERWORLD
+                                : player.getRespawnConfig().respawnData().dimension());
         if (level == null) {
             return 0;
         }
         TeleportPos target = null;
         if (player.getRespawnConfig() != null) {
-            TeleportTransition transition = player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
+            TeleportTransition transition =
+                    player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
             if (!transition.missingRespawnBlock()) {
-                target = new TeleportPos(transition.newLevel().dimension(), BlockPos.containing(transition.position()), transition.yRot(), 0.0F);
+                target = new TeleportPos(
+                        transition.newLevel().dimension(),
+                        BlockPos.containing(transition.position()),
+                        transition.yRot(),
+                        0.0F);
             }
         }
         if (target == null) {
             ServerLevel overworld = player.level().getServer().getLevel(Level.OVERWORLD);
             ServerLevel spawnLevel = overworld == null ? level : overworld;
-            target = new TeleportPos(spawnLevel.dimension(), spawnLevel.getRespawnData().pos(), spawnLevel.getRespawnData().yaw(), 0.0F);
+            target = new TeleportPos(
+                    spawnLevel.dimension(),
+                    spawnLevel.getRespawnData().pos(),
+                    spawnLevel.getRespawnData().yaw(),
+                    0.0F);
         }
         TeleportPos destination = target;
-        return data.playerSpawnTeleporter.teleport(player, p -> Optional.of(destination)).report(player);
+        return data.playerSpawnTeleporter
+                .teleport(player, p -> Optional.of(destination))
+                .report(player);
     }
 }

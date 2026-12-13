@@ -1,5 +1,6 @@
 package com.breakinblocks.amu.util;
 
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -9,16 +10,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
-
 public final class TextUtil {
-    private TextUtil() {
-    }
+    private TextUtil() {}
 
     public static String placeholders(String text, MinecraftServer server, @Nullable ServerPlayer player) {
         String result = text;
         if (player != null) {
-            result = result.replace("{player}", player.getDisplayName().getString()).replace("{name}", player.getGameProfile().name());
+            result = result.replace("{player}", player.getDisplayName().getString())
+                    .replace("{name}", player.getGameProfile().name());
         }
         result = result.replace("{online}", Integer.toString(server.getPlayerCount()))
                 .replace("{max}", Integer.toString(server.getMaxPlayers()))

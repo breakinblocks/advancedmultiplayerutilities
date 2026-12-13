@@ -7,8 +7,7 @@ import net.minecraft.server.permissions.Permissions;
 import org.jetbrains.annotations.Nullable;
 
 final class ModerationFeedback {
-    private ModerationFeedback() {
-    }
+    private ModerationFeedback() {}
 
     static void notifyAdmins(CommandSourceStack source, @Nullable ServerPlayer target, Component message) {
         for (ServerPlayer player : source.getServer().getPlayerList().getPlayers()) {

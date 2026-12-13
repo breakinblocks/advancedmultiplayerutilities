@@ -12,8 +12,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 
 public final class ModerationTests {
-    private ModerationTests() {
-    }
+    private ModerationTests() {}
 
     static void register(TestRegistrar tests) {
         tests.add("freeze_anchors_player", ModerationTests::freezeAnchors);
@@ -38,7 +37,8 @@ public final class ModerationTests {
             FreezeManager.unfreeze(player.player());
             player.moveTo(helper, new BlockPos(4, 1, 0));
             helper.runAfterDelay(3, () -> {
-                Check.isTrue(helper, player.isAt(helper.absolutePos(new BlockPos(4, 1, 0))), "unfrozen player can move");
+                Check.isTrue(
+                        helper, player.isAt(helper.absolutePos(new BlockPos(4, 1, 0))), "unfrozen player can move");
                 helper.succeed();
             });
         });
@@ -50,7 +50,8 @@ public final class ModerationTests {
         FreezeManager.freeze(player.player());
         cleanup.onFinish(() -> FreezeManager.unfreeze(player.player()));
         Check.isFalse(helper, ServerEvents.onCommand(player.player(), "home"), "frozen player cannot run /home");
-        Check.isTrue(helper, ServerEvents.onCommand(player.player(), "msg someone hi"), "frozen player can still message");
+        Check.isTrue(
+                helper, ServerEvents.onCommand(player.player(), "msg someone hi"), "frozen player can still message");
         Check.isFalse(helper, ServerEvents.onInteract(player.player()), "frozen player interaction refused");
         FreezeManager.unfreeze(player.player());
         Check.isTrue(helper, ServerEvents.onCommand(player.player(), "home"), "unfrozen player can run /home");
@@ -63,16 +64,29 @@ public final class ModerationTests {
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(0, 1, 2));
         zombie.setNoAi(true);
         TargetingConditions conditions = TargetingConditions.forCombat();
-        Check.isTrue(helper, conditions.test(helper.getLevel(), zombie, player.player()), "visible player is a valid target (canAttack=" + zombie.canAttack(player.player())
-                + " seenAsEnemy=" + player.player().canBeSeenAsEnemy() + " invulnerable=" + player.player().getAbilities().invulnerable
-                + " difficulty=" + helper.getLevel().getDifficulty() + " alive=" + player.player().isAlive() + " spectator=" + player.player().isSpectator()
-                + " vanished=" + VanishManager.isVanished(player.player())
-                + " allied=" + zombie.isAlliedTo(player.player()) + " nullAttacker=" + conditions.test(helper.getLevel(), null, player.player()) + ")");
+        Check.isTrue(
+                helper,
+                conditions.test(helper.getLevel(), zombie, player.player()),
+                "visible player is a valid target (canAttack=" + zombie.canAttack(player.player())
+                        + " seenAsEnemy=" + player.player().canBeSeenAsEnemy() + " invulnerable="
+                        + player.player().getAbilities().invulnerable
+                        + " difficulty=" + helper.getLevel().getDifficulty() + " alive="
+                        + player.player().isAlive() + " spectator="
+                        + player.player().isSpectator()
+                        + " vanished=" + VanishManager.isVanished(player.player())
+                        + " allied=" + zombie.isAlliedTo(player.player()) + " nullAttacker="
+                        + conditions.test(helper.getLevel(), null, player.player()) + ")");
         VanishManager.setVanished(player.player(), true);
         cleanup.onFinish(() -> VanishManager.setVanished(player.player(), false));
-        Check.isFalse(helper, conditions.test(helper.getLevel(), zombie, player.player()), "vanished player is not a valid target");
+        Check.isFalse(
+                helper,
+                conditions.test(helper.getLevel(), zombie, player.player()),
+                "vanished player is not a valid target");
         VanishManager.setVanished(player.player(), false);
-        Check.isTrue(helper, conditions.test(helper.getLevel(), zombie, player.player()), "target valid again after unvanish");
+        Check.isTrue(
+                helper,
+                conditions.test(helper.getLevel(), zombie, player.player()),
+                "target valid again after unvanish");
         helper.succeed();
     }
 
@@ -93,9 +107,16 @@ public final class ModerationTests {
         TestPlayer admin = TestPlayer.join(helper);
         admin.op();
         TestPlayer victim = TestPlayer.join(helper);
-        cleanup.onFinish(() -> admin.server().getPlayerList().getBans().remove(victim.player().nameAndId()));
+        cleanup.onFinish(() ->
+                admin.server().getPlayerList().getBans().remove(victim.player().nameAndId()));
         admin.run("tempban @a[name=" + victim.name() + "] 1h gametest");
-        Check.isTrue(helper, admin.server().getPlayerList().getBans().isBanned(victim.player().nameAndId()), "ban list entry created");
+        Check.isTrue(
+                helper,
+                admin.server()
+                        .getPlayerList()
+                        .getBans()
+                        .isBanned(victim.player().nameAndId()),
+                "ban list entry created");
         helper.succeed();
     }
 

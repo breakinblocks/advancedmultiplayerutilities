@@ -7,8 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class Permissions {
     private static PermissionProvider provider;
 
-    private Permissions() {
-    }
+    private Permissions() {}
 
     private static PermissionProvider provider() {
         if (provider == null) {
@@ -26,8 +25,7 @@ public final class Permissions {
             AMU.LOGGER.info("Using LuckPerms for permission values");
             return new LuckPermsPermissions();
         }
-        return new PermissionProvider() {
-        };
+        return new PermissionProvider() {};
     }
 
     public static int getInt(ServerPlayer player, int def, String node) {

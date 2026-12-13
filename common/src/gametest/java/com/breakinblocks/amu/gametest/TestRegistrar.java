@@ -1,20 +1,17 @@
 package com.breakinblocks.amu.gametest;
 
 import com.breakinblocks.amu.AMU;
-import net.minecraft.gametest.framework.GameTestHelper;
-
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class TestRegistrar {
     private static final int DEFAULT_TIMEOUT = 200;
 
     private final List<TestCase> functions = new ArrayList<>();
 
-    TestRegistrar() {
-    }
+    TestRegistrar() {}
 
     public List<TestCase> functions() {
         return functions;

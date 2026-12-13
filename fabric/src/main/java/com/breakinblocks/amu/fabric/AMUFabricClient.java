@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 public final class AMUFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        ClientPlayNetworking.registerGlobalReceiver(UpdateTabNamePayload.TYPE, (payload, context) -> context.client().execute(() -> TabNameHandler.handle(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(
+                UpdateTabNamePayload.TYPE,
+                (payload, context) -> context.client().execute(() -> TabNameHandler.handle(payload)));
     }
 }

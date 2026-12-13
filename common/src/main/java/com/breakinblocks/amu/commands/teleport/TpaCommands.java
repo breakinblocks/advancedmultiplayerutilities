@@ -13,26 +13,23 @@ import com.breakinblocks.amu.teleport.TeleportRequests;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
 public final class TpaCommands implements AMUCommand {
-    public TpaCommands() {
-    }
+    public TpaCommands() {}
 
     @Override
     public boolean enabled() {
@@ -42,20 +39,38 @@ public final class TpaCommands implements AMUCommand {
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(
-                Commands.literal("tpa").then(Commands.argument("target", EntityArgument.player())
-                        .executes(context -> request(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "target"), false))),
-                Commands.literal("tpahere").then(Commands.argument("target", EntityArgument.player())
-                        .executes(context -> request(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "target"), true))),
-                Commands.literal("tpaccept").then(Commands.argument("id", StringArgumentType.string())
-                        .executes(context -> accept(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))),
-                Commands.literal("tpdeny").then(Commands.argument("id", StringArgumentType.string())
-                        .executes(context -> deny(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id")))),
-                Commands.literal("tptoggle").executes(context -> toggle(context.getSource().getPlayerOrException())),
+                Commands.literal("tpa")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(context -> request(
+                                        context.getSource().getPlayerOrException(),
+                                        EntityArgument.getPlayer(context, "target"),
+                                        false))),
+                Commands.literal("tpahere")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(context -> request(
+                                        context.getSource().getPlayerOrException(),
+                                        EntityArgument.getPlayer(context, "target"),
+                                        true))),
+                Commands.literal("tpaccept")
+                        .then(Commands.argument("id", StringArgumentType.string())
+                                .executes(context -> accept(
+                                        context.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(context, "id")))),
+                Commands.literal("tpdeny")
+                        .then(Commands.argument("id", StringArgumentType.string())
+                                .executes(context -> deny(
+                                        context.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(context, "id")))),
+                Commands.literal("tptoggle")
+                        .executes(context -> toggle(context.getSource().getPlayerOrException())),
                 Commands.literal("tpauto")
                         .executes(context -> listAuto(context.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                                .executes(context -> toggleAuto(context.getSource().getPlayerOrException(), GameProfileArgument.getGameProfiles(context, "player").iterator().next())))
-        );
+                                .executes(context -> toggleAuto(
+                                        context.getSource().getPlayerOrException(),
+                                        GameProfileArgument.getGameProfiles(context, "player")
+                                                .iterator()
+                                                .next()))));
     }
 
     private static int request(ServerPlayer source, ServerPlayer target, boolean here) {
@@ -65,7 +80,8 @@ public final class TpaCommands implements AMUCommand {
             return 0;
         }
         if (!VanishManager.canSee(source, target.getUUID())) {
-            source.sendSystemMessage(Translations.translatable("amu.tpa.player_not_found").withStyle(ChatFormatting.RED), false);
+            source.sendSystemMessage(
+                    Translations.translatable("amu.tpa.player_not_found").withStyle(ChatFormatting.RED), false);
             return 0;
         }
         if (source == target) {
@@ -73,14 +89,17 @@ public final class TpaCommands implements AMUCommand {
             return 0;
         }
         if (targetData.tpaDisabled() && !Permissions.getBool(source, false, "amu.tpa.bypass_toggle")) {
-            source.sendSystemMessage(Translations.translatable("amu.tpa.not_accepting").withStyle(ChatFormatting.RED), false);
+            source.sendSystemMessage(
+                    Translations.translatable("amu.tpa.not_accepting").withStyle(ChatFormatting.RED), false);
             return 0;
         }
         if (TeleportRequests.find(source.getUUID(), target.getUUID()).isPresent()) {
-            source.sendSystemMessage(Translations.translatable("amu.tpa.already_sent").withStyle(ChatFormatting.RED), false);
+            source.sendSystemMessage(
+                    Translations.translatable("amu.tpa.already_sent").withStyle(ChatFormatting.RED), false);
             return 0;
         }
-        TeleportResult cooldown = here ? targetData.tpaTeleporter.checkCooldown(target) : sourceData.tpaTeleporter.checkCooldown(source);
+        TeleportResult cooldown =
+                here ? targetData.tpaTeleporter.checkCooldown(target) : sourceData.tpaTeleporter.checkCooldown(source);
         if (!cooldown.isSuccess()) {
             return cooldown.report(source);
         }
@@ -89,23 +108,39 @@ public final class TpaCommands implements AMUCommand {
             TeleportResult result = perform(request, source, target);
             if (result.isSuccess()) {
                 TeleportRequests.remove(request.id());
-                source.sendSystemMessage(Translations.translatable("amu.tpa.auto_accepted", target.getDisplayName()).withStyle(ChatFormatting.GREEN), false);
-                target.sendSystemMessage(Translations.translatable("amu.tpa.auto_accepted_notice", source.getDisplayName()).withStyle(ChatFormatting.GREEN), false);
+                source.sendSystemMessage(
+                        Translations.translatable("amu.tpa.auto_accepted", target.getDisplayName())
+                                .withStyle(ChatFormatting.GREEN),
+                        false);
+                target.sendSystemMessage(
+                        Translations.translatable("amu.tpa.auto_accepted_notice", source.getDisplayName())
+                                .withStyle(ChatFormatting.GREEN),
+                        false);
             }
             return result.report(source);
         }
         ServerPlayer mover = here ? target : source;
         ServerPlayer destination = here ? source : target;
-        target.sendSystemMessage(Translations.translatable("amu.tpa.notify",
-                mover.getDisplayName().copy().withStyle(ChatFormatting.YELLOW), destination.getDisplayName().copy().withStyle(ChatFormatting.YELLOW)), false);
+        target.sendSystemMessage(
+                Translations.translatable(
+                        "amu.tpa.notify",
+                        mover.getDisplayName().copy().withStyle(ChatFormatting.YELLOW),
+                        destination.getDisplayName().copy().withStyle(ChatFormatting.YELLOW)),
+                false);
         MutableComponent line = Translations.translatable("amu.tpa.click_one");
-        line.append(Translations.translatable("amu.tpa.accept").setStyle(Style.EMPTY.applyFormat(ChatFormatting.GREEN).withBold(true)
-                .withClickEvent(new ClickEvent.RunCommand( CommandNames.action("tpaccept " + request.id())))
-                .withHoverEvent(new HoverEvent.ShowText( Translations.translatable("amu.tpa.accept.tooltip")))));
+        line.append(Translations.translatable("amu.tpa.accept")
+                .setStyle(Style.EMPTY
+                        .applyFormat(ChatFormatting.GREEN)
+                        .withBold(true)
+                        .withClickEvent(new ClickEvent.RunCommand(CommandNames.action("tpaccept " + request.id())))
+                        .withHoverEvent(new HoverEvent.ShowText(Translations.translatable("amu.tpa.accept.tooltip")))));
         line.append(" | ");
-        line.append(Translations.translatable("amu.tpa.deny").setStyle(Style.EMPTY.applyFormat(ChatFormatting.RED).withBold(true)
-                .withClickEvent(new ClickEvent.RunCommand( CommandNames.action("tpdeny " + request.id())))
-                .withHoverEvent(new HoverEvent.ShowText( Translations.translatable("amu.tpa.deny.tooltip")))));
+        line.append(Translations.translatable("amu.tpa.deny")
+                .setStyle(Style.EMPTY
+                        .applyFormat(ChatFormatting.RED)
+                        .withBold(true)
+                        .withClickEvent(new ClickEvent.RunCommand(CommandNames.action("tpdeny " + request.id())))
+                        .withHoverEvent(new HoverEvent.ShowText(Translations.translatable("amu.tpa.deny.tooltip")))));
         line.append(" |");
         target.sendSystemMessage(line, false);
         source.sendSystemMessage(Translations.translatable("amu.tpa.request_sent"), false);
@@ -137,12 +172,14 @@ public final class TpaCommands implements AMUCommand {
     private static int accept(ServerPlayer player, String id) {
         TeleportRequests.Request request = requestFor(player, id).orElse(null);
         if (request == null) {
-            player.sendSystemMessage(Translations.translatable("amu.tpa.invalid_request").withStyle(ChatFormatting.RED), false);
+            player.sendSystemMessage(
+                    Translations.translatable("amu.tpa.invalid_request").withStyle(ChatFormatting.RED), false);
             return 0;
         }
         ServerPlayer source = player.level().getServer().getPlayerList().getPlayer(request.source());
         if (source == null) {
-            player.sendSystemMessage(Translations.translatable("amu.tpa.gone_offline").withStyle(ChatFormatting.GOLD), false);
+            player.sendSystemMessage(
+                    Translations.translatable("amu.tpa.gone_offline").withStyle(ChatFormatting.GOLD), false);
             return 0;
         }
         TeleportResult result = perform(request, source, player);
@@ -155,7 +192,8 @@ public final class TpaCommands implements AMUCommand {
     private static int deny(ServerPlayer player, String id) {
         TeleportRequests.Request request = requestFor(player, id).orElse(null);
         if (request == null) {
-            player.sendSystemMessage(Translations.translatable("amu.tpa.invalid_request").withStyle(ChatFormatting.RED), false);
+            player.sendSystemMessage(
+                    Translations.translatable("amu.tpa.invalid_request").withStyle(ChatFormatting.RED), false);
             return 0;
         }
         TeleportRequests.remove(request.id());
@@ -168,45 +206,65 @@ public final class TpaCommands implements AMUCommand {
     }
 
     private static int toggle(ServerPlayer player) {
-        return PlayerDataStore.getOrCreate(player).map(data -> {
-            data.setTpaDisabled(!data.tpaDisabled());
-            player.sendSystemMessage(Translations.translatable(data.tpaDisabled() ? "amu.tpa.toggle_off" : "amu.tpa.toggle_on"), false);
-            return 1;
-        }).orElse(0);
+        return PlayerDataStore.getOrCreate(player)
+                .map(data -> {
+                    data.setTpaDisabled(!data.tpaDisabled());
+                    player.sendSystemMessage(
+                            Translations.translatable(data.tpaDisabled() ? "amu.tpa.toggle_off" : "amu.tpa.toggle_on"),
+                            false);
+                    return 1;
+                })
+                .orElse(0);
     }
 
     private static int listAuto(ServerPlayer player) {
-        return PlayerDataStore.getOrCreate(player).map(data -> {
-            if (data.tpaAutoAccept().isEmpty()) {
-                player.sendSystemMessage(Translations.translatable("amu.tpa.auto_list_empty"), false);
-                return 1;
-            }
-            List<String> names = data.tpaAutoAccept().stream().map(uuid -> nameOf(player, uuid)).toList();
-            player.sendSystemMessage(Translations.translatable("amu.tpa.auto_list", String.join(", ", names)), false);
-            return 1;
-        }).orElse(0);
+        return PlayerDataStore.getOrCreate(player)
+                .map(data -> {
+                    if (data.tpaAutoAccept().isEmpty()) {
+                        player.sendSystemMessage(Translations.translatable("amu.tpa.auto_list_empty"), false);
+                        return 1;
+                    }
+                    List<String> names = data.tpaAutoAccept().stream()
+                            .map(uuid -> nameOf(player, uuid))
+                            .toList();
+                    player.sendSystemMessage(
+                            Translations.translatable("amu.tpa.auto_list", String.join(", ", names)), false);
+                    return 1;
+                })
+                .orElse(0);
     }
 
     private static String nameOf(ServerPlayer viewer, UUID uuid) {
         if (viewer.level().getServer().services().nameToIdCache() == null) {
             return uuid.toString();
         }
-        return viewer.level().getServer().services().nameToIdCache().get(uuid).map(NameAndId::name).orElse(uuid.toString());
+        return viewer.level()
+                .getServer()
+                .services()
+                .nameToIdCache()
+                .get(uuid)
+                .map(NameAndId::name)
+                .orElse(uuid.toString());
     }
 
     private static int toggleAuto(ServerPlayer player, NameAndId profile) {
-        return PlayerDataStore.getOrCreate(player).map(data -> {
-            boolean added;
-            if (data.tpaAutoAccept().contains(profile.id())) {
-                data.tpaAutoAccept().remove(profile.id());
-                added = false;
-            } else {
-                data.tpaAutoAccept().add(profile.id());
-                added = true;
-            }
-            data.markDirty();
-            player.sendSystemMessage(Translations.translatable(added ? "amu.tpa.auto_added" : "amu.tpa.auto_removed", profile.name()), false);
-            return 1;
-        }).orElse(0);
+        return PlayerDataStore.getOrCreate(player)
+                .map(data -> {
+                    boolean added;
+                    if (data.tpaAutoAccept().contains(profile.id())) {
+                        data.tpaAutoAccept().remove(profile.id());
+                        added = false;
+                    } else {
+                        data.tpaAutoAccept().add(profile.id());
+                        added = true;
+                    }
+                    data.markDirty();
+                    player.sendSystemMessage(
+                            Translations.translatable(
+                                    added ? "amu.tpa.auto_added" : "amu.tpa.auto_removed", profile.name()),
+                            false);
+                    return 1;
+                })
+                .orElse(0);
     }
 }

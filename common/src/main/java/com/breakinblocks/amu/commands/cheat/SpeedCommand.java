@@ -6,6 +6,7 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -17,13 +18,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
-import java.util.List;
-
 public final class SpeedCommand implements AMUCommand {
     private static final Identifier SPEED_BOOST = AMU.id("speed_boost");
 
-    public SpeedCommand() {
-    }
+    public SpeedCommand() {}
 
     @Override
     public boolean enabled() {
@@ -33,12 +31,19 @@ public final class SpeedCommand implements AMUCommand {
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         return List.of(Commands.literal("speed")
-                .executes(context -> show(context.getSource(), context.getSource().getPlayerOrException()))
+                .executes(
+                        context -> show(context.getSource(), context.getSource().getPlayerOrException()))
                 .then(Commands.argument("boost_percent", IntegerArgumentType.integer(-100, 2000))
                         .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-                        .executes(context -> set(context.getSource(), context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "boost_percent")))
+                        .executes(context -> set(
+                                context.getSource(),
+                                context.getSource().getPlayerOrException(),
+                                IntegerArgumentType.getInteger(context, "boost_percent")))
                         .then(Commands.argument("player", EntityArgument.player())
-                                .executes(context -> set(context.getSource(), EntityArgument.getPlayer(context, "player"), IntegerArgumentType.getInteger(context, "boost_percent"))))));
+                                .executes(context -> set(
+                                        context.getSource(),
+                                        EntityArgument.getPlayer(context, "player"),
+                                        IntegerArgumentType.getInteger(context, "boost_percent"))))));
     }
 
     private static int show(CommandSourceStack source, ServerPlayer target) {
@@ -52,7 +57,8 @@ public final class SpeedCommand implements AMUCommand {
             instance.removeModifier(SPEED_BOOST);
             double multiplier = percent / 100.0D;
             if (multiplier != 0.0D) {
-                instance.addPermanentModifier(new AttributeModifier(SPEED_BOOST, multiplier, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                instance.addPermanentModifier(new AttributeModifier(
+                        SPEED_BOOST, multiplier, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             }
             report(source, target, instance);
         }
@@ -64,7 +70,11 @@ public final class SpeedCommand implements AMUCommand {
         Component message;
         if (modifier != null) {
             int percent = (int) Math.round(modifier.amount() * 100.0D);
-            message = Translations.translatable("amu.speed.boost", target.getDisplayName(), Translations.translatable(instance.getAttribute().value().getDescriptionId()), percent);
+            message = Translations.translatable(
+                    "amu.speed.boost",
+                    target.getDisplayName(),
+                    Translations.translatable(instance.getAttribute().value().getDescriptionId()),
+                    percent);
         } else {
             message = Translations.translatable("amu.speed.none", target.getDisplayName());
         }

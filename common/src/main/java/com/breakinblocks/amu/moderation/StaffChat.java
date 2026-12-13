@@ -14,32 +14,39 @@ import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
 
 public final class StaffChat {
-    private StaffChat() {
-    }
+    private StaffChat() {}
 
     public static boolean enabled() {
         return AMUConfig.get().admin.staffchat.enabled;
     }
 
     public static boolean canUse(ServerPlayer player) {
-        return player.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(AMUConfig.get().admin.staffchat.minLevel)));
+        return player.permissions()
+                .hasPermission(
+                        new Permission.HasCommandLevel(PermissionLevel.byId(AMUConfig.get().admin.staffchat.minLevel)));
     }
 
     public static boolean canUse(CommandSourceStack source) {
-        return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(AMUConfig.get().admin.staffchat.minLevel)));
+        return source.permissions()
+                .hasPermission(
+                        new Permission.HasCommandLevel(PermissionLevel.byId(AMUConfig.get().admin.staffchat.minLevel)));
     }
 
     public static boolean inMode(ServerPlayer player) {
-        return PlayerDataStore.get(player.getUUID()).map(PlayerData::staffChatMode).orElse(false);
+        return PlayerDataStore.get(player.getUUID())
+                .map(PlayerData::staffChatMode)
+                .orElse(false);
     }
 
     public static void send(MinecraftServer server, Component senderName, String message) {
         AMUConfig.StaffChat config = AMUConfig.get().admin.staffchat;
-        MutableComponent line = Component.literal(config.prefix + " ").withStyle(ChatFormatting.AQUA)
+        MutableComponent line = Component.literal(config.prefix + " ")
+                .withStyle(ChatFormatting.AQUA)
                 .append(senderName.copy().withStyle(ChatFormatting.AQUA))
                 .append(Component.literal(": " + message).withStyle(ChatFormatting.AQUA));
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(config.minLevel)))) {
+            if (player.permissions()
+                    .hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(config.minLevel)))) {
                 player.sendSystemMessage(line, false);
             }
         }

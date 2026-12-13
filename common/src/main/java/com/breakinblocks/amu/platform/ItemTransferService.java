@@ -1,11 +1,10 @@
 package com.breakinblocks.amu.platform;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
 
 public interface ItemTransferService {
     default boolean supportsAtomicInsertion(Level level, BlockPos pos, Direction side) {
