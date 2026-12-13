@@ -1,47 +1,26 @@
 # Advanced Multiplayer Utilities
 
-Server utility commands for Minecraft 1.7.10 on Forge: homes, warps, spawn, back, random teleport, teleport requests, kits, moderation, nicknames, AFK, private messaging, per-player time and weather, inventory backups and more.
+Advanced Multiplayer Utilities (AMU) adds player and admin commands to Minecraft servers. AMU has Fabric, Forge, and NeoForge builds depending on the Minecraft version. Players can use every command available to them with a vanilla client. The optional client mod shows nicknames, AFK status, and recording or streaming indicators in the Tab player list.
 
-Mod id `amu`.
+## Getting around
 
-## Build
+- Mark your base with `/sethome` and return with `/home`. You can also name a home, such as `/sethome mine`, and return to it with `/home mine`.
+- Use `/back` to return to the spot you teleported from. After you die, `/deathpoint` shows your last death location and `/backtodeath` takes you there. Server owners can also limit `/back` to death locations.
+- Visit a warp set by an admin with `/warp <name>`, return to spawn with `/spawn`, or use `/rtp` to explore a random location.
+- Ask to teleport to a friend with `/tpa <player>`, or invite them to you with `/tpahere <player>`. They can accept or deny the request in chat.
 
-Requires Java 8 for the mod and Java 25 for the Gradle daemon (RetroFuturaGradle 2.x is compiled for Java 25; `gradle/gradle-daemon-jvm.properties` selects it and the toolchain resolver downloads it when missing). This branch targets Forge 10.13.4.1614 with MCP `stable_12`. The `1.12.2`, `1.18.2`, `1.20.1`, `1.21.1` and `26.1.2` branches carry the newer ports; there is no Fabric build for 1.7.10.
+## Chat and personal settings
 
-```bash
-./gradlew build            # release jar in build/libs/amu-1.7.10-<version>.jar
-./gradlew runServer
-./gradlew runClient
-```
+Send a private message with `/pm <player> <message>` and reply with `/r <message>`. You can also ignore a player, set a nickname, or mark yourself AFK when you step away. If you want daylight or clear skies while you build, `/ptime day` and `/pweather clear` change what you see while everyone else keeps their own view.
 
-The release jar bundles SpongePowered Mixin 0.7.11 and is reobfuscated to SRG names; `publishMods` uploads that jar. The `-dev` jar keeps MCP names and the `-thin` jar has no bundled Mixin and no `TweakClass` (it is what the dev runs put on the classpath). In production Mixin is started by the `MixinTweaker` named in the release jar manifest; in dev `AMUCoreMod` bootstraps it as a coremod.
+## Running a server
 
-Messages are resolved on the server from the bundled English strings, so vanilla clients see readable text; keys that AMU does not define (vanilla ones) are still sent as translatable components. The build also writes an `en_US.lang` file from the JSON strings for 1.7.10 clients. Nicknames, AFK greying and recording markers reach the tab list through server-side player list packets, so vanilla clients see them without a client mod; 1.7.10 limits tab list names to 16 characters, so long nicknames are cut there.
+- **Starter kits.** Fill a chest with the items you want new players to receive. Look at the chest and run `/kit create_from_block_inv starter` to save its contents as a kit. You can grant kits automatically at login, limit a kit to one claim per player, or set a cooldown between claims.
+- **Moderation.** Staff can talk privately in staff chat, freeze a player in place, inspect their inventory, or issue a timed mute or ban.
+- **Inventory recovery.** Choose when AMU saves player inventories. It can take snapshots on death, at logout, or at regular intervals. Staff can preview a snapshot and restore the inventory, the ender chest, or both, even while the player is offline.
 
-## Tests
-
-1.7.10 has no GameTest framework, so the branch ships a self test harness in `src/selftest` that runs inside a headless dedicated server. It joins fake players over an embedded channel, runs every command through the real command handler, checks the outcome and shuts the server down:
-
-```bash
-./gradlew runServer -PamuSelftest=true
-```
-
-The task writes `eula.txt`, `server.properties` and a test config into `runs/1.7.10/server`, then prints `AMU SELFTEST RESULT: <passed> passed, <failed> failed` in the server log. The harness is not part of the release jar.
-
-## Config
-
-`config/amu.json`, created with defaults on first start. A `defaultconfigs/amu.json` in the instance is copied in when the config file is missing. Permission nodes are read from the config only on this version; there is no LuckPerms or FTB Ranks integration for 1.7.10.
+AMU creates `config/amu.json` on first start. Use it to set the number of homes a player can save, adjust teleport warmups and cooldowns, or charge XP levels for a teleport. On builds with FTB Ranks or LuckPerms integration, you can set home limits and cooldowns by rank.
 
 ## Saved data
 
 AMU stores player records in `<world>/amu/playerdata/` and shared data in `<world>/amu/data.dat`. Saves use a temporary file and atomic replacement, retaining the previous record as `.dat_old`. Missing or unreadable primary records recover from that backup. If neither copy can be read, loading fails without replacing the record with defaults. Player wipes remove both copies.
-
-Putting a kit into a block works with any `IInventory` or `ISidedInventory` block (1.7.10 has no item handler capability); the insertion is simulated first and rejected when the kit does not fit.
-
-## Differences from the newer ports
-
-- Virtual stations are limited to `/open anvil`, `/open crafting` and `/open enchanting`; the other work stations do not exist in 1.7.10.
-- Dimensions are numeric ids (`0`, `-1`, `1`), and admin teleport links use `/tpx <dim> <x> <y> <z>`.
-- Command permission checks use the vanilla op level.
-- There is no off-hand slot, no action bar (teleport countdowns and status notices go to chat, once per second) and no world border check for `/rtp`.
-- Inventory backups store the main and armour slots plus the ender chest; snapshots from newer branches are not interchangeable.
