@@ -1,30 +1,31 @@
 package com.breakinblocks.amu.commands.cheat;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.platform.Services;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Abilities;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.ToIntFunction;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Abilities;
 
 public final class CheatCommands implements AMUCommand {
-    public CheatCommands() {
-    }
+    public CheatCommands() {}
 
     @Override
     public boolean enabled() {
         AMUConfig.Admin admin = AMUConfig.get().admin;
-        return admin.heal.enabled || admin.feed.enabled || admin.extinguish.enabled || admin.fly.enabled || admin.god.enabled;
+        return admin.heal.enabled
+                || admin.feed.enabled
+                || admin.extinguish.enabled
+                || admin.fly.enabled
+                || admin.god.enabled;
     }
 
     @Override
@@ -76,39 +77,43 @@ public final class CheatCommands implements AMUCommand {
     }
 
     private static int fly(ServerPlayer player) {
-        return PlayerDataStore.getOrCreate(player).map(data -> {
-            Abilities abilities = player.getAbilities();
-            if (data.canFly()) {
-                data.setCanFly(false);
-                if (player.gameMode.isSurvival()) {
-                    abilities.mayfly = false;
-                    abilities.flying = false;
-                }
-                player.displayClientMessage(Translations.translatable("amu.flight.disabled"), true);
-            } else {
-                data.setCanFly(true);
-                abilities.mayfly = true;
-                player.displayClientMessage(Translations.translatable("amu.flight.enabled"), true);
-            }
-            player.onUpdateAbilities();
-            return 1;
-        }).orElse(0);
+        return PlayerDataStore.getOrCreate(player)
+                .map(data -> {
+                    Abilities abilities = player.getAbilities();
+                    if (data.canFly()) {
+                        data.setCanFly(false);
+                        if (player.gameMode.isSurvival()) {
+                            abilities.mayfly = false;
+                            abilities.flying = false;
+                        }
+                        player.displayClientMessage(Translations.translatable("amu.flight.disabled"), true);
+                    } else {
+                        data.setCanFly(true);
+                        abilities.mayfly = true;
+                        player.displayClientMessage(Translations.translatable("amu.flight.enabled"), true);
+                    }
+                    player.onUpdateAbilities();
+                    return 1;
+                })
+                .orElse(0);
     }
 
     private static int god(ServerPlayer player) {
-        return PlayerDataStore.getOrCreate(player).map(data -> {
-            Abilities abilities = player.getAbilities();
-            if (data.isGod()) {
-                data.setGod(false);
-                abilities.invulnerable = false;
-                player.displayClientMessage(Translations.translatable("amu.god.disabled"), true);
-            } else {
-                data.setGod(true);
-                abilities.invulnerable = true;
-                player.displayClientMessage(Translations.translatable("amu.god.enabled"), true);
-            }
-            player.onUpdateAbilities();
-            return 1;
-        }).orElse(0);
+        return PlayerDataStore.getOrCreate(player)
+                .map(data -> {
+                    Abilities abilities = player.getAbilities();
+                    if (data.isGod()) {
+                        data.setGod(false);
+                        abilities.invulnerable = false;
+                        player.displayClientMessage(Translations.translatable("amu.god.disabled"), true);
+                    } else {
+                        data.setGod(true);
+                        abilities.invulnerable = true;
+                        player.displayClientMessage(Translations.translatable("amu.god.enabled"), true);
+                    }
+                    player.onUpdateAbilities();
+                    return 1;
+                })
+                .orElse(0);
     }
 }

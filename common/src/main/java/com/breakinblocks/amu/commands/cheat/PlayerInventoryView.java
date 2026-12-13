@@ -13,7 +13,9 @@ public final class PlayerInventoryView implements Container {
     }
 
     private boolean active() {
-        return target.isAlive() && !target.isRemoved() && target.getServer().getPlayerList().getPlayer(target.getUUID()) == target;
+        return target.isAlive()
+                && !target.isRemoved()
+                && target.getServer().getPlayerList().getPlayer(target.getUUID()) == target;
     }
 
     private static boolean blocked(int index) {

@@ -5,6 +5,8 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
@@ -19,9 +21,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public final class TestPlayer implements GameTestListener {
     private static final AtomicInteger COUNTER = new AtomicInteger();
@@ -136,14 +135,16 @@ public final class TestPlayer implements GameTestListener {
         try {
             server.getPlayerList().remove(player);
         } catch (Exception e) {
-            AMU.LOGGER.error("Failed to remove game test player {}", player.getGameProfile().getName(), e);
+            AMU.LOGGER.error(
+                    "Failed to remove game test player {}",
+                    player.getGameProfile().getName(),
+                    e);
         }
         channel.outboundMessages().clear();
     }
 
     @Override
-    public void testStructureLoaded(GameTestInfo testInfo) {
-    }
+    public void testStructureLoaded(GameTestInfo testInfo) {}
 
     @Override
     public void testPassed(GameTestInfo testInfo) {

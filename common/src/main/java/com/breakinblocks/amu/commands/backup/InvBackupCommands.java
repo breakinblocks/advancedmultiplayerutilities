@@ -1,12 +1,12 @@
 package com.breakinblocks.amu.commands.backup;
 
-import com.breakinblocks.amu.util.Translations;
-import com.breakinblocks.amu.commands.CommandNames;
 import com.breakinblocks.amu.backup.InventoryBackups;
 import com.breakinblocks.amu.backup.InventorySnapshot;
 import com.breakinblocks.amu.commands.AMUCommand;
+import com.breakinblocks.amu.commands.CommandNames;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.TimeFormat;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -15,6 +15,14 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
@@ -33,22 +41,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.stream.Stream;
-
 public final class InvBackupCommands implements AMUCommand {
     private static final int PAGE_SIZE = 10;
     private static final long CONFIRM_WINDOW = 30000L;
     private static final Map<UUID, Pending> PENDING_DELETES = new HashMap<>();
 
-    private record Pending(Path file, long when) {
-    }
+    private record Pending(Path file, long when) {}
 
     @Override
     public boolean enabled() {
@@ -83,10 +81,17 @@ public final class InvBackupCommands implements AMUCommand {
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
                                 .then(Commands.argument("id", StringArgumentType.string())
                                         .suggests(InvBackupCommands::suggestFiles)
-                                        .executes(ctx -> restore(ctx, StringArgumentType.getString(ctx, "id"), true, false))
-                                        .then(Commands.literal("inventory").executes(ctx -> restore(ctx, StringArgumentType.getString(ctx, "id"), true, false)))
-                                        .then(Commands.literal("enderchest").executes(ctx -> restore(ctx, StringArgumentType.getString(ctx, "id"), false, true)))
-                                        .then(Commands.literal("all").executes(ctx -> restore(ctx, StringArgumentType.getString(ctx, "id"), true, true))))))
+                                        .executes(ctx ->
+                                                restore(ctx, StringArgumentType.getString(ctx, "id"), true, false))
+                                        .then(Commands.literal("inventory")
+                                                .executes(ctx -> restore(
+                                                        ctx, StringArgumentType.getString(ctx, "id"), true, false)))
+                                        .then(Commands.literal("enderchest")
+                                                .executes(ctx -> restore(
+                                                        ctx, StringArgumentType.getString(ctx, "id"), false, true)))
+                                        .then(Commands.literal("all")
+                                                .executes(ctx -> restore(
+                                                        ctx, StringArgumentType.getString(ctx, "id"), true, true))))))
                 .then(Commands.literal("restoredeath")
                         .then(Commands.argument("player", GameProfileArgument.gameProfile())
                                 .executes(InvBackupCommands::restoreDeath)))
@@ -105,10 +110,12 @@ public final class InvBackupCommands implements AMUCommand {
         return GameProfileArgument.getGameProfiles(ctx, "player").iterator().next();
     }
 
-    private static CompletableFuture<Suggestions> suggestFiles(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> suggestFiles(
+            CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
         try {
             GameProfile profile = profile(ctx);
-            Stream<String> names = InventoryBackups.list(profile.getId()).stream().map(path -> path.getFileName().toString());
+            Stream<String> names = InventoryBackups.list(profile.getId()).stream()
+                    .map(path -> path.getFileName().toString());
             return SharedSuggestionProvider.suggest(names, builder);
         } catch (CommandSyntaxException e) {
             return builder.buildFuture();
@@ -128,7 +135,13 @@ public final class InvBackupCommands implements AMUCommand {
             source.sendFailure(Translations.translatable("amu.invbackup.save_failed"));
             return 0;
         }
-        source.sendSuccess(() -> Translations.translatable("amu.invbackup.saved", profile.getName(), file.get().getFileName().toString()).withStyle(ChatFormatting.GREEN), true);
+        source.sendSuccess(
+                () -> Translations.translatable(
+                                "amu.invbackup.saved",
+                                profile.getName(),
+                                file.get().getFileName().toString())
+                        .withStyle(ChatFormatting.GREEN),
+                true);
         return 1;
     }
 
@@ -137,28 +150,45 @@ public final class InvBackupCommands implements AMUCommand {
         GameProfile profile = profile(ctx);
         List<Path> files = InventoryBackups.list(profile.getId());
         if (files.isEmpty()) {
-            source.sendSuccess(() -> Translations.translatable("amu.invbackup.none", profile.getName()).withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(
+                    () -> Translations.translatable("amu.invbackup.none", profile.getName())
+                            .withStyle(ChatFormatting.GRAY),
+                    false);
             return 0;
         }
         int pages = (files.size() + PAGE_SIZE - 1) / PAGE_SIZE;
         int current = Math.min(page, pages);
-        source.sendSuccess(() -> Translations.translatable("amu.invbackup.list_header", profile.getName(), current, pages, files.size()).withStyle(ChatFormatting.GOLD), false);
+        source.sendSuccess(
+                () -> Translations.translatable(
+                                "amu.invbackup.list_header", profile.getName(), current, pages, files.size())
+                        .withStyle(ChatFormatting.GOLD),
+                false);
         int start = (current - 1) * PAGE_SIZE;
         for (int i = start; i < Math.min(files.size(), start + PAGE_SIZE); i++) {
             Path file = files.get(i);
             int index = i + 1;
             String name = file.getFileName().toString();
             Optional<InventorySnapshot> snapshot = InventoryBackups.load(file);
-            String reason = snapshot.map(s -> s.label() == null || s.label().isBlank() ? s.reason() : s.reason() + " " + s.label()).orElse("?");
+            String reason = snapshot.map(
+                            s -> s.label() == null || s.label().isBlank() ? s.reason() : s.reason() + " " + s.label())
+                    .orElse("?");
             int items = snapshot.map(InventorySnapshot::itemCount).orElse(0);
             int xp = snapshot.map(InventorySnapshot::xpLevel).orElse(0);
-            MutableComponent line = Component.literal("#" + index + " ").withStyle(ChatFormatting.YELLOW)
-                    .append(Component.literal(TimeFormat.dateTime(InventoryBackups.timeOf(file))).withStyle(ChatFormatting.WHITE))
-                    .append(Component.literal(" " + reason).withStyle(InventoryBackups.isDeathFile(file) ? ChatFormatting.RED : ChatFormatting.AQUA))
-                    .append(Translations.translatable("amu.invbackup.list_entry", items, xp).withStyle(ChatFormatting.GRAY));
+            MutableComponent line = Component.literal("#" + index + " ")
+                    .withStyle(ChatFormatting.YELLOW)
+                    .append(Component.literal(TimeFormat.dateTime(InventoryBackups.timeOf(file)))
+                            .withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" " + reason)
+                            .withStyle(InventoryBackups.isDeathFile(file) ? ChatFormatting.RED : ChatFormatting.AQUA))
+                    .append(Translations.translatable("amu.invbackup.list_entry", items, xp)
+                            .withStyle(ChatFormatting.GRAY));
             line.withStyle(Style.EMPTY
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, CommandNames.action("invbackup view " + profile.getName() + " " + name)))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Translations.translatable("amu.invbackup.click_to_view", name))));
+                    .withClickEvent(new ClickEvent(
+                            ClickEvent.Action.RUN_COMMAND,
+                            CommandNames.action("invbackup view " + profile.getName() + " " + name)))
+                    .withHoverEvent(new HoverEvent(
+                            HoverEvent.Action.SHOW_TEXT,
+                            Translations.translatable("amu.invbackup.click_to_view", name))));
             source.sendSuccess(() -> line, false);
         }
         return files.size();
@@ -172,27 +202,54 @@ public final class InvBackupCommands implements AMUCommand {
         if (snapshot == null) {
             return 0;
         }
-        Component title = Translations.translatable(ender ? "amu.invbackup.view_ender_title" : "amu.invbackup.view_title", profile.getName(), TimeFormat.dateTime(snapshot.time()));
+        Component title = Translations.translatable(
+                ender ? "amu.invbackup.view_ender_title" : "amu.invbackup.view_title",
+                profile.getName(),
+                TimeFormat.dateTime(snapshot.time()));
         if (ender) {
             int rows = Math.max(1, Math.min(6, (snapshot.enderChest().size() + 8) / 9));
             SimpleContainer container = new SimpleContainer(rows * 9);
             for (int i = 0; i < snapshot.enderChest().size() && i < container.getContainerSize(); i++) {
                 container.setItem(i, snapshot.enderChest().get(i).copy());
             }
-            viewer.openMenu(new SimpleMenuProvider((id, inv, p) -> new ReadOnlyChestMenu(id, inv, container, rows), title));
+            viewer.openMenu(
+                    new SimpleMenuProvider((id, inv, p) -> new ReadOnlyChestMenu(id, inv, container, rows), title));
         } else {
             SimpleContainer container = new SimpleContainer(54);
-            for (int i = 0; i < InventorySnapshot.MAIN_SIZE && i < snapshot.main().size(); i++) {
+            for (int i = 0;
+                    i < InventorySnapshot.MAIN_SIZE && i < snapshot.main().size();
+                    i++) {
                 container.setItem(i, snapshot.main().get(i).copy());
             }
-            for (int i = 0; i < InventorySnapshot.ARMOR_SIZE && i < snapshot.armor().size(); i++) {
-                container.setItem(InventorySnapshot.MAIN_SIZE + i, snapshot.armor().get(i).copy());
+            for (int i = 0;
+                    i < InventorySnapshot.ARMOR_SIZE && i < snapshot.armor().size();
+                    i++) {
+                container.setItem(
+                        InventorySnapshot.MAIN_SIZE + i, snapshot.armor().get(i).copy());
             }
-            container.setItem(InventorySnapshot.MAIN_SIZE + InventorySnapshot.ARMOR_SIZE, snapshot.offhand().copy());
-            container.setItem(45, marker(Items.ENDER_CHEST, Translations.translatable("amu.invbackup.marker_ender", snapshot.enderItemCount())));
-            container.setItem(46, marker(Items.EXPERIENCE_BOTTLE, Translations.translatable("amu.invbackup.marker_xp", snapshot.xpLevel())));
-            container.setItem(47, marker(Items.CLOCK, Translations.translatable("amu.invbackup.marker_date", TimeFormat.dateTime(snapshot.time()), snapshot.reason())));
-            viewer.openMenu(new SimpleMenuProvider((id, inv, p) -> new ReadOnlyChestMenu(id, inv, container, 6), title));
+            container.setItem(
+                    InventorySnapshot.MAIN_SIZE + InventorySnapshot.ARMOR_SIZE,
+                    snapshot.offhand().copy());
+            container.setItem(
+                    45,
+                    marker(
+                            Items.ENDER_CHEST,
+                            Translations.translatable("amu.invbackup.marker_ender", snapshot.enderItemCount())));
+            container.setItem(
+                    46,
+                    marker(
+                            Items.EXPERIENCE_BOTTLE,
+                            Translations.translatable("amu.invbackup.marker_xp", snapshot.xpLevel())));
+            container.setItem(
+                    47,
+                    marker(
+                            Items.CLOCK,
+                            Translations.translatable(
+                                    "amu.invbackup.marker_date",
+                                    TimeFormat.dateTime(snapshot.time()),
+                                    snapshot.reason())));
+            viewer.openMenu(
+                    new SimpleMenuProvider((id, inv, p) -> new ReadOnlyChestMenu(id, inv, container, 6), title));
         }
         return 1;
     }
@@ -203,7 +260,8 @@ public final class InvBackupCommands implements AMUCommand {
         return stack;
     }
 
-    private static int restore(CommandContext<CommandSourceStack> ctx, String id, boolean inventory, boolean enderChest) throws CommandSyntaxException {
+    private static int restore(CommandContext<CommandSourceStack> ctx, String id, boolean inventory, boolean enderChest)
+            throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         GameProfile profile = profile(ctx);
         InventorySnapshot snapshot = require(source, profile, id);
@@ -216,20 +274,28 @@ public final class InvBackupCommands implements AMUCommand {
     private static int restoreDeath(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         GameProfile profile = profile(ctx);
-        Optional<Path> death = InventoryBackups.list(profile.getId()).stream().filter(InventoryBackups::isDeathFile).findFirst();
+        Optional<Path> death = InventoryBackups.list(profile.getId()).stream()
+                .filter(InventoryBackups::isDeathFile)
+                .findFirst();
         if (death.isEmpty()) {
             source.sendFailure(Translations.translatable("amu.invbackup.no_death_snapshot", profile.getName()));
             return 0;
         }
         Optional<InventorySnapshot> snapshot = InventoryBackups.load(death.get());
         if (snapshot.isEmpty()) {
-            source.sendFailure(Translations.translatable("amu.invbackup.load_failed", death.get().getFileName().toString()));
+            source.sendFailure(Translations.translatable(
+                    "amu.invbackup.load_failed", death.get().getFileName().toString()));
             return 0;
         }
         return apply(source, profile, snapshot.get(), true, false);
     }
 
-    private static int apply(CommandSourceStack source, GameProfile profile, InventorySnapshot snapshot, boolean inventory, boolean enderChest) {
+    private static int apply(
+            CommandSourceStack source,
+            GameProfile profile,
+            InventorySnapshot snapshot,
+            boolean inventory,
+            boolean enderChest) {
         ServerPlayer online = source.getServer().getPlayerList().getPlayer(profile.getId());
         if (online != null) {
             InventoryBackups.snapshot(online, "pre_restore", "");
@@ -239,12 +305,18 @@ public final class InvBackupCommands implements AMUCommand {
             if (enderChest) {
                 snapshot.applyEnderChest(online);
             }
-            online.displayClientMessage(Translations.translatable("amu.invbackup.restored_notice").withStyle(ChatFormatting.GOLD), false);
-        } else if (!InventoryBackups.restoreOffline(source.getServer(), profile.getId(), snapshot, inventory, enderChest)) {
+            online.displayClientMessage(
+                    Translations.translatable("amu.invbackup.restored_notice").withStyle(ChatFormatting.GOLD), false);
+        } else if (!InventoryBackups.restoreOffline(
+                source.getServer(), profile.getId(), snapshot, inventory, enderChest)) {
             source.sendFailure(Translations.translatable("amu.invbackup.restore_failed", profile.getName()));
             return 0;
         }
-        source.sendSuccess(() -> Translations.translatable("amu.invbackup.restored", profile.getName(), TimeFormat.dateTime(snapshot.time())).withStyle(ChatFormatting.GREEN), true);
+        source.sendSuccess(
+                () -> Translations.translatable(
+                                "amu.invbackup.restored", profile.getName(), TimeFormat.dateTime(snapshot.time()))
+                        .withStyle(ChatFormatting.GREEN),
+                true);
         return 1;
     }
 
@@ -253,18 +325,25 @@ public final class InvBackupCommands implements AMUCommand {
         GameProfile profile = profile(ctx);
         Optional<Path> file = InventoryBackups.resolve(profile.getId(), StringArgumentType.getString(ctx, "id"));
         if (file.isEmpty()) {
-            source.sendFailure(Translations.translatable("amu.invbackup.not_found", StringArgumentType.getString(ctx, "id")));
+            source.sendFailure(
+                    Translations.translatable("amu.invbackup.not_found", StringArgumentType.getString(ctx, "id")));
             return 0;
         }
-        UUID actor = source.getPlayer() == null ? Util.NIL_UUID : source.getPlayer().getUUID();
+        UUID actor =
+                source.getPlayer() == null ? Util.NIL_UUID : source.getPlayer().getUUID();
         String name = file.get().getFileName().toString();
         if (!confirm) {
             PENDING_DELETES.put(actor, new Pending(file.get(), System.currentTimeMillis()));
-            source.sendSuccess(() -> Translations.translatable("amu.invbackup.delete_confirm", name, profile.getName()).withStyle(ChatFormatting.YELLOW), false);
+            source.sendSuccess(
+                    () -> Translations.translatable("amu.invbackup.delete_confirm", name, profile.getName())
+                            .withStyle(ChatFormatting.YELLOW),
+                    false);
             return 1;
         }
         Pending pending = PENDING_DELETES.get(actor);
-        if (pending == null || !pending.file().equals(file.get()) || System.currentTimeMillis() - pending.when() > CONFIRM_WINDOW) {
+        if (pending == null
+                || !pending.file().equals(file.get())
+                || System.currentTimeMillis() - pending.when() > CONFIRM_WINDOW) {
             source.sendFailure(Translations.translatable("amu.invbackup.no_pending_delete"));
             return 0;
         }
@@ -273,7 +352,8 @@ public final class InvBackupCommands implements AMUCommand {
             source.sendFailure(Translations.translatable("amu.invbackup.delete_failed", name));
             return 0;
         }
-        source.sendSuccess(() -> Translations.translatable("amu.invbackup.deleted", name).withStyle(ChatFormatting.GOLD), true);
+        source.sendSuccess(
+                () -> Translations.translatable("amu.invbackup.deleted", name).withStyle(ChatFormatting.GOLD), true);
         return 1;
     }
 
@@ -283,7 +363,9 @@ public final class InvBackupCommands implements AMUCommand {
         int before = InventoryBackups.list(profile.getId()).size();
         InventoryBackups.prune(profile.getId());
         int after = InventoryBackups.list(profile.getId()).size();
-        source.sendSuccess(() -> Translations.translatable("amu.invbackup.pruned", profile.getName(), before - after, after), true);
+        source.sendSuccess(
+                () -> Translations.translatable("amu.invbackup.pruned", profile.getName(), before - after, after),
+                true);
         return before - after;
     }
 
@@ -295,7 +377,8 @@ public final class InvBackupCommands implements AMUCommand {
         }
         Optional<InventorySnapshot> snapshot = InventoryBackups.load(file.get());
         if (snapshot.isEmpty()) {
-            source.sendFailure(Translations.translatable("amu.invbackup.load_failed", file.get().getFileName().toString()));
+            source.sendFailure(Translations.translatable(
+                    "amu.invbackup.load_failed", file.get().getFileName().toString()));
             return null;
         }
         return snapshot.get();

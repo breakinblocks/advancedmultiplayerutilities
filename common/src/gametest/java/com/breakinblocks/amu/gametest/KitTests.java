@@ -4,6 +4,7 @@ import com.breakinblocks.amu.data.Kit;
 import com.breakinblocks.amu.data.KitManager;
 import com.breakinblocks.amu.platform.Services;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -12,11 +13,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
-import java.util.List;
-
 public final class KitTests {
-    private KitTests() {
-    }
+    private KitTests() {}
 
     static void register(TestRegistrar tests) {
         tests.add("kit_from_inventory_and_give", KitTests::fromInventory);
@@ -69,7 +67,8 @@ public final class KitTests {
         Check.isTrue(helper, thrown(() -> KitManager.give(name, player.player())), "second give should be on cooldown");
         Check.equal(helper, 1, player.countOf(Items.APPLE), "only one apple given");
         player.data().setKitUseTime(name, 0L);
-        Check.isFalse(helper, thrown(() -> KitManager.give(name, player.player())), "reset cooldown allows another give");
+        Check.isFalse(
+                helper, thrown(() -> KitManager.give(name, player.player())), "reset cooldown allows another give");
         try {
             KitManager.put(KitManager.require(name).withCooldown(-1L), true);
         } catch (CommandSyntaxException e) {
@@ -116,8 +115,14 @@ public final class KitTests {
         Kit kit = KitManager.get(name).orElseThrow();
         Check.equal(helper, 2, kit.items().size(), "kit stacks from chest");
         BlockPos targetAbs = helper.absolutePos(targetRel);
-        Check.isTrue(helper, Services.ITEMS.canInsertAll(kit.items(), helper.getLevel(), targetAbs, Direction.UP), "simulated insert fits");
-        Check.isTrue(helper, Services.ITEMS.insertAll(kit.items(), helper.getLevel(), targetAbs, Direction.UP), "real insert");
+        Check.isTrue(
+                helper,
+                Services.ITEMS.canInsertAll(kit.items(), helper.getLevel(), targetAbs, Direction.UP),
+                "simulated insert fits");
+        Check.isTrue(
+                helper,
+                Services.ITEMS.insertAll(kit.items(), helper.getLevel(), targetAbs, Direction.UP),
+                "real insert");
         ChestBlockEntity target = (ChestBlockEntity) helper.getBlockEntity(targetRel);
         int gold = 0;
         int iron = 0;
@@ -136,10 +141,14 @@ public final class KitTests {
     }
 
     private static void nbtRoundTrip(GameTestHelper helper) {
-        Kit kit = new Kit("gt_kit_nbt", List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.BREAD, 12)), 3600L, true);
+        Kit kit = new Kit(
+                "gt_kit_nbt", List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.BREAD, 12)), 3600L, true);
         Kit copy = Kit.read(kit.name(), kit.write());
         Check.equal(helper, 2, copy.items().size(), "items after round trip");
-        Check.isTrue(helper, copy.items().get(1).is(Items.BREAD) && copy.items().get(1).getCount() == 12, "bread stack preserved");
+        Check.isTrue(
+                helper,
+                copy.items().get(1).is(Items.BREAD) && copy.items().get(1).getCount() == 12,
+                "bread stack preserved");
         Check.equal(helper, 3600L, copy.cooldown(), "cooldown preserved");
         Check.isTrue(helper, copy.autoGrant(), "auto grant preserved");
         helper.succeed();

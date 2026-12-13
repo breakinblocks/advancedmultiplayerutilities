@@ -1,8 +1,5 @@
 package com.breakinblocks.amu.util;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtIo;
-
 import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
@@ -10,10 +7,11 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.function.Consumer;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
 
 public final class NbtFiles {
-    private NbtFiles() {
-    }
+    private NbtFiles() {}
 
     public static Path backup(Path file) {
         return file.resolveSibling(file.getFileName() + "_old");
@@ -30,7 +28,8 @@ public final class NbtFiles {
         } catch (IOException | RuntimeException primaryFailure) {
             try {
                 reader.accept(NbtIo.readCompressed(backup.toFile()));
-                Path recovery = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".recovery");
+                Path recovery = Files.createTempFile(
+                        file.getParent(), file.getFileName().toString(), ".recovery");
                 try {
                     Files.copy(backup, recovery, StandardCopyOption.REPLACE_EXISTING);
                     replace(recovery, file);
@@ -54,7 +53,8 @@ public final class NbtFiles {
                 channel.force(true);
             }
             if (Files.exists(file)) {
-                Path retained = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".backup");
+                Path retained = Files.createTempFile(
+                        file.getParent(), file.getFileName().toString(), ".backup");
                 try {
                     Files.copy(file, retained, StandardCopyOption.REPLACE_EXISTING);
                     replace(retained, backup(file));

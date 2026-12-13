@@ -3,6 +3,7 @@ package com.breakinblocks.amu.mixin;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Collection;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.PlayerChatMessage;
@@ -13,15 +14,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Collection;
-
 @Mixin(MsgCommand.class)
 public abstract class MsgCommandMixin {
     @Inject(method = "sendMessage", at = @At("HEAD"), cancellable = true)
-    private static void amu$checkMute(CommandSourceStack source, Collection<ServerPlayer> targets, PlayerChatMessage message, CallbackInfo ci) {
+    private static void amu$checkMute(
+            CommandSourceStack source, Collection<ServerPlayer> targets, PlayerChatMessage message, CallbackInfo ci) {
         ServerPlayer sender = source.getPlayer();
-        if (sender != null && PlayerDataStore.get(sender.getUUID()).map(PlayerData::isMuted).orElse(false)) {
-            source.sendFailure(Translations.translatable("amu.mute.you_are_muted").withStyle(ChatFormatting.RED));
+        if (sender != null
+                && PlayerDataStore.get(sender.getUUID())
+                        .map(PlayerData::isMuted)
+                        .orElse(false)) {
+            source.sendFailure(
+                    Translations.translatable("amu.mute.you_are_muted").withStyle(ChatFormatting.RED));
             ci.cancel();
         }
     }

@@ -5,20 +5,7 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.net.UpdateTabNamePayload;
 import com.breakinblocks.amu.platform.Services;
 import com.breakinblocks.amu.teleport.Teleporter;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import com.breakinblocks.amu.util.NbtFiles;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,6 +15,18 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 public final class PlayerData {
     private final UUID uuid;
@@ -43,8 +42,10 @@ public final class PlayerData {
     private final Map<String, Long> kitUseTimes = new HashMap<>();
     private final SavedTeleportManager.HomeManager homes = new SavedTeleportManager.HomeManager(this);
     private final LinkedList<TeleportPos> teleportHistory = new LinkedList<>();
+
     @Nullable
     private TeleportPos lastDeath;
+
     private long lastDeathTime;
     private long firstJoinTime;
     private long lastLoginTime;
@@ -53,8 +54,10 @@ public final class PlayerData {
     private final Set<UUID> tpaAutoAccept = new LinkedHashSet<>();
     private final Set<UUID> ignored = new LinkedHashSet<>();
     private boolean frozen;
+
     @Nullable
     private TeleportPos frozenPos;
+
     private boolean vanished;
     private boolean commandSpy;
     private long clientTime = -1L;
@@ -62,6 +65,7 @@ public final class PlayerData {
 
     @Nullable
     private UUID lastMessagePartner;
+
     private boolean staffChatMode;
     private boolean afk;
     private long lastActivity = System.currentTimeMillis();
@@ -395,7 +399,9 @@ public final class PlayerData {
         god = tag.getBoolean("god");
         nick = tag.getString("nick");
         recording = RecordingStatus.byId(tag.getString("recording"));
-        lastSeen = tag.contains("last_seen", Tag.TAG_COMPOUND) ? TeleportPos.read(tag.getCompound("last_seen"), uuid) : new TeleportPos(Level.OVERWORLD, BlockPos.ZERO);
+        lastSeen = tag.contains("last_seen", Tag.TAG_COMPOUND)
+                ? TeleportPos.read(tag.getCompound("last_seen"), uuid)
+                : new TeleportPos(Level.OVERWORLD, BlockPos.ZERO);
         teleportHistory.clear();
         ListTag history = tag.getList("teleport_history", Tag.TAG_COMPOUND);
         for (int i = 0; i < history.size(); i++) {
@@ -407,7 +413,9 @@ public final class PlayerData {
         for (String key : kits.getAllKeys()) {
             kitUseTimes.put(key, kits.getLong(key));
         }
-        lastDeath = tag.contains("last_death", Tag.TAG_COMPOUND) ? TeleportPos.read(tag.getCompound("last_death"), uuid) : null;
+        lastDeath = tag.contains("last_death", Tag.TAG_COMPOUND)
+                ? TeleportPos.read(tag.getCompound("last_death"), uuid)
+                : null;
         lastDeathTime = tag.getLong("last_death_time");
         firstJoinTime = tag.getLong("first_join");
         lastLoginTime = tag.getLong("last_login");
@@ -416,7 +424,9 @@ public final class PlayerData {
         readUuids(tag.getList("tpa_auto_accept", Tag.TAG_INT_ARRAY), tpaAutoAccept);
         readUuids(tag.getList("ignored", Tag.TAG_INT_ARRAY), ignored);
         frozen = tag.getBoolean("frozen");
-        frozenPos = tag.contains("frozen_pos", Tag.TAG_COMPOUND) ? TeleportPos.read(tag.getCompound("frozen_pos"), uuid) : null;
+        frozenPos = tag.contains("frozen_pos", Tag.TAG_COMPOUND)
+                ? TeleportPos.read(tag.getCompound("frozen_pos"), uuid)
+                : null;
         vanished = tag.getBoolean("vanished");
         commandSpy = tag.getBoolean("command_spy");
         clientTime = tag.contains("client_time", Tag.TAG_LONG) ? tag.getLong("client_time") : -1L;

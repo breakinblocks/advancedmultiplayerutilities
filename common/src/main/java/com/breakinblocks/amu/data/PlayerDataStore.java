@@ -1,13 +1,8 @@
 package com.breakinblocks.amu.data;
 
 import com.breakinblocks.amu.AMU;
-import com.breakinblocks.amu.util.NbtFiles;
 import com.breakinblocks.amu.platform.Services;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.Nullable;
-
+import com.breakinblocks.amu.util.NbtFiles;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,12 +15,15 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
 
 public final class PlayerDataStore {
     private static final Map<UUID, PlayerData> LOADED = new HashMap<>();
 
-    private PlayerDataStore() {
-    }
+    private PlayerDataStore() {}
 
     public static Path directory() {
         return WorldData.dir("playerdata");
@@ -43,7 +41,8 @@ public final class PlayerDataStore {
         if (player == null || Services.PLATFORM.isFakePlayer(player)) {
             return Optional.empty();
         }
-        return Optional.of(LOADED.computeIfAbsent(player.getUUID(), id -> loaded(id, player.getGameProfile().getName())));
+        return Optional.of(LOADED.computeIfAbsent(
+                player.getUUID(), id -> loaded(id, player.getGameProfile().getName())));
     }
 
     public static Optional<PlayerData> getOrCreate(MinecraftServer server, UUID uuid) {
@@ -58,7 +57,9 @@ public final class PlayerDataStore {
         if (server.getProfileCache() == null) {
             return Optional.empty();
         }
-        return server.getProfileCache().get(uuid).map(profile -> LOADED.computeIfAbsent(uuid, id -> loaded(id, profile.getName())));
+        return server.getProfileCache()
+                .get(uuid)
+                .map(profile -> LOADED.computeIfAbsent(uuid, id -> loaded(id, profile.getName())));
     }
 
     private static PlayerData loaded(UUID uuid, String name) {
@@ -98,16 +99,17 @@ public final class PlayerDataStore {
         }
         try (Stream<Path> files = Files.list(dir)) {
             List<UUID> result = new ArrayList<>();
-            files.filter(path -> path.getFileName().toString().matches(".*\\.dat(?:_old)?")).forEach(path -> {
-                String base = path.getFileName().toString();
-                try {
-                    UUID id = UUID.fromString(base.substring(0, base.indexOf(".dat")));
-                    if (!result.contains(id)) {
-                        result.add(id);
-                    }
-                } catch (IllegalArgumentException ignored) {
-                }
-            });
+            files.filter(path -> path.getFileName().toString().matches(".*\\.dat(?:_old)?"))
+                    .forEach(path -> {
+                        String base = path.getFileName().toString();
+                        try {
+                            UUID id = UUID.fromString(base.substring(0, base.indexOf(".dat")));
+                            if (!result.contains(id)) {
+                                result.add(id);
+                            }
+                        } catch (IllegalArgumentException ignored) {
+                        }
+                    });
             return result;
         } catch (IOException e) {
             AMU.LOGGER.error("Failed to list player data: {}", e.toString());

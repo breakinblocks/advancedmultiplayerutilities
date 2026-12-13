@@ -3,13 +3,6 @@ package com.breakinblocks.amu.backup;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.WorldData;
-import net.minecraft.Util;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.storage.LevelResource;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,13 +14,18 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
+import net.minecraft.Util;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.LevelResource;
 
 public final class InventoryBackups {
     private static long lastPeriodic;
     private static long lastSnapshotTime;
 
-    private InventoryBackups() {
-    }
+    private InventoryBackups() {}
 
     public static boolean enabled() {
         return AMUConfig.get().admin.inventoryBackup.enabled;
@@ -63,7 +61,9 @@ public final class InventoryBackups {
             return Collections.emptyList();
         }
         try (Stream<Path> files = Files.list(dir)) {
-            List<Path> result = new ArrayList<>(files.filter(p -> p.getFileName().toString().endsWith(".dat")).toList());
+            List<Path> result =
+                    new ArrayList<>(files.filter(p -> p.getFileName().toString().endsWith(".dat"))
+                            .toList());
             result.sort(Comparator.comparingLong(InventoryBackups::timeOf).reversed());
             return result;
         } catch (IOException e) {
@@ -105,7 +105,9 @@ public final class InventoryBackups {
             }
         } catch (NumberFormatException ignored) {
         }
-        return files.stream().filter(p -> p.getFileName().toString().equals(indexOrName)).findFirst();
+        return files.stream()
+                .filter(p -> p.getFileName().toString().equals(indexOrName))
+                .findFirst();
     }
 
     public static boolean delete(Path file) {
@@ -183,7 +185,8 @@ public final class InventoryBackups {
         }
     }
 
-    public static boolean restoreOffline(MinecraftServer server, UUID uuid, InventorySnapshot snapshot, boolean inventory, boolean enderChest) {
+    public static boolean restoreOffline(
+            MinecraftServer server, UUID uuid, InventorySnapshot snapshot, boolean inventory, boolean enderChest) {
         Path playerDir = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
         Path datFile = playerDir.resolve(uuid + ".dat");
         if (Files.notExists(datFile)) {
@@ -200,7 +203,8 @@ public final class InventoryBackups {
             if (enderChest) {
                 tag.put("EnderItems", snapshot.vanillaEnderTag());
             }
-            Path temp = File.createTempFile(uuid + "-", ".dat", playerDir.toFile()).toPath();
+            Path temp =
+                    File.createTempFile(uuid + "-", ".dat", playerDir.toFile()).toPath();
             NbtIo.writeCompressed(tag, temp.toFile());
             Path backup = playerDir.resolve(uuid + ".dat_old");
             Util.safeReplaceFile(datFile, temp, backup);

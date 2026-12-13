@@ -1,6 +1,7 @@
 package com.breakinblocks.amu.forge.platform;
 
 import com.breakinblocks.amu.platform.PlatformService;
+import java.nio.file.Path;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -8,8 +9,6 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLPaths;
-
-import java.nio.file.Path;
 
 public final class ForgePlatformService implements PlatformService {
     @Override

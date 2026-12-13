@@ -4,15 +4,13 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.SavedTeleportManager;
 import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.data.WorldData;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 
-import java.util.UUID;
-
 public final class HomeWarpTests {
-    private HomeWarpTests() {
-    }
+    private HomeWarpTests() {}
 
     static void register(TestRegistrar tests) {
         tests.add("home_limit_enforced_and_overwrite_allowed", HomeWarpTests::homeLimit);
@@ -40,7 +38,11 @@ public final class HomeWarpTests {
         Check.isTrue(helper, refused, "second home should exceed the default limit of one");
         data.homes().add("first", at(helper, 3, 3), player.player());
         Check.equal(helper, 1, data.homes().size(), "overwriting keeps a single home");
-        Check.equal(helper, helper.absolutePos(new BlockPos(3, 1, 3)), data.homes().get("first").orElseThrow().pos(), "overwritten home position");
+        Check.equal(
+                helper,
+                helper.absolutePos(new BlockPos(3, 1, 3)),
+                data.homes().get("first").orElseThrow().pos(),
+                "overwritten home position");
         helper.succeed();
     }
 
@@ -60,9 +62,19 @@ public final class HomeWarpTests {
         PlayerData data = player.data();
         TeleportPos home = at(helper, 4, 2);
         data.homes().add("spot", home, player.player());
-        Check.isTrue(helper, data.homes().teleportTo("spot", player.player(), data.homeTeleporter).isSuccess(), "home teleport");
+        Check.isTrue(
+                helper,
+                data.homes()
+                        .teleportTo("spot", player.player(), data.homeTeleporter)
+                        .isSuccess(),
+                "home teleport");
         Check.isTrue(helper, player.isAt(home.pos()), "player at home");
-        Check.isFalse(helper, data.homes().teleportTo("missing", player.player(), data.homeTeleporter).isSuccess(), "unknown home refused");
+        Check.isFalse(
+                helper,
+                data.homes()
+                        .teleportTo("missing", player.player(), data.homeTeleporter)
+                        .isSuccess(),
+                "unknown home refused");
         helper.succeed();
     }
 
@@ -89,7 +101,11 @@ public final class HomeWarpTests {
         SavedTeleportManager.WarpManager copy = new SavedTeleportManager.WarpManager();
         copy.read(written);
         Check.isTrue(helper, copy.names().contains(name), "warp survives the NBT round trip");
-        Check.equal(helper, helper.absolutePos(new BlockPos(2, 1, 2)), copy.get(name).orElseThrow().pos(), "warp position after round trip");
+        Check.equal(
+                helper,
+                helper.absolutePos(new BlockPos(2, 1, 2)),
+                copy.get(name).orElseThrow().pos(),
+                "warp position after round trip");
         helper.succeed();
     }
 

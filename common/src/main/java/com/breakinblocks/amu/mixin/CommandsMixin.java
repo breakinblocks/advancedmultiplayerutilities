@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Commands.class)
 public abstract class CommandsMixin {
     @Inject(method = "performCommand", at = @At("HEAD"), cancellable = true)
-    private void amu$onCommand(ParseResults<CommandSourceStack> parseResults, String command, CallbackInfoReturnable<Integer> cir) {
+    private void amu$onCommand(
+            ParseResults<CommandSourceStack> parseResults, String command, CallbackInfoReturnable<Integer> cir) {
         ServerPlayer player = parseResults.getContext().getSource().getPlayer();
         if (player != null && !ServerEvents.onCommand(player, command)) {
             cir.setReturnValue(0);

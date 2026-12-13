@@ -27,12 +27,16 @@ public final class AMUFabric implements ModInitializer {
 
         ServerLifecycleEvents.SERVER_STARTING.register(ServerEvents::onServerStarting);
         ServerLifecycleEvents.SERVER_STOPPED.register(ServerEvents::onServerStopped);
-        CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> ServerEvents.registerCommands(dispatcher));
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerEvents.onPlayerJoin(handler.player));
+        CommandRegistrationCallback.EVENT.register(
+                (dispatcher, access, environment) -> ServerEvents.registerCommands(dispatcher));
+        ServerPlayConnectionEvents.JOIN.register(
+                (handler, sender, server) -> ServerEvents.onPlayerJoin(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ServerEvents.onPlayerQuit(handler.player));
         ServerTickEvents.END_SERVER_TICK.register(ServerEvents::onServerTick);
-        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> ServerEvents.onChat(sender, message.signedContent()));
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> ServerEvents.onRespawn(oldPlayer, newPlayer, !alive));
+        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register(
+                (message, sender, params) -> ServerEvents.onChat(sender, message.signedContent()));
+        ServerPlayerEvents.AFTER_RESPAWN.register(
+                (oldPlayer, newPlayer, alive) -> ServerEvents.onRespawn(oldPlayer, newPlayer, !alive));
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayer player) {
                 ServerEvents.onDeath(player);
@@ -45,13 +49,26 @@ public final class AMUFabric implements ModInitializer {
             }
             return true;
         });
-        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> ServerEvents.onChangedDimension(player));
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(
+                (player, origin, destination) -> ServerEvents.onChangedDimension(player));
 
-        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !(player instanceof ServerPlayer sp) || ServerEvents.onInteract(sp));
-        UseBlockCallback.EVENT.register((player, level, hand, hit) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp) ? InteractionResult.FAIL : InteractionResult.PASS);
-        UseItemCallback.EVENT.register((player, level, hand) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp)
-                ? InteractionResultHolder.fail(player.getItemInHand(hand)) : InteractionResultHolder.pass(player.getItemInHand(hand)));
-        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp) ? InteractionResult.FAIL : InteractionResult.PASS);
-        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp) ? InteractionResult.FAIL : InteractionResult.PASS);
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
+                !(player instanceof ServerPlayer sp) || ServerEvents.onInteract(sp));
+        UseBlockCallback.EVENT.register(
+                (player, level, hand, hit) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp)
+                        ? InteractionResult.FAIL
+                        : InteractionResult.PASS);
+        UseItemCallback.EVENT.register(
+                (player, level, hand) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp)
+                        ? InteractionResultHolder.fail(player.getItemInHand(hand))
+                        : InteractionResultHolder.pass(player.getItemInHand(hand)));
+        AttackEntityCallback.EVENT.register(
+                (player, level, hand, entity, hit) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp)
+                        ? InteractionResult.FAIL
+                        : InteractionResult.PASS);
+        UseEntityCallback.EVENT.register(
+                (player, level, hand, entity, hit) -> player instanceof ServerPlayer sp && !ServerEvents.onInteract(sp)
+                        ? InteractionResult.FAIL
+                        : InteractionResult.PASS);
     }
 }

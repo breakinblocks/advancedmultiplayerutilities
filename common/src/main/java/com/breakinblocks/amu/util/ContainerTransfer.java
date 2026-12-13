@@ -1,5 +1,7 @@
 package com.breakinblocks.amu.util;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
@@ -10,12 +12,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public final class ContainerTransfer {
-    private ContainerTransfer() {
-    }
+    private ContainerTransfer() {}
 
     @Nullable
     public static Container find(Level level, BlockPos pos) {
@@ -50,7 +48,8 @@ public final class ContainerTransfer {
                 if (remaining.isEmpty()) {
                     break;
                 }
-                if (container instanceof WorldlyContainer worldly && !worldly.canPlaceItemThroughFace(slot, remaining, side)) {
+                if (container instanceof WorldlyContainer worldly
+                        && !worldly.canPlaceItemThroughFace(slot, remaining, side)) {
                     continue;
                 }
                 if (!container.canPlaceItem(slot, remaining)) {

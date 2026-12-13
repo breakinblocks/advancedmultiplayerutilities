@@ -1,6 +1,7 @@
 package com.breakinblocks.amu.mixin;
 
 import com.breakinblocks.amu.social.Messaging;
+import java.util.UUID;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.OutgoingChatMessage;
@@ -9,8 +10,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.UUID;
 
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerChatMixin {
@@ -28,7 +27,12 @@ public abstract class ServerPlayerChatMixin {
             ci.cancel();
             return;
         }
-        if (self.server.registryAccess().registryOrThrow(Registries.CHAT_TYPE).getResourceKey(bound.chatType()).filter(ChatType.MSG_COMMAND_INCOMING::equals).isPresent()) {
+        if (self.server
+                .registryAccess()
+                .registryOrThrow(Registries.CHAT_TYPE)
+                .getResourceKey(bound.chatType())
+                .filter(ChatType.MSG_COMMAND_INCOMING::equals)
+                .isPresent()) {
             Messaging.recordPartner(self.getUUID(), sender);
         }
     }

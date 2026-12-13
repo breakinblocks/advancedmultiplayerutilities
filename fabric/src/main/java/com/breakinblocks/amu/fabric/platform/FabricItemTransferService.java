@@ -2,6 +2,8 @@ package com.breakinblocks.amu.fabric.platform;
 
 import com.breakinblocks.amu.platform.ItemTransferService;
 import com.breakinblocks.amu.util.ContainerTransfer;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -12,9 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class FabricItemTransferService implements ItemTransferService {
     @Override

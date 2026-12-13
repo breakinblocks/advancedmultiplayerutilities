@@ -1,9 +1,8 @@
 package com.breakinblocks.amu.commands;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.commands.CommandSourceStack;
-
 import java.util.List;
+import net.minecraft.commands.CommandSourceStack;
 
 public interface AMUCommand {
     boolean enabled();

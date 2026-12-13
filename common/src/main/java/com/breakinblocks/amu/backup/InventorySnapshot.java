@@ -1,14 +1,13 @@
 package com.breakinblocks.amu.backup;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class InventorySnapshot {
     public static final int MAIN_SIZE = 36;
@@ -30,9 +29,22 @@ public final class InventorySnapshot {
     private final float xpProgress;
     private final int xpTotal;
 
-    private InventorySnapshot(long time, String reason, String label, String playerName, String dimension, int x, int y, int z,
-                              List<ItemStack> main, List<ItemStack> armor, ItemStack offhand, List<ItemStack> enderChest,
-                              int xpLevel, float xpProgress, int xpTotal) {
+    private InventorySnapshot(
+            long time,
+            String reason,
+            String label,
+            String playerName,
+            String dimension,
+            int x,
+            int y,
+            int z,
+            List<ItemStack> main,
+            List<ItemStack> armor,
+            ItemStack offhand,
+            List<ItemStack> enderChest,
+            int xpLevel,
+            float xpProgress,
+            int xpTotal) {
         this.time = time;
         this.reason = reason;
         this.label = label;
@@ -67,10 +79,22 @@ public final class InventorySnapshot {
         for (int i = 0; i < player.getEnderChestInventory().getContainerSize(); i++) {
             ender.add(player.getEnderChestInventory().getItem(i).copy());
         }
-        return new InventorySnapshot(time, reason, label, player.getGameProfile().getName(),
-                player.level().dimension().location().toString(), player.getBlockX(), player.getBlockY(), player.getBlockZ(),
-                main, armor, player.getInventory().offhand.get(0).copy(), ender,
-                player.experienceLevel, player.experienceProgress, player.totalExperience);
+        return new InventorySnapshot(
+                time,
+                reason,
+                label,
+                player.getGameProfile().getName(),
+                player.level().dimension().location().toString(),
+                player.getBlockX(),
+                player.getBlockY(),
+                player.getBlockZ(),
+                main,
+                armor,
+                player.getInventory().offhand.get(0).copy(),
+                ender,
+                player.experienceLevel,
+                player.experienceProgress,
+                player.totalExperience);
     }
 
     public long time() {
@@ -178,7 +202,8 @@ public final class InventorySnapshot {
     public void applyEnderChest(ServerPlayer player) {
         int size = player.getEnderChestInventory().getContainerSize();
         for (int i = 0; i < size; i++) {
-            player.getEnderChestInventory().setItem(i, i < enderChest.size() ? enderChest.get(i).copy() : ItemStack.EMPTY);
+            player.getEnderChestInventory()
+                    .setItem(i, i < enderChest.size() ? enderChest.get(i).copy() : ItemStack.EMPTY);
         }
         player.getEnderChestInventory().setChanged();
     }
@@ -204,11 +229,22 @@ public final class InventorySnapshot {
     }
 
     public static InventorySnapshot read(CompoundTag tag) {
-        return new InventorySnapshot(tag.getLong("time"), tag.getString("reason"), tag.getString("label"), tag.getString("player_name"),
-                tag.getString("dimension"), tag.getInt("x"), tag.getInt("y"), tag.getInt("z"),
-                readList(tag.getList("main", Tag.TAG_COMPOUND)), readList(tag.getList("armor", Tag.TAG_COMPOUND)),
-                ItemStack.of(tag.getCompound("offhand")), readList(tag.getList("ender_chest", Tag.TAG_COMPOUND)),
-                tag.getInt("xp_level"), tag.getFloat("xp_progress"), tag.getInt("xp_total"));
+        return new InventorySnapshot(
+                tag.getLong("time"),
+                tag.getString("reason"),
+                tag.getString("label"),
+                tag.getString("player_name"),
+                tag.getString("dimension"),
+                tag.getInt("x"),
+                tag.getInt("y"),
+                tag.getInt("z"),
+                readList(tag.getList("main", Tag.TAG_COMPOUND)),
+                readList(tag.getList("armor", Tag.TAG_COMPOUND)),
+                ItemStack.of(tag.getCompound("offhand")),
+                readList(tag.getList("ender_chest", Tag.TAG_COMPOUND)),
+                tag.getInt("xp_level"),
+                tag.getFloat("xp_progress"),
+                tag.getInt("xp_total"));
     }
 
     private static ListTag writeList(List<ItemStack> stacks) {
@@ -241,7 +277,8 @@ public final class InventorySnapshot {
             ItemStack stack = all.get(slot);
             if (!stack.isEmpty()) {
                 CompoundTag entry = new CompoundTag();
-                entry.putByte("Slot", (byte) (slot < MAIN_SIZE ? slot : slot < MAIN_SIZE + ARMOR_SIZE ? 100 + (slot - MAIN_SIZE) : 150));
+                entry.putByte("Slot", (byte)
+                        (slot < MAIN_SIZE ? slot : slot < MAIN_SIZE + ARMOR_SIZE ? 100 + (slot - MAIN_SIZE) : 150));
                 list.add(stack.save(entry));
             }
         }
