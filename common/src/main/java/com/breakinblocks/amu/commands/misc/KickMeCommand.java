@@ -4,16 +4,13 @@ import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.List;
-
 public final class KickMeCommand implements AMUCommand {
-    public KickMeCommand() {
-    }
+    public KickMeCommand() {}
 
     @Override
     public boolean enabled() {

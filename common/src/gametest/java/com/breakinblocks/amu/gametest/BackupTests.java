@@ -4,22 +4,19 @@ import com.breakinblocks.amu.backup.InventoryBackups;
 import com.breakinblocks.amu.backup.InventorySnapshot;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.events.ServerEvents;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.LevelResource;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.List;
-
 public final class BackupTests {
-    private BackupTests() {
-    }
+    private BackupTests() {}
 
     static void register(TestRegistrar tests) {
         tests.add("snapshot_capture_and_restore", BackupTests::captureAndRestore);
@@ -37,19 +34,24 @@ public final class BackupTests {
         player.player().getInventory().setItem(36 + 3, new ItemStack(Items.IRON_HELMET));
         player.player().getEnderChestInventory().setItem(2, new ItemStack(Items.ENDER_PEARL, 4));
         player.player().setExperienceLevels(5);
-        Path file = InventoryBackups.snapshot(player.player(), "manual", "gametest").orElse(null);
+        Path file =
+                InventoryBackups.snapshot(player.player(), "manual", "gametest").orElse(null);
         Check.notNull(helper, file, "snapshot file");
         player.player().getInventory().clearContent();
         player.player().getEnderChestInventory().clearContent();
         player.player().setExperienceLevels(0);
-        InventorySnapshot snapshot = InventoryBackups.load(file, player.player().registryAccess()).orElse(null);
+        InventorySnapshot snapshot =
+                InventoryBackups.load(file, player.player().registryAccess()).orElse(null);
         Check.notNull(helper, snapshot, "loaded snapshot");
         Check.equal(helper, "manual", snapshot.reason(), "snapshot reason");
         snapshot.applyInventory(player.player());
         snapshot.applyEnderChest(player.player());
         Check.equal(helper, 9, player.countOf(Items.DIAMOND), "diamonds restored");
         Check.isTrue(helper, player.player().getInventory().getItem(36 + 3).is(Items.IRON_HELMET), "helmet restored");
-        Check.isTrue(helper, player.player().getEnderChestInventory().getItem(2).is(Items.ENDER_PEARL), "ender chest restored");
+        Check.isTrue(
+                helper,
+                player.player().getEnderChestInventory().getItem(2).is(Items.ENDER_PEARL),
+                "ender chest restored");
         Check.equal(helper, 5, player.player().experienceLevel, "xp restored");
         helper.succeed();
     }
@@ -86,7 +88,11 @@ public final class BackupTests {
         player.give(0, new ItemStack(Items.GOLD_INGOT, 2));
         ServerEvents.onDeath(player.player());
         Check.notNull(helper, player.data().lastDeath(), "death point recorded");
-        Check.equal(helper, player.player().blockPosition(), player.data().lastDeath().pos(), "death point position");
+        Check.equal(
+                helper,
+                player.player().blockPosition(),
+                player.data().lastDeath().pos(),
+                "death point position");
         Check.equal(helper, 1, player.data().teleportHistory().size(), "death pushed to history");
         List<Path> files = InventoryBackups.list(player.id());
         Check.equal(helper, 1, files.size(), "one snapshot after death");
@@ -102,21 +108,45 @@ public final class BackupTests {
         player.give(39, new ItemStack(Items.IRON_HELMET));
         player.give(40, new ItemStack(Items.SHIELD));
         player.player().getEnderChestInventory().setItem(0, new ItemStack(Items.SHULKER_SHELL, 2));
-        Path file = InventoryBackups.snapshot(player.player(), "manual", "offline").orElseThrow();
-        InventorySnapshot snapshot = InventoryBackups.load(file, player.player().registryAccess()).orElseThrow();
+        Path file =
+                InventoryBackups.snapshot(player.player(), "manual", "offline").orElseThrow();
+        InventorySnapshot snapshot =
+                InventoryBackups.load(file, player.player().registryAccess()).orElseThrow();
         player.player().getInventory().clearContent();
         player.player().getEnderChestInventory().clearContent();
         player.server().getPlayerList().saveAll();
-        Check.isTrue(helper, InventoryBackups.restoreOffline(player.server(), player.id(), snapshot, true, true), "offline restore reported success");
+        Check.isTrue(
+                helper,
+                InventoryBackups.restoreOffline(player.server(), player.id(), snapshot, true, true),
+                "offline restore reported success");
         Path dat = player.server().getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player.id() + ".dat");
         try {
             CompoundTag tag = NbtIo.readCompressed(dat, NbtAccounter.unlimitedHeap());
-            Check.equal(helper, 1, tag.getListOrEmpty("Inventory").size(), "inventory entries written to the player file");
-            Check.equal(helper, 1, tag.getListOrEmpty("EnderItems").size(), "ender chest entries written to the player file");
-            player.player().load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, player.player().registryAccess(), tag));
-            Check.equal(helper, 3, player.countOf(Items.NETHERITE_INGOT), "Restored main inventory loads through vanilla serialization");
-            Check.isTrue(helper, player.player().getInventory().getItem(39).is(Items.IRON_HELMET), "Restored armor loads from equipment record");
-            Check.isTrue(helper, player.player().getInventory().getItem(40).is(Items.SHIELD), "Restored offhand loads from equipment record");
+            Check.equal(
+                    helper, 1, tag.getListOrEmpty("Inventory").size(), "inventory entries written to the player file");
+            Check.equal(
+                    helper,
+                    1,
+                    tag.getListOrEmpty("EnderItems").size(),
+                    "ender chest entries written to the player file");
+            player.player()
+                    .load(net.minecraft.world.level.storage.TagValueInput.create(
+                            net.minecraft.util.ProblemReporter.DISCARDING,
+                            player.player().registryAccess(),
+                            tag));
+            Check.equal(
+                    helper,
+                    3,
+                    player.countOf(Items.NETHERITE_INGOT),
+                    "Restored main inventory loads through vanilla serialization");
+            Check.isTrue(
+                    helper,
+                    player.player().getInventory().getItem(39).is(Items.IRON_HELMET),
+                    "Restored armor loads from equipment record");
+            Check.isTrue(
+                    helper,
+                    player.player().getInventory().getItem(40).is(Items.SHIELD),
+                    "Restored offhand loads from equipment record");
         } catch (IOException e) {
             helper.fail("could not read the player file: " + e.getMessage());
             return;

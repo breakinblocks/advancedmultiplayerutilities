@@ -3,14 +3,13 @@ package com.breakinblocks.amu.gametest;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.util.NbtFiles;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
-import net.minecraft.nbt.NbtIo;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
 
 public final class PersistenceRegressionTests {
     static void register(TestRegistrar tests) {
@@ -24,12 +23,25 @@ public final class PersistenceRegressionTests {
             components.put("minecraft:unbreakable", unbreakable);
             components.putString("minecraft:custom_name", "\"Legacy blade\"");
             legacy.put("components", components);
-            var stack = com.breakinblocks.amu.util.ItemNbt.read(helper.getLevel().registryAccess(), legacy);
-            Check.isTrue(helper, stack.is(net.minecraft.world.item.Items.DIAMOND_SWORD), "Legacy item identity preserved");
-            Check.isTrue(helper, stack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE), "Legacy component migrated");
-            Check.equal(helper, "Legacy blade", stack.getHoverName().getString(), "Legacy JSON component name migrated");
-            var saved = com.breakinblocks.amu.util.ItemNbt.write(stack, helper.getLevel().registryAccess());
-            Check.equal(helper, net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version(), saved.getIntOr("DataVersion", 0), "New snapshots record their data version");
+            var stack =
+                    com.breakinblocks.amu.util.ItemNbt.read(helper.getLevel().registryAccess(), legacy);
+            Check.isTrue(
+                    helper, stack.is(net.minecraft.world.item.Items.DIAMOND_SWORD), "Legacy item identity preserved");
+            Check.isTrue(
+                    helper,
+                    stack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE),
+                    "Legacy component migrated");
+            Check.equal(
+                    helper, "Legacy blade", stack.getHoverName().getString(), "Legacy JSON component name migrated");
+            var saved = com.breakinblocks.amu.util.ItemNbt.write(
+                    stack, helper.getLevel().registryAccess());
+            Check.equal(
+                    helper,
+                    net.minecraft.SharedConstants.getCurrentVersion()
+                            .dataVersion()
+                            .version(),
+                    saved.getIntOr("DataVersion", 0),
+                    "New snapshots record their data version");
             helper.succeed();
         });
         tests.add("regression_nbt_recovery_and_failed_write", helper -> {
@@ -51,10 +63,22 @@ public final class PersistenceRegressionTests {
                 CompoundTag second = new CompoundTag();
                 second.putString("value", "latest");
                 NbtFiles.save(file, second);
-                Check.equal(helper, "retained", NbtIo.readCompressed(backup, NbtAccounter.unlimitedHeap()).getStringOr("value", ""), "Previous valid record retained");
+                Check.equal(
+                        helper,
+                        "retained",
+                        NbtIo.readCompressed(backup, NbtAccounter.unlimitedHeap())
+                                .getStringOr("value", ""),
+                        "Previous valid record retained");
                 Files.writeString(file, "interrupted write");
-                NbtFiles.load(file, tag -> Check.equal(helper, "retained", tag.getStringOr("value", ""), "Corrupt primary recovers backup"));
-                Check.equal(helper, "retained", NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getStringOr("value", ""), "Recovered primary is valid");
+                NbtFiles.load(
+                        file,
+                        tag -> Check.equal(
+                                helper, "retained", tag.getStringOr("value", ""), "Corrupt primary recovers backup"));
+                Check.equal(
+                        helper,
+                        "retained",
+                        NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getStringOr("value", ""),
+                        "Recovered primary is valid");
                 Files.delete(backup);
                 Files.createDirectory(backup);
                 Files.writeString(backup.resolve("blocked"), "prevent replacement");
@@ -65,7 +89,11 @@ public final class PersistenceRegressionTests {
                     failed = true;
                 }
                 Check.isTrue(helper, failed, "Induced backup replacement failure is reported");
-                Check.equal(helper, "retained", NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getStringOr("value", ""), "Failed write preserves primary");
+                Check.equal(
+                        helper,
+                        "retained",
+                        NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getStringOr("value", ""),
+                        "Failed write preserves primary");
                 helper.succeed();
             } catch (IOException e) {
                 throw new RuntimeException(e);
@@ -83,7 +111,8 @@ public final class PersistenceRegressionTests {
                 data.saveIfChanged();
                 Files.delete(file);
                 Check.isTrue(helper, PlayerDataStore.hasFile(id), "Backup counts as existing player");
-                Check.isTrue(helper, PlayerDataStore.allKnownPlayers().contains(id), "Backup-only player is discoverable");
+                Check.isTrue(
+                        helper, PlayerDataStore.allKnownPlayers().contains(id), "Backup-only player is discoverable");
                 PlayerData restored = new PlayerData(id, "recovery_test");
                 restored.load();
                 Check.isTrue(helper, restored.isMuted(), "Player recovers moderation state");

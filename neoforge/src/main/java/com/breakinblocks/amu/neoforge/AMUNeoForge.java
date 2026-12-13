@@ -21,7 +21,9 @@ public final class AMUNeoForge {
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(AMU.MOD_ID).versioned("1").optional();
-        registrar.playToClient(UpdateTabNamePayload.TYPE, UpdateTabNamePayload.STREAM_CODEC,
+        registrar.playToClient(
+                UpdateTabNamePayload.TYPE,
+                UpdateTabNamePayload.STREAM_CODEC,
                 (payload, context) -> AMUNeoForgeClient.handleTabName(payload, context));
     }
 }

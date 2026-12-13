@@ -9,13 +9,15 @@ import com.breakinblocks.amu.util.BlockUtil;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
@@ -24,13 +26,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
 public final class AdminTeleportCommands implements AMUCommand {
-    public AdminTeleportCommands() {
-    }
+    public AdminTeleportCommands() {}
 
     @Override
     public boolean enabled() {
@@ -43,18 +40,26 @@ public final class AdminTeleportCommands implements AMUCommand {
         AMUConfig.Teleportation config = AMUConfig.get().teleportation;
         List<LiteralArgumentBuilder<CommandSourceStack>> builders = new ArrayList<>();
         if (config.tpl.enabled) {
-            builders.add(Commands.literal("teleport_last").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+            builders.add(Commands.literal("teleport_last")
+                    .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                     .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                            .executes(context -> teleportLast(context.getSource().getPlayerOrException(),
-                                    GameProfileArgument.getGameProfiles(context, "player").iterator().next()))));
+                            .executes(context -> teleportLast(
+                                    context.getSource().getPlayerOrException(),
+                                    GameProfileArgument.getGameProfiles(context, "player")
+                                            .iterator()
+                                            .next()))));
         }
         if (config.tpx.enabled) {
-            builders.add(Commands.literal("tpx").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+            builders.add(Commands.literal("tpx")
+                    .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                     .then(Commands.argument("dimension", DimensionArgument.dimension())
-                            .executes(context -> tpx(context.getSource().getPlayerOrException(), DimensionArgument.getDimension(context, "dimension")))));
+                            .executes(context -> tpx(
+                                    context.getSource().getPlayerOrException(),
+                                    DimensionArgument.getDimension(context, "dimension")))));
         }
         if (config.jump.enabled) {
-            builders.add(Commands.literal("jump").requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+            builders.add(Commands.literal("jump")
+                    .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                     .executes(context -> jump(context.getSource().getPlayerOrException())));
         }
         return builders;
@@ -73,18 +78,28 @@ public final class AdminTeleportCommands implements AMUCommand {
             pushHistory(player);
             return TeleportPos.of(target).teleport(player).report(player);
         }
-        return PlayerDataStore.getOrCreate(player.level().getServer(), profile.id()).map(data -> {
-            pushHistory(player);
-            return data.lastSeen().teleport(player).report(player);
-        }).orElseGet(() -> {
-            player.sendSystemMessage(Translations.translatable("amu.player.unknown", profile.name()), false);
-            return 0;
-        });
+        return PlayerDataStore.getOrCreate(player.level().getServer(), profile.id())
+                .map(data -> {
+                    pushHistory(player);
+                    return data.lastSeen().teleport(player).report(player);
+                })
+                .orElseGet(() -> {
+                    player.sendSystemMessage(Translations.translatable("amu.player.unknown", profile.name()), false);
+                    return 0;
+                });
     }
 
     private static int tpx(ServerPlayer player, ServerLevel level) {
         pushHistory(player);
-        player.teleportTo(level, player.getX(), player.getY(), player.getZ(), Set.of(), player.getYRot(), player.getXRot(), false);
+        player.teleportTo(
+                level,
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                Set.of(),
+                player.getYRot(),
+                player.getXRot(),
+                false);
         return 1;
     }
 

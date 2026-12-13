@@ -24,8 +24,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @EventBusSubscriber(modid = AMU.MOD_ID)
 public final class NeoForgeEvents {
-    private NeoForgeEvents() {
-    }
+    private NeoForgeEvents() {}
 
     @SubscribeEvent
     public static void onServerStarting(ServerAboutToStartEvent event) {
@@ -77,7 +76,8 @@ public final class NeoForgeEvents {
 
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
-        if (event.getOriginal() instanceof ServerPlayer oldPlayer && event.getEntity() instanceof ServerPlayer newPlayer) {
+        if (event.getOriginal() instanceof ServerPlayer oldPlayer
+                && event.getEntity() instanceof ServerPlayer newPlayer) {
             ServerEvents.onRespawn(oldPlayer, newPlayer, event.isWasDeath());
         }
     }
@@ -113,7 +113,8 @@ public final class NeoForgeEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onNameFormatLast(PlayerEvent.NameFormat event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ServerEvents.markerFor(player).ifPresent(marker -> event.setDisplayname(marker.copy().append(event.getDisplayname())));
+            ServerEvents.markerFor(player)
+                    .ifPresent(marker -> event.setDisplayname(marker.copy().append(event.getDisplayname())));
         }
     }
 

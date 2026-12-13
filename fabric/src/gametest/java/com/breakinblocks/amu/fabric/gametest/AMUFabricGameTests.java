@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public final class AMUFabricGameTests implements ModInitializer {
     @Override
     public void onInitialize() {
-        AMUTests.generate().forEach(test -> Registry.register(BuiltInRegistries.TEST_FUNCTION, AMU.id(test.name()), test.body()));
+        AMUTests.generate()
+                .forEach(test -> Registry.register(BuiltInRegistries.TEST_FUNCTION, AMU.id(test.name()), test.body()));
     }
 }
