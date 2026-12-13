@@ -5,6 +5,9 @@ import com.breakinblocks.amu.commands.AMUCommandBase;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -17,10 +20,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerContainerEvent;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public final class InventoryCommands implements AMUCommand {
     @Override
@@ -39,7 +38,8 @@ public final class InventoryCommands implements AMUCommand {
                 }
 
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     if (args.length == 0) {
                         throw new CommandException(getUsage(sender));
                     }
@@ -62,7 +62,8 @@ public final class InventoryCommands implements AMUCommand {
                 }
 
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     EntityPlayerMP viewer = requirePlayer(sender);
                     EntityPlayerMP target = viewer;
                     if (args.length > 0) {
@@ -80,7 +81,9 @@ public final class InventoryCommands implements AMUCommand {
 
                 @Override
                 protected List<String> complete(MinecraftServer server, ICommandSender sender, String[] args) {
-                    return args.length == 1 && isAdmin(sender) ? players(server, args) : Collections.<String>emptyList();
+                    return args.length == 1 && isAdmin(sender)
+                            ? players(server, args)
+                            : Collections.<String>emptyList();
                 }
             });
         }
@@ -92,7 +95,8 @@ public final class InventoryCommands implements AMUCommand {
             viewer.closeScreen();
         }
         viewer.currentWindowId = viewer.currentWindowId % 100 + 1;
-        viewer.connection.sendPacket(new SPacketOpenWindow(viewer.currentWindowId, "minecraft:container", title, inventory.getSizeInventory()));
+        viewer.connection.sendPacket(new SPacketOpenWindow(
+                viewer.currentWindowId, "minecraft:container", title, inventory.getSizeInventory()));
         Container container = readOnly
                 ? new ReadOnlyChestContainer(viewer.inventory, inventory, viewer)
                 : new ContainerChest(viewer.inventory, inventory, viewer);

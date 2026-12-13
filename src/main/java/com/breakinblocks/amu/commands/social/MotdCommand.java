@@ -4,13 +4,12 @@ import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.commands.AMUCommandBase;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.social.Motd;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.server.MinecraftServer;
-
-import java.util.Collections;
-import java.util.List;
 
 public final class MotdCommand implements AMUCommand {
     @Override

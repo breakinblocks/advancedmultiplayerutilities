@@ -1,15 +1,14 @@
 package com.breakinblocks.amu.util;
 
+import java.util.HashMap;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
-
-import javax.annotation.Nullable;
-import java.util.HashMap;
-import java.util.Map;
 
 public final class TextUtil {
     private static final Map<Character, TextFormatting> CODES = new HashMap<>();
@@ -20,8 +19,7 @@ public final class TextUtil {
         }
     }
 
-    private TextUtil() {
-    }
+    private TextUtil() {}
 
     public static String placeholders(String text, MinecraftServer server, @Nullable EntityPlayerMP player) {
         String result = text;
@@ -44,7 +42,8 @@ public final class TextUtil {
                 TextFormatting format = CODES.get(Character.toLowerCase(text.charAt(i + 1)));
                 if (format != null) {
                     if (buffer.length() > 0) {
-                        result.appendSibling(new TextComponentString(buffer.toString()).setStyle(style.createShallowCopy()));
+                        result.appendSibling(
+                                new TextComponentString(buffer.toString()).setStyle(style.createShallowCopy()));
                         buffer.setLength(0);
                     }
                     style = format == TextFormatting.RESET ? new Style() : apply(style, format);

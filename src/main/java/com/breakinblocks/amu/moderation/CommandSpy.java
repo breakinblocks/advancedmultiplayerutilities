@@ -10,8 +10,7 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
 
 public final class CommandSpy {
-    private CommandSpy() {
-    }
+    private CommandSpy() {}
 
     public static String rootLiteral(String command) {
         return CommandNames.root(command);
@@ -26,12 +25,19 @@ public final class CommandSpy {
         if (config.ignoredCommands.contains(root)) {
             return;
         }
-        ITextComponent line = Text.color(Text.join(Text.literal("[CS] "), executor.getDisplayName(), ": /" + (command.startsWith("/") ? command.substring(1) : command)), TextFormatting.GRAY);
+        ITextComponent line = Text.color(
+                Text.join(
+                        Text.literal("[CS] "),
+                        executor.getDisplayName(),
+                        ": /" + (command.startsWith("/") ? command.substring(1) : command)),
+                TextFormatting.GRAY);
         for (EntityPlayerMP admin : executor.getServer().getPlayerList().getPlayers()) {
             if (admin == executor || !admin.canUseCommand(2, "")) {
                 continue;
             }
-            if (PlayerDataStore.get(admin.getUniqueID()).map(PlayerData::commandSpy).orElse(false)) {
+            if (PlayerDataStore.get(admin.getUniqueID())
+                    .map(PlayerData::commandSpy)
+                    .orElse(false)) {
                 admin.sendMessage(line.createCopy());
             }
         }

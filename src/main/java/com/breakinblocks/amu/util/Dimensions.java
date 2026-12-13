@@ -1,5 +1,7 @@
 package com.breakinblocks.amu.util;
 
+import java.util.Locale;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
@@ -9,12 +11,8 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.util.ITeleporter;
 
-import javax.annotation.Nullable;
-import java.util.Locale;
-
 public final class Dimensions {
-    private Dimensions() {
-    }
+    private Dimensions() {}
 
     @Nullable
     public static Integer parse(String text) {
@@ -31,13 +29,16 @@ public final class Dimensions {
         }
         String name = value.contains(":") ? value.substring(value.indexOf(':') + 1) : value;
         for (DimensionType type : DimensionType.values()) {
-            if (type.getName().equalsIgnoreCase(name) || type.getName().replace(' ', '_').equalsIgnoreCase(name)) {
+            if (type.getName().equalsIgnoreCase(name)
+                    || type.getName().replace(' ', '_').equalsIgnoreCase(name)) {
                 return type.getId();
             }
         }
         for (Integer id : DimensionManager.getStaticDimensionIDs()) {
             DimensionType type = DimensionManager.getProviderType(id);
-            if (type != null && (type.getName().equalsIgnoreCase(name) || type.getName().replace(' ', '_').equalsIgnoreCase(name))) {
+            if (type != null
+                    && (type.getName().equalsIgnoreCase(name)
+                            || type.getName().replace(' ', '_').equalsIgnoreCase(name))) {
                 return id;
             }
         }
@@ -45,7 +46,8 @@ public final class Dimensions {
     }
 
     public static String name(int dimension) {
-        DimensionType type = DimensionManager.isDimensionRegistered(dimension) ? DimensionManager.getProviderType(dimension) : null;
+        DimensionType type =
+                DimensionManager.isDimensionRegistered(dimension) ? DimensionManager.getProviderType(dimension) : null;
         if (type == null) {
             return Integer.toString(dimension);
         }
@@ -73,7 +75,14 @@ public final class Dimensions {
         return server.getWorld(dimension);
     }
 
-    public static void teleport(EntityPlayerMP player, int dimension, final double x, final double y, final double z, final float yaw, final float pitch) {
+    public static void teleport(
+            EntityPlayerMP player,
+            int dimension,
+            final double x,
+            final double y,
+            final double z,
+            final float yaw,
+            final float pitch) {
         if (player.dimension != dimension) {
             player.changeDimension(dimension, new ITeleporter() {
                 @Override

@@ -9,6 +9,9 @@ import com.breakinblocks.amu.teleport.RtpSearch;
 import com.breakinblocks.amu.util.Dimensions;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Collections;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -16,10 +19,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.WorldServer;
-
-import javax.annotation.Nullable;
-import java.util.Collections;
-import java.util.List;
 
 public final class RtpCommand implements AMUCommand {
     @Override
@@ -89,9 +88,12 @@ public final class RtpCommand implements AMUCommand {
             player.sendMessage(Text.color(Translations.translatable("amu.rtp.not_here"), TextFormatting.RED));
             return;
         }
-        PlayerDataStore.getOrCreate(player).ifPresent(data -> data.rtpTeleporter.teleport(player, p -> {
-            p.sendMessage(Translations.translatable("amu.rtp.looking"));
-            return RtpSearch.find(world, p, minDistance, maxDistance);
-        }).report(player));
+        PlayerDataStore.getOrCreate(player)
+                .ifPresent(data -> data.rtpTeleporter
+                        .teleport(player, p -> {
+                            p.sendMessage(Translations.translatable("amu.rtp.looking"));
+                            return RtpSearch.find(world, p, minDistance, maxDistance);
+                        })
+                        .report(player));
     }
 }

@@ -5,6 +5,9 @@ import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.commands.AMUCommandBase;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -15,10 +18,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextFormatting;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 
 public final class ClearCommands implements AMUCommand {
     @Override
@@ -36,7 +35,8 @@ public final class ClearCommands implements AMUCommand {
                     }
 
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender));
                         }
@@ -55,7 +55,8 @@ public final class ClearCommands implements AMUCommand {
                     }
 
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         int radius = args.length > 0 ? parseInt(args[0], 1, 512) : 64;
                         clearGround(server, sender, radius);
                     }
@@ -73,8 +74,12 @@ public final class ClearCommands implements AMUCommand {
         }
         target.inventory.clear();
         target.inventoryContainer.detectAndSendChanges();
-        AMUCommandBase.reply(target, Translations.translatable("amu.clear.inventory_cleared_by_admin"), TextFormatting.RED);
-        AMUCommandBase.announce(server, sender, Translations.translatable("amu.clear.inventory_cleared", target.getDisplayName(), removed));
+        AMUCommandBase.reply(
+                target, Translations.translatable("amu.clear.inventory_cleared_by_admin"), TextFormatting.RED);
+        AMUCommandBase.announce(
+                server,
+                sender,
+                Translations.translatable("amu.clear.inventory_cleared", target.getDisplayName(), removed));
     }
 
     private static void clearGround(MinecraftServer server, ICommandSender sender, int radius) {
@@ -82,6 +87,7 @@ public final class ClearCommands implements AMUCommand {
         AxisAlignedBB box = new AxisAlignedBB(center.x, center.y, center.z, center.x, center.y, center.z).grow(radius);
         List<EntityItem> items = sender.getEntityWorld().getEntitiesWithinAABB(EntityItem.class, box);
         items.forEach(EntityItem::setDead);
-        AMUCommandBase.announce(server, sender, Translations.translatable("amu.clear.ground_cleared", items.size(), radius));
+        AMUCommandBase.announce(
+                server, sender, Translations.translatable("amu.clear.ground_cleared", items.size(), radius));
     }
 }

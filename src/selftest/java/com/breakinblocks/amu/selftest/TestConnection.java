@@ -4,6 +4,9 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.network.EnumConnectionState;
 import net.minecraft.network.EnumPacketDirection;
 import net.minecraft.network.NetworkManager;
@@ -14,10 +17,6 @@ import net.minecraft.network.play.server.SPacketDisconnect;
 import net.minecraft.network.play.server.SPacketOpenWindow;
 import net.minecraft.network.play.server.SPacketTimeUpdate;
 import net.minecraft.util.text.ITextComponent;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 final class TestConnection extends NetworkManager {
     final List<String> chat = new ArrayList<>();
@@ -38,13 +37,15 @@ final class TestConnection extends NetworkManager {
 
     @Override
     @SafeVarargs
-    public final void sendPacket(Packet<?> packet, GenericFutureListener<? extends Future<? super Void>> listener, GenericFutureListener<? extends Future<? super Void>>... listeners) {
+    public final void sendPacket(
+            Packet<?> packet,
+            GenericFutureListener<? extends Future<? super Void>> listener,
+            GenericFutureListener<? extends Future<? super Void>>... listeners) {
         record(packet);
     }
 
     @Override
-    public void processReceivedPackets() {
-    }
+    public void processReceivedPackets() {}
 
     private void record(Packet<?> packet) {
         try {
@@ -74,7 +75,8 @@ final class TestConnection extends NetworkManager {
                 closeChannel(reason);
             }
         } catch (IOException e) {
-            throw new IllegalStateException("Failed to decode " + packet.getClass().getSimpleName(), e);
+            throw new IllegalStateException(
+                    "Failed to decode " + packet.getClass().getSimpleName(), e);
         }
     }
 

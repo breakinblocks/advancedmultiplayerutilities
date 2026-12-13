@@ -11,6 +11,8 @@ import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -18,9 +20,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
-
-import java.util.Collections;
-import java.util.List;
 
 public final class SeenCommand implements AMUCommand {
     @Override
@@ -51,7 +50,8 @@ public final class SeenCommand implements AMUCommand {
         });
     }
 
-    private static void seen(MinecraftServer server, ICommandSender sender, GameProfile profile) throws CommandException {
+    private static void seen(MinecraftServer server, ICommandSender sender, GameProfile profile)
+            throws CommandException {
         PlayerData data = PlayerDataStore.getOrCreate(server, profile.getId()).orElse(null);
         if (data == null) {
             throw new CommandException(Translations.text("amu.unknown_player", profile.getName()));
@@ -60,18 +60,28 @@ public final class SeenCommand implements AMUCommand {
         EntityPlayerMP online = server.getPlayerList().getPlayerByUUID(profile.getId());
         boolean visibleOnline = online != null && (admin || !VanishManager.isVanished(profile.getId()));
         if (visibleOnline) {
-            AMUCommandBase.reply(sender, Translations.translatable("amu.seen.online", profile.getName()), TextFormatting.GREEN);
+            AMUCommandBase.reply(
+                    sender, Translations.translatable("amu.seen.online", profile.getName()), TextFormatting.GREEN);
         } else {
             long logout = data.lastLogoutTime();
-            AMUCommandBase.reply(sender, Translations.translatable("amu.seen.offline", profile.getName(), TimeFormat.dateTime(logout), TimeFormat.ago(logout)), TextFormatting.YELLOW);
+            AMUCommandBase.reply(
+                    sender,
+                    Translations.translatable(
+                            "amu.seen.offline", profile.getName(), TimeFormat.dateTime(logout), TimeFormat.ago(logout)),
+                    TextFormatting.YELLOW);
         }
-        AMUCommandBase.reply(sender, Translations.translatable("amu.seen.first_join", TimeFormat.dateTime(data.firstJoinTime())), TextFormatting.GRAY);
+        AMUCommandBase.reply(
+                sender,
+                Translations.translatable("amu.seen.first_join", TimeFormat.dateTime(data.firstJoinTime())),
+                TextFormatting.GRAY);
         if (admin) {
             TeleportPos pos = online != null ? TeleportPos.of(online) : data.lastSeen();
             if (pos == null) {
                 return;
             }
-            ITextComponent line = Text.color(Translations.translatable("amu.seen.position", pos.dimensionLabel(), pos.posAsString()), TextFormatting.AQUA);
+            ITextComponent line = Text.color(
+                    Translations.translatable("amu.seen.position", pos.dimensionLabel(), pos.posAsString()),
+                    TextFormatting.AQUA);
             Text.runCommand(line, "/tpx " + pos.dimension() + " " + pos.posAsString());
             Text.hover(line, Translations.translatable("amu.click_to_teleport"));
             AMUCommandBase.reply(sender, line);

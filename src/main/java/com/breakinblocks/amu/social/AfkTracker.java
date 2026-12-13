@@ -5,22 +5,20 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
 public final class AfkTracker {
     private static final Map<UUID, Vec3d> LAST_POSITIONS = new HashMap<>();
     private static final Map<UUID, Float> LAST_YAW = new HashMap<>();
 
-    private AfkTracker() {
-    }
+    private AfkTracker() {}
 
     public static boolean isAfk(EntityPlayerMP player) {
         return PlayerDataStore.get(player.getUniqueID()).map(PlayerData::isAfk).orElse(false);
@@ -67,7 +65,10 @@ public final class AfkTracker {
             }
             Vec3d last = LAST_POSITIONS.get(player.getUniqueID());
             Float lastYaw = LAST_YAW.get(player.getUniqueID());
-            boolean moved = last == null || player.getPositionVector().squareDistanceTo(last) > 0.01D || lastYaw == null || Math.abs(player.rotationYaw - lastYaw) > 1.0F;
+            boolean moved = last == null
+                    || player.getPositionVector().squareDistanceTo(last) > 0.01D
+                    || lastYaw == null
+                    || Math.abs(player.rotationYaw - lastYaw) > 1.0F;
             LAST_POSITIONS.put(player.getUniqueID(), player.getPositionVector());
             LAST_YAW.put(player.getUniqueID(), player.rotationYaw);
             if (moved) {
@@ -88,10 +89,17 @@ public final class AfkTracker {
         data.setAfk(afk);
         data.sendTabName(player.getServer());
         if (AMUConfig.get().misc.afk.broadcast) {
-            ITextComponent message = Text.color(Translations.translatable(afk ? "amu.afk.now_afk" : "amu.afk.no_longer_afk", player.getDisplayName()), TextFormatting.GRAY);
+            ITextComponent message = Text.color(
+                    Translations.translatable(
+                            afk ? "amu.afk.now_afk" : "amu.afk.no_longer_afk", player.getDisplayName()),
+                    TextFormatting.GRAY);
             player.getServer().getPlayerList().sendMessage(message);
         } else {
-            player.sendStatusMessage(Text.color(Translations.translatable(afk ? "amu.afk.you_are_afk" : "amu.afk.you_are_back"), TextFormatting.GRAY), true);
+            player.sendStatusMessage(
+                    Text.color(
+                            Translations.translatable(afk ? "amu.afk.you_are_afk" : "amu.afk.you_are_back"),
+                            TextFormatting.GRAY),
+                    true);
         }
     }
 }

@@ -14,7 +14,9 @@ public final class PlayerInventoryView implements IInventory {
     }
 
     private boolean active() {
-        return target.isEntityAlive() && !target.isDead && target.getServer().getPlayerList().getPlayerByUUID(target.getUniqueID()) == target;
+        return target.isEntityAlive()
+                && !target.isDead
+                && target.getServer().getPlayerList().getPlayerByUUID(target.getUniqueID()) == target;
     }
 
     private static boolean blocked(int index) {
@@ -94,12 +96,10 @@ public final class PlayerInventoryView implements IInventory {
     }
 
     @Override
-    public void openInventory(EntityPlayer player) {
-    }
+    public void openInventory(EntityPlayer player) {}
 
     @Override
-    public void closeInventory(EntityPlayer player) {
-    }
+    public void closeInventory(EntityPlayer player) {}
 
     @Override
     public boolean isItemValidForSlot(int index, ItemStack stack) {
@@ -113,8 +113,7 @@ public final class PlayerInventoryView implements IInventory {
     }
 
     @Override
-    public void setField(int id, int value) {
-    }
+    public void setField(int id, int value) {}
 
     @Override
     public int getFieldCount() {

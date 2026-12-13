@@ -3,11 +3,6 @@ package com.breakinblocks.amu.teleport;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextFormatting;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -15,12 +10,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
 
 public final class TeleportRequests {
     private static final Map<UUID, Request> REQUESTS = new LinkedHashMap<>();
 
-    private TeleportRequests() {
-    }
+    private TeleportRequests() {}
 
     public static final class Request {
         private final UUID id;

@@ -11,8 +11,7 @@ import net.minecraftforge.fml.relauncher.Side;
 public final class AMUNetwork {
     public static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(AMU.MOD_ID);
 
-    private AMUNetwork() {
-    }
+    private AMUNetwork() {}
 
     public static void register() {
         CHANNEL.registerMessage(UpdateTabNameHandler.class, UpdateTabNameMessage.class, 0, Side.CLIENT);

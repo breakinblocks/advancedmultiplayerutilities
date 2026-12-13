@@ -14,6 +14,16 @@ import com.breakinblocks.amu.util.DurationInfo;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.breakinblocks.amu.util.Translations;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -24,21 +34,19 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
 
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
-import java.util.stream.Collectors;
-
 public final class KitCommands implements AMUCommand {
     private static final List<String> SUBCOMMANDS = Arrays.asList(
-            "create_from_player_inv", "create_from_player_hotbar", "create_from_block_inv", "delete", "list", "show",
-            "give", "put_in_block_inv", "cooldown", "reset_cooldown", "set_autogrant");
+            "create_from_player_inv",
+            "create_from_player_hotbar",
+            "create_from_block_inv",
+            "delete",
+            "list",
+            "show",
+            "give",
+            "put_in_block_inv",
+            "cooldown",
+            "reset_cooldown",
+            "set_autogrant");
     private static final List<String> COOLDOWNS = Arrays.asList("5m", "10m", "1h", "1d", "1w", "*");
 
     @Override
@@ -56,12 +64,17 @@ public final class KitCommands implements AMUCommand {
                     }
 
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender));
                         }
                         try {
-                            dispatch(server, sender, args[0].toLowerCase(Locale.ROOT), Arrays.copyOfRange(args, 1, args.length));
+                            dispatch(
+                                    server,
+                                    sender,
+                                    args[0].toLowerCase(Locale.ROOT),
+                                    Arrays.copyOfRange(args, 1, args.length));
                         } catch (KitException e) {
                             throw new CommandException(e.component().getUnformattedText());
                         } catch (DurationInfo.InvalidDurationException e) {
@@ -99,7 +112,9 @@ public final class KitCommands implements AMUCommand {
                                 if (args.length == 2) {
                                     return players(server, args);
                                 }
-                                return args.length == 3 ? matching(args, kitNames(null)) : Collections.<String>emptyList();
+                                return args.length == 3
+                                        ? matching(args, kitNames(null))
+                                        : Collections.<String>emptyList();
                             case "create_from_player_inv":
                             case "create_from_player_hotbar":
                             case "create_from_block_inv":
@@ -116,7 +131,8 @@ public final class KitCommands implements AMUCommand {
                     }
 
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender));
                         }
@@ -130,16 +146,23 @@ public final class KitCommands implements AMUCommand {
 
                     @Override
                     protected List<String> complete(MinecraftServer server, ICommandSender sender, String[] args) {
-                        return args.length == 1 ? matching(args, kitNames(player(sender))) : Collections.<String>emptyList();
+                        return args.length == 1
+                                ? matching(args, kitNames(player(sender)))
+                                : Collections.<String>emptyList();
                     }
                 });
     }
 
     private static List<String> kitNames(@Nullable EntityPlayerMP player) {
-        return KitManager.all().stream().filter(kit -> kit.playerCanClaim(player)).map(Kit::name).sorted().collect(Collectors.toList());
+        return KitManager.all().stream()
+                .filter(kit -> kit.playerCanClaim(player))
+                .map(Kit::name)
+                .sorted()
+                .collect(Collectors.toList());
     }
 
-    private static void dispatch(MinecraftServer server, ICommandSender sender, String sub, String[] args) throws CommandException, KitException, DurationInfo.InvalidDurationException {
+    private static void dispatch(MinecraftServer server, ICommandSender sender, String sub, String[] args)
+            throws CommandException, KitException, DurationInfo.InvalidDurationException {
         switch (sub) {
             case "create_from_player_inv":
                 createFromPlayer(sender, name(args), AMUCommandBase.joinFrom(args, 1), false);
@@ -152,7 +175,8 @@ public final class KitCommands implements AMUCommand {
                 return;
             case "delete":
                 KitManager.delete(name(args));
-                AMUCommandBase.reply(sender, Translations.translatable("amu.kit.deleted", args[0]), TextFormatting.YELLOW);
+                AMUCommandBase.reply(
+                        sender, Translations.translatable("amu.kit.deleted", args[0]), TextFormatting.YELLOW);
                 return;
             case "list":
                 list(sender);
@@ -200,20 +224,23 @@ public final class KitCommands implements AMUCommand {
         return args[0];
     }
 
-    private static List<EntityPlayerMP> targets(MinecraftServer server, ICommandSender sender, String selector) throws CommandException {
+    private static List<EntityPlayerMP> targets(MinecraftServer server, ICommandSender sender, String selector)
+            throws CommandException {
         if (selector.equals("@a") || selector.equals("*")) {
             return new ArrayList<>(server.getPlayerList().getPlayers());
         }
         return Collections.singletonList(AMUCommandBase.getPlayer(server, sender, selector));
     }
 
-    private static void createFromPlayer(ICommandSender sender, String name, String cooldown, boolean hotbarOnly) throws CommandException, KitException, DurationInfo.InvalidDurationException {
+    private static void createFromPlayer(ICommandSender sender, String name, String cooldown, boolean hotbarOnly)
+            throws CommandException, KitException, DurationInfo.InvalidDurationException {
         long seconds = DurationInfo.parseSeconds(cooldown);
         KitManager.createFromPlayer(name, AMUCommandBase.requirePlayer(sender), seconds, hotbarOnly);
         AMUCommandBase.reply(sender, Translations.translatable("amu.kit.created", name), TextFormatting.YELLOW);
     }
 
-    private static void createFromBlock(ICommandSender sender, String name, String cooldown) throws CommandException, KitException, DurationInfo.InvalidDurationException {
+    private static void createFromBlock(ICommandSender sender, String name, String cooldown)
+            throws CommandException, KitException, DurationInfo.InvalidDurationException {
         long seconds = DurationInfo.parseSeconds(cooldown);
         EntityPlayerMP player = AMUCommandBase.requirePlayer(sender);
         RayTraceResult hit = BlockUtil.focusedBlock(player, 5.5D);
@@ -227,8 +254,13 @@ public final class KitCommands implements AMUCommand {
     private static void list(ICommandSender sender) {
         Collection<Kit> kits = KitManager.all();
         AMUCommandBase.reply(sender, Translations.translatable("amu.kit.count", kits.size()), TextFormatting.AQUA);
-        kits.stream().sorted(Comparator.comparing(Kit::name)).forEach(kit -> AMUCommandBase.reply(sender,
-                Text.runCommand(Text.colored("• " + kit.name(), TextFormatting.YELLOW), CommandNames.action("kit show " + kit.name()))));
+        kits.stream()
+                .sorted(Comparator.comparing(Kit::name))
+                .forEach(kit -> AMUCommandBase.reply(
+                        sender,
+                        Text.runCommand(
+                                Text.colored("• " + kit.name(), TextFormatting.YELLOW),
+                                CommandNames.action("kit show " + kit.name()))));
     }
 
     private static void show(ICommandSender sender, String name) throws KitException {
@@ -238,24 +270,50 @@ public final class KitCommands implements AMUCommand {
             rule.append('-');
         }
         AMUCommandBase.reply(sender, Text.colored(rule.toString(), TextFormatting.GREEN));
-        AMUCommandBase.reply(sender, Translations.translatable("amu.kit.name", Text.colored(kit.name(), TextFormatting.YELLOW)), TextFormatting.AQUA);
+        AMUCommandBase.reply(
+                sender,
+                Translations.translatable("amu.kit.name", Text.colored(kit.name(), TextFormatting.YELLOW)),
+                TextFormatting.AQUA);
         if (kit.cooldown() > 0L) {
-            AMUCommandBase.reply(sender, Text.join(Text.literal("  "), Translations.translatable("amu.kit.cooldown", Text.colored(TimeFormat.pretty(kit.cooldown()), TextFormatting.YELLOW))), TextFormatting.AQUA);
+            AMUCommandBase.reply(
+                    sender,
+                    Text.join(
+                            Text.literal("  "),
+                            Translations.translatable(
+                                    "amu.kit.cooldown",
+                                    Text.colored(TimeFormat.pretty(kit.cooldown()), TextFormatting.YELLOW))),
+                    TextFormatting.AQUA);
         } else if (kit.cooldown() == 0L) {
-            AMUCommandBase.reply(sender, Text.join(Text.literal("  "), Translations.translatable("amu.kit.cooldown.none")), TextFormatting.AQUA);
+            AMUCommandBase.reply(
+                    sender,
+                    Text.join(Text.literal("  "), Translations.translatable("amu.kit.cooldown.none")),
+                    TextFormatting.AQUA);
         } else {
-            AMUCommandBase.reply(sender, Text.join(Text.literal("  "), Translations.translatable("amu.kit.one_time")), TextFormatting.AQUA);
+            AMUCommandBase.reply(
+                    sender,
+                    Text.join(Text.literal("  "), Translations.translatable("amu.kit.one_time")),
+                    TextFormatting.AQUA);
         }
         if (kit.autoGrant()) {
-            AMUCommandBase.reply(sender, Text.join(Text.literal("  "), Translations.translatable("amu.kit.autogranted")), TextFormatting.AQUA);
+            AMUCommandBase.reply(
+                    sender,
+                    Text.join(Text.literal("  "), Translations.translatable("amu.kit.autogranted")),
+                    TextFormatting.AQUA);
         }
-        AMUCommandBase.reply(sender, Text.join(Text.literal("  "), Translations.translatable("amu.kit.items")), TextFormatting.AQUA);
+        AMUCommandBase.reply(
+                sender, Text.join(Text.literal("  "), Translations.translatable("amu.kit.items")), TextFormatting.AQUA);
         for (ItemStack stack : kit.items()) {
-            AMUCommandBase.reply(sender, Text.join(Text.colored("  • ", TextFormatting.YELLOW), Text.colored(stack.getCount() + " x ", TextFormatting.WHITE), stack.getTextComponent()));
+            AMUCommandBase.reply(
+                    sender,
+                    Text.join(
+                            Text.colored("  • ", TextFormatting.YELLOW),
+                            Text.colored(stack.getCount() + " x ", TextFormatting.WHITE),
+                            stack.getTextComponent()));
         }
     }
 
-    private static void give(ICommandSender sender, String name, Collection<EntityPlayerMP> players, boolean self) throws CommandException, KitException {
+    private static void give(ICommandSender sender, String name, Collection<EntityPlayerMP> players, boolean self)
+            throws CommandException, KitException {
         EntityPlayerMP player = AMUCommandBase.player(sender);
         if (self && player != null && !AMUCommandBase.isAdmin(sender) && !Kit.hasPermissionNode(player, name)) {
             throw new CommandException(Translations.text("amu.kit.no_permission", name));
@@ -263,7 +321,8 @@ public final class KitCommands implements AMUCommand {
         for (EntityPlayerMP target : players) {
             KitManager.give(name, target);
         }
-        AMUCommandBase.reply(sender, Translations.translatable("amu.kit.gave", name, players.size()), TextFormatting.YELLOW);
+        AMUCommandBase.reply(
+                sender, Translations.translatable("amu.kit.gave", name, players.size()), TextFormatting.YELLOW);
     }
 
     private static void putInBlock(ICommandSender sender, String name) throws CommandException, KitException {
@@ -286,21 +345,26 @@ public final class KitCommands implements AMUCommand {
         AMUCommandBase.reply(sender, Translations.translatable("amu.kit.added_items", name), TextFormatting.YELLOW);
     }
 
-    private static void setCooldown(ICommandSender sender, String name, String cooldown) throws KitException, DurationInfo.InvalidDurationException {
+    private static void setCooldown(ICommandSender sender, String name, String cooldown)
+            throws KitException, DurationInfo.InvalidDurationException {
         Kit kit = KitManager.require(name);
         long seconds = DurationInfo.parseSeconds(cooldown);
         KitManager.put(kit.withCooldown(seconds), true);
-        ITextComponent newTime = seconds < 0L ? Translations.translatable("amu.kit.one_time") : Text.literal(TimeFormat.pretty(seconds));
-        AMUCommandBase.reply(sender, Translations.translatable("amu.kit.cooldown_modified", name, newTime), TextFormatting.YELLOW);
+        ITextComponent newTime =
+                seconds < 0L ? Translations.translatable("amu.kit.one_time") : Text.literal(TimeFormat.pretty(seconds));
+        AMUCommandBase.reply(
+                sender, Translations.translatable("amu.kit.cooldown_modified", name, newTime), TextFormatting.YELLOW);
     }
 
     private static void resetAll(ICommandSender sender, String name) throws KitException {
         KitManager.require(name);
         PlayerDataStore.forEach(data -> data.setKitUseTime(name, 0L));
-        AMUCommandBase.reply(sender, Translations.translatable("amu.kit.cooldown_reset_all", name), TextFormatting.YELLOW);
+        AMUCommandBase.reply(
+                sender, Translations.translatable("amu.kit.cooldown_reset_all", name), TextFormatting.YELLOW);
     }
 
-    private static void resetOne(MinecraftServer server, ICommandSender sender, String name, String who) throws CommandException, KitException {
+    private static void resetOne(MinecraftServer server, ICommandSender sender, String name, String who)
+            throws CommandException, KitException {
         KitManager.require(name);
         UUID playerId;
         EntityPlayerMP online = server.getPlayerList().getPlayerByUsername(who);
@@ -319,13 +383,17 @@ public final class KitCommands implements AMUCommand {
         UUID id = playerId;
         PlayerDataStore.getOrCreate(server, id).ifPresent(data -> {
             data.setKitUseTime(name, 0L);
-            AMUCommandBase.reply(sender, Translations.translatable("amu.kit.cooldown_reset", name, id.toString()), TextFormatting.YELLOW);
+            AMUCommandBase.reply(
+                    sender,
+                    Translations.translatable("amu.kit.cooldown_reset", name, id.toString()),
+                    TextFormatting.YELLOW);
         });
     }
 
     private static void setAutoGrant(ICommandSender sender, String name, boolean grant) throws KitException {
         Kit kit = KitManager.require(name);
         KitManager.put(kit.withAutoGrant(grant), true);
-        AMUCommandBase.reply(sender, Translations.translatable("amu.kit.autogrant_modified", name, grant), TextFormatting.YELLOW);
+        AMUCommandBase.reply(
+                sender, Translations.translatable("amu.kit.autogrant_modified", name, grant), TextFormatting.YELLOW);
     }
 }

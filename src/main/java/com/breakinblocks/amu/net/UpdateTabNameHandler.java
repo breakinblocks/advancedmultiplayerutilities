@@ -9,7 +9,9 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 public final class UpdateTabNameHandler implements IMessageHandler<UpdateTabNameMessage, IMessage> {
     @Override
     public IMessage onMessage(UpdateTabNameMessage message, MessageContext context) {
-        FMLCommonHandler.instance().getWorldThread(context.netHandler).addScheduledTask(() -> TabNameHandler.handle(message));
+        FMLCommonHandler.instance()
+                .getWorldThread(context.netHandler)
+                .addScheduledTask(() -> TabNameHandler.handle(message));
         return null;
     }
 }

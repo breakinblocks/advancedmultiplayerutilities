@@ -3,6 +3,13 @@ package com.breakinblocks.amu.commands;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
@@ -13,14 +20,6 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.GameRules;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
 
 public abstract class AMUCommandBase extends CommandBase {
     private final String name;
@@ -66,7 +65,8 @@ public abstract class AMUCommandBase extends CommandBase {
     protected abstract void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException;
 
     @Override
-    public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, @Nullable BlockPos targetPos) {
+    public List<String> getTabCompletions(
+            MinecraftServer server, ICommandSender sender, String[] args, @Nullable BlockPos targetPos) {
         return complete(server, sender, args);
     }
 

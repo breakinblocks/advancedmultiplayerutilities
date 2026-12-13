@@ -1,18 +1,16 @@
 package com.breakinblocks.amu.util;
 
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
-
 public final class BlockUtil {
-    private BlockUtil() {
-    }
+    private BlockUtil() {}
 
     @Nullable
     public static RayTraceResult focusedBlock(EntityPlayerMP player, double maxDistance) {

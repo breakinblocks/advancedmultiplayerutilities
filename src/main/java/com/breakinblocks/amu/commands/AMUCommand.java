@@ -1,8 +1,7 @@
 package com.breakinblocks.amu.commands;
 
-import net.minecraft.command.ICommand;
-
 import java.util.List;
+import net.minecraft.command.ICommand;
 
 public interface AMUCommand {
     boolean enabled();

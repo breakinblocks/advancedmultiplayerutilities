@@ -7,17 +7,16 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.social.ClientView;
 import com.breakinblocks.amu.util.Translations;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextFormatting;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
 
 public final class ClientViewCommands implements AMUCommand {
     @Override
@@ -36,7 +35,8 @@ public final class ClientViewCommands implements AMUCommand {
                 }
 
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     EntityPlayerMP player = requirePlayer(sender);
                     if (args.length == 0) {
                         reportTime(player);
@@ -65,7 +65,9 @@ public final class ClientViewCommands implements AMUCommand {
 
                 @Override
                 protected List<String> complete(MinecraftServer server, ICommandSender sender, String[] args) {
-                    return args.length == 1 ? matching(args, "day", "noon", "night", "midnight", "reset") : Collections.<String>emptyList();
+                    return args.length == 1
+                            ? matching(args, "day", "noon", "night", "midnight", "reset")
+                            : Collections.<String>emptyList();
                 }
             });
         }
@@ -77,7 +79,8 @@ public final class ClientViewCommands implements AMUCommand {
                 }
 
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     EntityPlayerMP player = requirePlayer(sender);
                     if (args.length == 0) {
                         reportWeather(player);
@@ -103,7 +106,9 @@ public final class ClientViewCommands implements AMUCommand {
 
                 @Override
                 protected List<String> complete(MinecraftServer server, ICommandSender sender, String[] args) {
-                    return args.length == 1 ? matching(args, "clear", "rain", "thunder", "reset") : Collections.<String>emptyList();
+                    return args.length == 1
+                            ? matching(args, "clear", "rain", "thunder", "reset")
+                            : Collections.<String>emptyList();
                 }
             });
         }
@@ -120,7 +125,9 @@ public final class ClientViewCommands implements AMUCommand {
     }
 
     private static void reportTime(EntityPlayerMP player) {
-        long current = PlayerDataStore.get(player.getUniqueID()).map(PlayerData::clientTime).orElse(-1L);
+        long current = PlayerDataStore.get(player.getUniqueID())
+                .map(PlayerData::clientTime)
+                .orElse(-1L);
         if (current < 0L) {
             AMUCommandBase.reply(player, Translations.translatable("amu.ptime.none"), TextFormatting.GRAY);
         } else {
@@ -133,16 +140,25 @@ public final class ClientViewCommands implements AMUCommand {
         if (weather == PlayerData.WeatherOverride.NONE) {
             AMUCommandBase.reply(player, Translations.translatable("amu.pweather.reset"), TextFormatting.GREEN);
         } else {
-            AMUCommandBase.reply(player, Translations.translatable("amu.pweather.set", weather.name().toLowerCase(Locale.ROOT)), TextFormatting.GREEN);
+            AMUCommandBase.reply(
+                    player,
+                    Translations.translatable("amu.pweather.set", weather.name().toLowerCase(Locale.ROOT)),
+                    TextFormatting.GREEN);
         }
     }
 
     private static void reportWeather(EntityPlayerMP player) {
-        PlayerData.WeatherOverride current = PlayerDataStore.get(player.getUniqueID()).map(PlayerData::clientWeather).orElse(PlayerData.WeatherOverride.NONE);
+        PlayerData.WeatherOverride current = PlayerDataStore.get(player.getUniqueID())
+                .map(PlayerData::clientWeather)
+                .orElse(PlayerData.WeatherOverride.NONE);
         if (current == PlayerData.WeatherOverride.NONE) {
             AMUCommandBase.reply(player, Translations.translatable("amu.pweather.none"), TextFormatting.GRAY);
         } else {
-            AMUCommandBase.reply(player, Translations.translatable("amu.pweather.current", current.name().toLowerCase(Locale.ROOT)), TextFormatting.GRAY);
+            AMUCommandBase.reply(
+                    player,
+                    Translations.translatable(
+                            "amu.pweather.current", current.name().toLowerCase(Locale.ROOT)),
+                    TextFormatting.GRAY);
         }
     }
 }

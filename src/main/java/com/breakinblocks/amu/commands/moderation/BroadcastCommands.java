@@ -8,16 +8,15 @@ import com.breakinblocks.amu.social.Announcements;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.TextUtil;
 import com.breakinblocks.amu.util.Translations;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public final class BroadcastCommands implements AMUCommand {
     @Override
@@ -36,7 +35,8 @@ public final class BroadcastCommands implements AMUCommand {
                 }
 
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     if (args.length == 0) {
                         throw new CommandException(getUsage(sender));
                     }
@@ -52,7 +52,8 @@ public final class BroadcastCommands implements AMUCommand {
                 }
 
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     if (args.length == 0 || !args[0].equalsIgnoreCase("next")) {
                         throw new CommandException(getUsage(sender));
                     }

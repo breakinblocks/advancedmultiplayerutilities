@@ -1,5 +1,9 @@
 package com.breakinblocks.amu.util;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
@@ -12,14 +16,8 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 public final class ContainerTransfer {
-    private ContainerTransfer() {
-    }
+    private ContainerTransfer() {}
 
     public static ItemStack withCount(ItemStack stack, int count) {
         ItemStack copy = stack.copy();
@@ -112,7 +110,8 @@ public final class ContainerTransfer {
                 int requested = Math.min(stack.getMaxStackSize(), remaining + reserved);
                 ItemStack rejected = handler.insertItem(slot, withCount(stack, requested), true);
                 int accepted = Math.min(remaining, requested - rejected.getCount() - reserved);
-                accepted = Math.min(accepted, Math.min(handler.getSlotLimit(slot), stack.getMaxStackSize()) - current.getCount());
+                accepted = Math.min(
+                        accepted, Math.min(handler.getSlotLimit(slot), stack.getMaxStackSize()) - current.getCount());
                 if (accepted > 0) {
                     planned.set(slot, withCount(stack, current.getCount() + accepted));
                     remaining -= accepted;
@@ -129,7 +128,9 @@ public final class ContainerTransfer {
         try {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 int added = planned.get(slot).getCount() - original.get(slot).getCount();
-                if (added > 0 && !handler.insertItem(slot, withCount(planned.get(slot), added), false).isEmpty()) {
+                if (added > 0
+                        && !handler.insertItem(slot, withCount(planned.get(slot), added), false)
+                                .isEmpty()) {
                     return false;
                 }
             }
@@ -172,7 +173,8 @@ public final class ContainerTransfer {
                 if (remaining.isEmpty()) {
                     break;
                 }
-                if (inventory instanceof ISidedInventory && !((ISidedInventory) inventory).canInsertItem(slot, remaining, side)) {
+                if (inventory instanceof ISidedInventory
+                        && !((ISidedInventory) inventory).canInsertItem(slot, remaining, side)) {
                     continue;
                 }
                 if (!inventory.isItemValidForSlot(slot, remaining)) {

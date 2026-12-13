@@ -25,6 +25,7 @@ import com.breakinblocks.amu.teleport.Teleporter;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Optional;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.player.PlayerCapabilities;
 import net.minecraft.server.MinecraftServer;
@@ -33,11 +34,8 @@ import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
-import java.util.Optional;
-
 public final class ServerEvents {
-    private ServerEvents() {
-    }
+    private ServerEvents() {}
 
     public static void onServerStarting(MinecraftServer server) {
         AMUConfig.load();
@@ -72,7 +70,10 @@ public final class ServerEvents {
     }
 
     public static void onPlayerJoin(EntityPlayerMP player) {
-        boolean firstJoin = !PlayerDataStore.hasFile(player.getUniqueID()) && PlayerDataStore.get(player.getUniqueID()).map(data -> data.firstJoinTime() == 0L).orElse(true);
+        boolean firstJoin = !PlayerDataStore.hasFile(player.getUniqueID())
+                && PlayerDataStore.get(player.getUniqueID())
+                        .map(data -> data.firstJoinTime() == 0L)
+                        .orElse(true);
         PlayerDataStore.getOrCreate(player).ifPresent(data -> {
             data.setLastSeen(TeleportPos.of(player));
             data.setLastLoginTime(System.currentTimeMillis());
@@ -152,7 +153,8 @@ public final class ServerEvents {
             player.sendMessage(Text.color(Translations.translatable("amu.mute.you_are_muted"), TextFormatting.RED));
             WorldData.muteTimeout(player.getUniqueID()).ifPresent(until -> {
                 long left = Math.max(0L, (until - System.currentTimeMillis()) / 1000L);
-                player.sendMessage(Text.color(Translations.translatable("amu.mute.expiry", TimeFormat.pretty(left)), TextFormatting.RED));
+                player.sendMessage(Text.color(
+                        Translations.translatable("amu.mute.expiry", TimeFormat.pretty(left)), TextFormatting.RED));
             });
             return false;
         }
@@ -215,7 +217,10 @@ public final class ServerEvents {
     }
 
     public static Optional<ITextComponent> nicknameFor(EntityPlayerMP player) {
-        return PlayerDataStore.get(player.getUniqueID()).map(PlayerData::nick).filter(nick -> !nick.isEmpty()).map(nick -> (ITextComponent) new TextComponentString(nick));
+        return PlayerDataStore.get(player.getUniqueID())
+                .map(PlayerData::nick)
+                .filter(nick -> !nick.isEmpty())
+                .map(nick -> (ITextComponent) new TextComponentString(nick));
     }
 
     public static Optional<ITextComponent> markerFor(EntityPlayerMP player) {

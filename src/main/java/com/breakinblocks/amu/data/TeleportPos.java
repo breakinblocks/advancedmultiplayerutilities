@@ -6,6 +6,8 @@ import com.breakinblocks.amu.api.TeleportResult;
 import com.breakinblocks.amu.teleport.DimensionFilter;
 import com.breakinblocks.amu.util.BlockUtil;
 import com.breakinblocks.amu.util.Dimensions;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -16,16 +18,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.Constants;
 
-import javax.annotation.Nullable;
-import java.util.UUID;
-
 public final class TeleportPos {
     private final int dimension;
     private final BlockPos pos;
+
     @Nullable
     private final Float yRot;
+
     @Nullable
     private final Float xRot;
+
     @Nullable
     private final UUID playerId;
 
@@ -37,7 +39,8 @@ public final class TeleportPos {
         this(dimension, pos, yRot, xRot, null);
     }
 
-    public TeleportPos(int dimension, BlockPos pos, @Nullable Float yRot, @Nullable Float xRot, @Nullable UUID playerId) {
+    public TeleportPos(
+            int dimension, BlockPos pos, @Nullable Float yRot, @Nullable Float xRot, @Nullable UUID playerId) {
         this.dimension = dimension;
         this.pos = pos.toImmutable();
         this.yRot = yRot;
@@ -78,7 +81,12 @@ public final class TeleportPos {
         if (destination == null) {
             return null;
         }
-        return new TeleportPos(destination.dimension(), destination.pos(), destination.yRot(), destination.xRot(), destination.playerId());
+        return new TeleportPos(
+                destination.dimension(),
+                destination.pos(),
+                destination.yRot(),
+                destination.xRot(),
+                destination.playerId());
     }
 
     public TeleportDestination asDestination() {
@@ -147,7 +155,8 @@ public final class TeleportPos {
     private TeleportPos checkColumn(WorldServer world, BlockPos column, int offset) {
         BlockPos feet = column.up(offset);
         BlockPos head = feet.up();
-        boolean clear = !world.getBlockState(feet).causesSuffocation() && !world.getBlockState(head).causesSuffocation();
+        boolean clear = !world.getBlockState(feet).causesSuffocation()
+                && !world.getBlockState(head).causesSuffocation();
         return clear ? new TeleportPos(dimension, feet, yRot, xRot, playerId) : null;
     }
 

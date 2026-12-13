@@ -4,10 +4,6 @@ import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.WorldData;
 import com.breakinblocks.amu.util.NbtFiles;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.server.MinecraftServer;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,13 +16,15 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.server.MinecraftServer;
 
 public final class InventoryBackups {
     private static long lastPeriodic;
     private static long lastSnapshotTime;
 
-    private InventoryBackups() {
-    }
+    private InventoryBackups() {}
 
     public static boolean enabled() {
         return AMUConfig.get().admin.inventoryBackup.enabled;
@@ -62,7 +60,8 @@ public final class InventoryBackups {
             return Collections.emptyList();
         }
         try (Stream<Path> files = Files.list(dir)) {
-            List<Path> result = files.filter(p -> p.getFileName().toString().endsWith(".dat")).collect(Collectors.toCollection(ArrayList::new));
+            List<Path> result = files.filter(p -> p.getFileName().toString().endsWith(".dat"))
+                    .collect(Collectors.toCollection(ArrayList::new));
             result.sort(Comparator.comparingLong(InventoryBackups::timeOf).reversed());
             return result;
         } catch (IOException e) {
@@ -186,7 +185,8 @@ public final class InventoryBackups {
         }
     }
 
-    public static boolean restoreOffline(MinecraftServer server, UUID uuid, InventorySnapshot snapshot, boolean inventory, boolean enderChest) {
+    public static boolean restoreOffline(
+            MinecraftServer server, UUID uuid, InventorySnapshot snapshot, boolean inventory, boolean enderChest) {
         Path playerDir = WorldData.worldDirectory(server).resolve("playerdata");
         Path datFile = playerDir.resolve(uuid + ".dat");
         if (Files.notExists(datFile)) {

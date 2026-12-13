@@ -10,13 +10,6 @@ import com.breakinblocks.amu.data.WorldData;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommand;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.text.TextFormatting;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,6 +20,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.command.CommandException;
+import net.minecraft.command.ICommand;
+import net.minecraft.command.ICommandSender;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.text.TextFormatting;
 
 public final class WipePlayerCommand implements AMUCommand {
     private static final long CONFIRM_WINDOW = 30000L;
@@ -75,7 +74,8 @@ public final class WipePlayerCommand implements AMUCommand {
         });
     }
 
-    private static void wipe(MinecraftServer server, ICommandSender sender, GameProfile profile, boolean confirm) throws CommandException {
+    private static void wipe(MinecraftServer server, ICommandSender sender, GameProfile profile, boolean confirm)
+            throws CommandException {
         UUID target = profile.getId();
         if (server.getPlayerList().getPlayerByUUID(target) != null) {
             throw new CommandException(Translations.text("amu.wipe.player_online"));
@@ -85,17 +85,23 @@ public final class WipePlayerCommand implements AMUCommand {
         UUID actor = actorPlayer == null ? CONSOLE : actorPlayer.getUniqueID();
         if (!confirm) {
             PENDING.put(actor, new Pending(target, System.currentTimeMillis()));
-            AMUCommandBase.reply(sender, Translations.translatable("amu.wipe.would_delete", profile.getName()), TextFormatting.GOLD);
+            AMUCommandBase.reply(
+                    sender, Translations.translatable("amu.wipe.would_delete", profile.getName()), TextFormatting.GOLD);
             for (Path file : files) {
                 if (Files.exists(file)) {
                     AMUCommandBase.reply(sender, Text.colored("  " + file.getFileName(), TextFormatting.GRAY));
                 }
             }
-            AMUCommandBase.reply(sender, Translations.translatable("amu.wipe.confirm_prompt", profile.getName()), TextFormatting.YELLOW);
+            AMUCommandBase.reply(
+                    sender,
+                    Translations.translatable("amu.wipe.confirm_prompt", profile.getName()),
+                    TextFormatting.YELLOW);
             return;
         }
         Pending pending = PENDING.get(actor);
-        if (pending == null || !pending.target.equals(target) || System.currentTimeMillis() - pending.when > CONFIRM_WINDOW) {
+        if (pending == null
+                || !pending.target.equals(target)
+                || System.currentTimeMillis() - pending.when > CONFIRM_WINDOW) {
             throw new CommandException(Translations.text("amu.wipe.no_pending"));
         }
         PENDING.remove(actor);
@@ -106,7 +112,10 @@ public final class WipePlayerCommand implements AMUCommand {
                     deleted.add(file.getFileName().toString());
                 }
             } catch (IOException e) {
-                AMUCommandBase.fail(sender, Translations.translatable("amu.wipe.failed", file.getFileName().toString(), e.getMessage()));
+                AMUCommandBase.fail(
+                        sender,
+                        Translations.translatable(
+                                "amu.wipe.failed", file.getFileName().toString(), e.getMessage()));
             }
         }
         if (PlayerDataStore.deleteFile(target)) {
@@ -116,7 +125,12 @@ public final class WipePlayerCommand implements AMUCommand {
             deleted.add("inventories/" + target);
         }
         AMU.LOGGER.warn("{} wiped player data for {} ({}): {}", sender.getName(), profile.getName(), target, deleted);
-        AMUCommandBase.announce(server, sender, Text.color(Translations.translatable("amu.wipe.done", profile.getName(), deleted.size()), TextFormatting.GOLD));
+        AMUCommandBase.announce(
+                server,
+                sender,
+                Text.color(
+                        Translations.translatable("amu.wipe.done", profile.getName(), deleted.size()),
+                        TextFormatting.GOLD));
         for (String name : deleted) {
             AMUCommandBase.reply(sender, Text.colored("  " + name, TextFormatting.GRAY));
         }

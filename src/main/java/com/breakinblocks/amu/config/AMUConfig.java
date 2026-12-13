@@ -8,11 +8,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.Item;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.Loader;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -23,6 +18,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.Item;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.Loader;
 
 public final class AMUConfig {
     private static final Gson GSON = new GsonBuilder()
@@ -55,7 +54,11 @@ public final class AMUConfig {
         Path path = configPath();
         try {
             if (Files.notExists(path)) {
-                Path defaults = configDir().resolve("..").resolve("defaultconfigs").resolve(FILE_NAME).normalize();
+                Path defaults = configDir()
+                        .resolve("..")
+                        .resolve("defaultconfigs")
+                        .resolve(FILE_NAME)
+                        .normalize();
                 Files.createDirectories(path.getParent());
                 if (Files.exists(defaults)) {
                     Files.copy(defaults, path);
@@ -64,7 +67,8 @@ public final class AMUConfig {
             }
             JsonObject merged = GSON.toJsonTree(new AMUConfig()).getAsJsonObject();
             if (Files.exists(path)) {
-                JsonElement parsed = new JsonParser().parse(new String(Files.readAllBytes(path), StandardCharsets.UTF_8));
+                JsonElement parsed =
+                        new JsonParser().parse(new String(Files.readAllBytes(path), StandardCharsets.UTF_8));
                 if (parsed.isJsonObject()) {
                     merge(merged, parsed.getAsJsonObject());
                 }
@@ -123,7 +127,8 @@ public final class AMUConfig {
         backup.intervalMinutes = clamp("inventory_backup.interval_minutes", backup.intervalMinutes, 0, 1440);
         backup.maxPerPlayer = clamp("inventory_backup.max_per_player", backup.maxPerPlayer, 1, 500);
         backup.maxDeathsPerPlayer = clamp("inventory_backup.max_deaths_per_player", backup.maxDeathsPerPlayer, 1, 500);
-        misc.announcements.intervalSeconds = clamp("announcements.interval_seconds", misc.announcements.intervalSeconds, 30, 86400);
+        misc.announcements.intervalSeconds =
+                clamp("announcements.interval_seconds", misc.announcements.intervalSeconds, 30, 86400);
         misc.afk.timeoutSeconds = clamp("afk.timeout_seconds", misc.afk.timeoutSeconds, 30, 86400);
         misc.afk.kickAfterSeconds = clamp("afk.kick_after_seconds", misc.afk.kickAfterSeconds, 0, 86400);
     }
@@ -140,8 +145,7 @@ public final class AMUConfig {
     public static class Toggle {
         public boolean enabled = true;
 
-        public Toggle() {
-        }
+        public Toggle() {}
 
         public Toggle(boolean enabled) {
             this.enabled = enabled;
@@ -156,8 +160,7 @@ public final class AMUConfig {
         public int costItemCount = 1;
         transient String name = "";
 
-        public Timed() {
-        }
+        public Timed() {}
 
         public Timed(int cooldown, int warmup) {
             this.cooldown = cooldown;
@@ -193,8 +196,7 @@ public final class AMUConfig {
         public int max = 10;
         public boolean onlyOnDeath = false;
 
-        public Back() {
-        }
+        public Back() {}
 
         public Back(int cooldown, int warmup) {
             super(cooldown, warmup);
@@ -208,8 +210,7 @@ public final class AMUConfig {
     public static class Spawn extends Timed {
         public Map<String, String> dimensionOverrides = new LinkedHashMap<>();
 
-        public Spawn() {
-        }
+        public Spawn() {}
 
         public Spawn(int cooldown, int warmup) {
             super(cooldown, warmup);
@@ -220,8 +221,7 @@ public final class AMUConfig {
         public int max = 1;
         public int homeMinY = Integer.MIN_VALUE;
 
-        public Home() {
-        }
+        public Home() {}
 
         public Home(int cooldown, int warmup) {
             super(cooldown, warmup);
@@ -235,8 +235,7 @@ public final class AMUConfig {
     public static class Tpa extends Timed {
         public int requestTimeout = 60;
 
-        public Tpa() {
-        }
+        public Tpa() {}
 
         public Tpa(int cooldown, int warmup) {
             super(cooldown, warmup);
@@ -255,8 +254,7 @@ public final class AMUConfig {
         public boolean allowCustomMinMaxDistance = false;
         public boolean allowOtherDimension = false;
 
-        public Rtp() {
-        }
+        public Rtp() {}
 
         public Rtp(int cooldown, int warmup) {
             super(cooldown, warmup);
@@ -306,7 +304,8 @@ public final class AMUConfig {
     }
 
     public static class CommandSpy extends Toggle {
-        public List<String> ignoredCommands = new ArrayList<>(Arrays.asList("msg", "tell", "w", "r", "pm", "m", "sc", "staffchat", "ignore"));
+        public List<String> ignoredCommands =
+                new ArrayList<>(Arrays.asList("msg", "tell", "w", "r", "pm", "m", "sc", "staffchat", "ignore"));
     }
 
     public static class StaffChat extends Toggle {

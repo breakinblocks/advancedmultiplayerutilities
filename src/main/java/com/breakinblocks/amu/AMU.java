@@ -13,7 +13,12 @@ import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = AMU.MOD_ID, name = AMU.MOD_NAME, version = AMU.VERSION, acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.12.2]")
+@Mod(
+        modid = AMU.MOD_ID,
+        name = AMU.MOD_NAME,
+        version = AMU.VERSION,
+        acceptableRemoteVersions = "*",
+        acceptedMinecraftVersions = "[1.12.2]")
 public final class AMU {
     public static final String MOD_ID = "amu";
     public static final String MOD_NAME = "Advanced Multiplayer Utilities";
@@ -42,7 +47,9 @@ public final class AMU {
     public void serverStarted(FMLServerStartedEvent event) {
         if (Boolean.getBoolean("amu.selftest")) {
             try {
-                Class.forName("com.breakinblocks.amu.selftest.SelfTest").getMethod("start").invoke(null);
+                Class.forName("com.breakinblocks.amu.selftest.SelfTest")
+                        .getMethod("start")
+                        .invoke(null);
             } catch (ReflectiveOperationException e) {
                 LOGGER.error("Self test harness requested but not available", e);
             }

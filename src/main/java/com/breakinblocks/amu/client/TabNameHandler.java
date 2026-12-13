@@ -10,8 +10,7 @@ import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 
 public final class TabNameHandler {
-    private TabNameHandler() {
-    }
+    private TabNameHandler() {}
 
     public static void handle(UpdateTabNameMessage message) {
         NetHandlerPlayClient connection = Minecraft.getMinecraft().getConnection();
@@ -28,7 +27,8 @@ public final class TabNameHandler {
             marker.getStyle().setColor(message.recording().color());
             component.appendSibling(marker);
         }
-        ITextComponent name = new TextComponentString(message.nickname().isEmpty() ? message.name() : message.nickname());
+        ITextComponent name =
+                new TextComponentString(message.nickname().isEmpty() ? message.name() : message.nickname());
         if (message.afk()) {
             name.getStyle().setColor(TextFormatting.GRAY);
         }

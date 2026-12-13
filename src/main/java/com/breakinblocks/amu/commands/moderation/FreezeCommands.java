@@ -6,6 +6,9 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.moderation.FreezeManager;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -13,10 +16,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 
 public final class FreezeCommands implements AMUCommand {
     @Override
@@ -47,7 +46,12 @@ public final class FreezeCommands implements AMUCommand {
                 } else {
                     FreezeManager.unfreeze(target);
                 }
-                ITextComponent message = Text.color(Translations.translatable(freeze ? "amu.freeze.notify_frozen" : "amu.freeze.notify_unfrozen", target.getDisplayName(), sender.getDisplayName()), TextFormatting.GOLD);
+                ITextComponent message = Text.color(
+                        Translations.translatable(
+                                freeze ? "amu.freeze.notify_frozen" : "amu.freeze.notify_unfrozen",
+                                target.getDisplayName(),
+                                sender.getDisplayName()),
+                        TextFormatting.GOLD);
                 ModerationFeedback.notifyAdmins(server, sender, target, message);
             }
 

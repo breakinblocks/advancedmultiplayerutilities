@@ -2,16 +2,14 @@ package com.breakinblocks.amu.teleport;
 
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Optional;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.ITextComponent;
 
-import java.util.Optional;
-
 public final class TeleportCost {
-    private TeleportCost() {
-    }
+    private TeleportCost() {}
 
     public static Optional<ITextComponent> check(EntityPlayerMP player, AMUConfig.Timed config) {
         int xp = config.costXp(player);
@@ -20,7 +18,8 @@ public final class TeleportCost {
         }
         Optional<Item> item = config.costItem();
         if (item.isPresent() && count(player, item.get()) < config.costItemCount) {
-            return Optional.of(Translations.translatable("amu.teleport.cost_item", config.costItemCount, new ItemStack(item.get()).getTextComponent()));
+            return Optional.of(Translations.translatable(
+                    "amu.teleport.cost_item", config.costItemCount, new ItemStack(item.get()).getTextComponent()));
         }
         return Optional.empty();
     }

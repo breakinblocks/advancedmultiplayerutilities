@@ -9,16 +9,15 @@ import com.breakinblocks.amu.util.Dimensions;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.breakinblocks.amu.util.Translations;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextFormatting;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 public final class BackCommands implements AMUCommand {
     @Override
@@ -32,14 +31,21 @@ public final class BackCommands implements AMUCommand {
         if (AMUConfig.get().teleportation.back.enabled) {
             commands.add(new AMUCommandBase("back", 0) {
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     EntityPlayerMP player = requirePlayer(sender);
                     PlayerDataStore.getOrCreate(player).ifPresent(data -> {
                         if (data.teleportHistory().isEmpty()) {
-                            player.sendMessage(Text.color(Translations.translatable("amu.back.history_empty"), TextFormatting.RED));
+                            player.sendMessage(Text.color(
+                                    Translations.translatable("amu.back.history_empty"), TextFormatting.RED));
                             return;
                         }
-                        data.backTeleporter.teleport(player, p -> Optional.of(data.teleportHistory().getLast().safeFor(p))).report(player);
+                        data.backTeleporter
+                                .teleport(
+                                        player,
+                                        p -> Optional.of(
+                                                data.teleportHistory().getLast().safeFor(p)))
+                                .report(player);
                     });
                 }
             });
@@ -47,30 +53,41 @@ public final class BackCommands implements AMUCommand {
         if (AMUConfig.get().teleportation.backtodeath.enabled) {
             commands.add(new AMUCommandBase("deathpoint", 0) {
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     EntityPlayerMP player = requirePlayer(sender);
                     PlayerDataStore.getOrCreate(player).ifPresent(data -> {
                         TeleportPos death = data.lastDeath();
                         if (death == null) {
-                            player.sendMessage(Text.color(Translations.translatable("amu.death.none"), TextFormatting.RED));
+                            player.sendMessage(
+                                    Text.color(Translations.translatable("amu.death.none"), TextFormatting.RED));
                             return;
                         }
-                        String where = death.dimension() == player.dimension ? death.posAsString() : Dimensions.label(death.dimension()) + " " + death.posAsString();
-                        player.sendMessage(Text.color(Translations.translatable("amu.death.point", where, TimeFormat.ago(data.lastDeathTime())), TextFormatting.GOLD));
+                        String where = death.dimension() == player.dimension
+                                ? death.posAsString()
+                                : Dimensions.label(death.dimension()) + " " + death.posAsString();
+                        player.sendMessage(Text.color(
+                                Translations.translatable(
+                                        "amu.death.point", where, TimeFormat.ago(data.lastDeathTime())),
+                                TextFormatting.GOLD));
                     });
                 }
             });
             commands.add(new AMUCommandBase("backtodeath", 0) {
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     EntityPlayerMP player = requirePlayer(sender);
                     PlayerDataStore.getOrCreate(player).ifPresent(data -> {
                         TeleportPos death = data.lastDeath();
                         if (death == null) {
-                            player.sendMessage(Text.color(Translations.translatable("amu.death.none"), TextFormatting.RED));
+                            player.sendMessage(
+                                    Text.color(Translations.translatable("amu.death.none"), TextFormatting.RED));
                             return;
                         }
-                        data.backToDeathTeleporter.teleport(player, p -> Optional.of(death.safeFor(p))).report(player);
+                        data.backToDeathTeleporter
+                                .teleport(player, p -> Optional.of(death.safeFor(p)))
+                                .report(player);
                     });
                 }
             });

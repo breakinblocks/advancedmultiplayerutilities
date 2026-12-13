@@ -6,6 +6,8 @@ import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.util.BlockUtil;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLeaves;
 import net.minecraft.block.state.IBlockState;
@@ -18,12 +20,8 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
 
-import javax.annotation.Nullable;
-import java.util.Optional;
-
 public final class RtpSearch {
-    private RtpSearch() {
-    }
+    private RtpSearch() {}
 
     public static boolean ignoredBlock(IBlockState state) {
         Block block = state.getBlock();
@@ -39,12 +37,14 @@ public final class RtpSearch {
         return id != null && AMUConfig.get().teleportation.rtp.ignoredBiomes.contains(id.toString());
     }
 
-    public static Optional<TeleportPos> find(WorldServer world, EntityPlayerMP player, int minDistance, int maxDistance) {
+    public static Optional<TeleportPos> find(
+            WorldServer world, EntityPlayerMP player, int minDistance, int maxDistance) {
         int maxTries = AMUConfig.get().teleportation.rtp.maxTries;
         for (int attempt = 0; attempt < maxTries; attempt++) {
             double distance = minDistance + world.rand.nextDouble() * (maxDistance - minDistance);
             double angle = world.rand.nextDouble() * Math.PI * 2.0D;
-            BlockPos candidate = new BlockPos(MathHelper.floor(Math.cos(angle) * distance), 255, MathHelper.floor(Math.sin(angle) * distance));
+            BlockPos candidate = new BlockPos(
+                    MathHelper.floor(Math.cos(angle) * distance), 255, MathHelper.floor(Math.sin(angle) * distance));
             if (!world.getWorldBorder().contains(candidate) || ignoredBiome(world.getBiome(candidate))) {
                 continue;
             }
@@ -72,8 +72,11 @@ public final class RtpSearch {
         BlockPos start = new BlockPos(surface.getX(), world.getSeaLevel(), surface.getZ());
         for (BlockPos pos : BlockUtil.spiral(start, 16, EnumFacing.EAST, EnumFacing.SOUTH)) {
             IBlockState state = world.getBlockState(pos);
-            if (state.getMaterial().blocksMovement() && !ignoredBlock(state)
-                    && world.isAirBlock(pos.up(1)) && world.isAirBlock(pos.up(2)) && world.isAirBlock(pos.up(3))) {
+            if (state.getMaterial().blocksMovement()
+                    && !ignoredBlock(state)
+                    && world.isAirBlock(pos.up(1))
+                    && world.isAirBlock(pos.up(2))
+                    && world.isAirBlock(pos.up(3))) {
                 return pos.toImmutable();
             }
         }

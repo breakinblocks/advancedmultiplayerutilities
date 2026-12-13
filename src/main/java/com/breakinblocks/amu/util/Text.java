@@ -7,8 +7,7 @@ import net.minecraft.util.text.event.ClickEvent;
 import net.minecraft.util.text.event.HoverEvent;
 
 public final class Text {
-    private Text() {
-    }
+    private Text() {}
 
     public static ITextComponent literal(String text) {
         return new TextComponentString(text);
@@ -41,7 +40,10 @@ public final class Text {
     public static ITextComponent join(ITextComponent first, Object... rest) {
         ITextComponent result = first.createCopy();
         for (Object part : rest) {
-            result.appendSibling(part instanceof ITextComponent ? ((ITextComponent) part).createCopy() : new TextComponentString(String.valueOf(part)));
+            result.appendSibling(
+                    part instanceof ITextComponent
+                            ? ((ITextComponent) part).createCopy()
+                            : new TextComponentString(String.valueOf(part)));
         }
         return result;
     }

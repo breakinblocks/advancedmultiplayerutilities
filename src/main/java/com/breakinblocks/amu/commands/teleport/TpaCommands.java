@@ -14,6 +14,12 @@ import com.breakinblocks.amu.teleport.TeleportRequests;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -21,13 +27,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 public final class TpaCommands implements AMUCommand {
     @Override
@@ -40,7 +39,8 @@ public final class TpaCommands implements AMUCommand {
         return Arrays.asList(
                 new AMUCommandBase("tpa", 0) {
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender) + " <player>");
                         }
@@ -54,7 +54,8 @@ public final class TpaCommands implements AMUCommand {
                 },
                 new AMUCommandBase("tpahere", 0) {
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender) + " <player>");
                         }
@@ -68,7 +69,8 @@ public final class TpaCommands implements AMUCommand {
                 },
                 new AMUCommandBase("tpaccept", 0) {
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender) + " <id>");
                         }
@@ -77,7 +79,8 @@ public final class TpaCommands implements AMUCommand {
                 },
                 new AMUCommandBase("tpdeny", 0) {
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender) + " <id>");
                         }
@@ -86,17 +89,20 @@ public final class TpaCommands implements AMUCommand {
                 },
                 new AMUCommandBase("tptoggle", 0) {
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         EntityPlayerMP player = requirePlayer(sender);
                         PlayerDataStore.getOrCreate(player).ifPresent(data -> {
                             data.setTpaDisabled(!data.tpaDisabled());
-                            player.sendMessage(Translations.translatable(data.tpaDisabled() ? "amu.tpa.toggle_off" : "amu.tpa.toggle_on"));
+                            player.sendMessage(Translations.translatable(
+                                    data.tpaDisabled() ? "amu.tpa.toggle_off" : "amu.tpa.toggle_on"));
                         });
                     }
                 },
                 new AMUCommandBase("tpauto", 0) {
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         EntityPlayerMP player = requirePlayer(sender);
                         if (args.length == 0) {
                             listAuto(player);
@@ -109,8 +115,7 @@ public final class TpaCommands implements AMUCommand {
                     protected List<String> complete(MinecraftServer server, ICommandSender sender, String[] args) {
                         return args.length == 1 ? players(server, args) : Collections.<String>emptyList();
                     }
-                }
-        );
+                });
     }
 
     private static void request(EntityPlayerMP source, EntityPlayerMP target, boolean here) {
@@ -135,7 +140,8 @@ public final class TpaCommands implements AMUCommand {
             source.sendMessage(Text.color(Translations.translatable("amu.tpa.already_sent"), TextFormatting.RED));
             return;
         }
-        TeleportResult cooldown = here ? targetData.tpaTeleporter.checkCooldown(target) : sourceData.tpaTeleporter.checkCooldown(source);
+        TeleportResult cooldown =
+                here ? targetData.tpaTeleporter.checkCooldown(target) : sourceData.tpaTeleporter.checkCooldown(source);
         if (!cooldown.isSuccess()) {
             cooldown.report(source);
             return;
@@ -145,17 +151,24 @@ public final class TpaCommands implements AMUCommand {
             TeleportResult result = perform(request, source, target);
             if (result.isSuccess()) {
                 TeleportRequests.remove(request.id());
-                source.sendMessage(Text.color(Translations.translatable("amu.tpa.auto_accepted", target.getDisplayName()), TextFormatting.GREEN));
-                target.sendMessage(Text.color(Translations.translatable("amu.tpa.auto_accepted_notice", source.getDisplayName()), TextFormatting.GREEN));
+                source.sendMessage(Text.color(
+                        Translations.translatable("amu.tpa.auto_accepted", target.getDisplayName()),
+                        TextFormatting.GREEN));
+                target.sendMessage(Text.color(
+                        Translations.translatable("amu.tpa.auto_accepted_notice", source.getDisplayName()),
+                        TextFormatting.GREEN));
             }
             result.report(source);
             return;
         }
         EntityPlayerMP mover = here ? target : source;
         EntityPlayerMP destination = here ? source : target;
-        target.sendMessage(Translations.translatable("amu.tpa.notify",
-                Text.color(mover.getDisplayName().createCopy(), TextFormatting.YELLOW), Text.color(destination.getDisplayName().createCopy(), TextFormatting.YELLOW)));
-        ITextComponent accept = Text.bold(Text.color(Translations.translatable("amu.tpa.accept"), TextFormatting.GREEN));
+        target.sendMessage(Translations.translatable(
+                "amu.tpa.notify",
+                Text.color(mover.getDisplayName().createCopy(), TextFormatting.YELLOW),
+                Text.color(destination.getDisplayName().createCopy(), TextFormatting.YELLOW)));
+        ITextComponent accept =
+                Text.bold(Text.color(Translations.translatable("amu.tpa.accept"), TextFormatting.GREEN));
         Text.runCommand(accept, CommandNames.action("tpaccept " + request.id()));
         Text.hover(accept, Translations.translatable("amu.tpa.accept.tooltip"));
         ITextComponent deny = Text.bold(Text.color(Translations.translatable("amu.tpa.deny"), TextFormatting.RED));
@@ -165,7 +178,8 @@ public final class TpaCommands implements AMUCommand {
         source.sendMessage(Translations.translatable("amu.tpa.request_sent"));
     }
 
-    private static TeleportResult perform(TeleportRequests.Request request, EntityPlayerMP source, EntityPlayerMP target) {
+    private static TeleportResult perform(
+            TeleportRequests.Request request, EntityPlayerMP source, EntityPlayerMP target) {
         PlayerData sourceData = PlayerDataStore.getOrCreate(source).orElse(null);
         PlayerData targetData = PlayerDataStore.getOrCreate(target).orElse(null);
         if (sourceData == null || targetData == null) {
@@ -249,7 +263,8 @@ public final class TpaCommands implements AMUCommand {
                 added = true;
             }
             data.markDirty();
-            player.sendMessage(Translations.translatable(added ? "amu.tpa.auto_added" : "amu.tpa.auto_removed", profile.getName()));
+            player.sendMessage(Translations.translatable(
+                    added ? "amu.tpa.auto_added" : "amu.tpa.auto_removed", profile.getName()));
         });
     }
 }

@@ -13,6 +13,9 @@ import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -20,10 +23,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.stats.StatList;
 import net.minecraft.util.text.TextFormatting;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public final class WhoisCommand implements AMUCommand {
     @Override
@@ -54,7 +53,8 @@ public final class WhoisCommand implements AMUCommand {
         });
     }
 
-    private static void whois(MinecraftServer server, ICommandSender sender, GameProfile profile) throws CommandException {
+    private static void whois(MinecraftServer server, ICommandSender sender, GameProfile profile)
+            throws CommandException {
         PlayerData data = PlayerDataStore.getOrCreate(server, profile.getId()).orElse(null);
         if (data == null) {
             throw new CommandException(Translations.text("amu.unknown_player", profile.getName()));
@@ -65,15 +65,27 @@ public final class WhoisCommand implements AMUCommand {
         line(sender, "amu.whois.uuid", profile.getId().toString());
         line(sender, "amu.whois.permission_level", permissionLevel(online));
         if (online != null) {
-            line(sender, "amu.whois.game_mode", online.interactionManager.getGameType().getName());
+            line(
+                    sender,
+                    "amu.whois.game_mode",
+                    online.interactionManager.getGameType().getName());
         }
         TeleportPos pos = online != null ? TeleportPos.of(online) : data.lastSeen();
         if (pos != null) {
-            line(sender, online != null ? "amu.whois.position" : "amu.whois.last_position", pos.dimensionLabel() + " " + pos.posAsString());
+            line(
+                    sender,
+                    online != null ? "amu.whois.position" : "amu.whois.last_position",
+                    pos.dimensionLabel() + " " + pos.posAsString());
         }
         if (online != null) {
-            line(sender, "amu.whois.health", TimeFormat.twoDecimals(online.getHealth()) + " / " + TimeFormat.twoDecimals(online.getMaxHealth()));
-            line(sender, "amu.whois.food", Integer.toString(online.getFoodStats().getFoodLevel()));
+            line(
+                    sender,
+                    "amu.whois.health",
+                    TimeFormat.twoDecimals(online.getHealth()) + " / " + TimeFormat.twoDecimals(online.getMaxHealth()));
+            line(
+                    sender,
+                    "amu.whois.food",
+                    Integer.toString(online.getFoodStats().getFoodLevel()));
         }
         long playTicks = Leaderboard.statsFor(server, profile.getId()).readStat(StatList.PLAY_ONE_MINUTE);
         line(sender, "amu.whois.playtime", TimeFormat.ticksToPlaytime(playTicks));
@@ -104,7 +116,10 @@ public final class WhoisCommand implements AMUCommand {
         }
         line(sender, "amu.whois.flags", flags.isEmpty() ? Translations.text("amu.none") : String.join(", ", flags));
         line(sender, "amu.whois.homes", Integer.toString(data.homes().size()));
-        line(sender, "amu.whois.snapshots", Integer.toString(InventoryBackups.list(profile.getId()).size()));
+        line(
+                sender,
+                "amu.whois.snapshots",
+                Integer.toString(InventoryBackups.list(profile.getId()).size()));
     }
 
     private static String permissionLevel(EntityPlayerMP online) {
@@ -120,9 +135,11 @@ public final class WhoisCommand implements AMUCommand {
     }
 
     private static void line(ICommandSender sender, String key, String value) {
-        AMUCommandBase.reply(sender, Text.join(
-                Text.color(Translations.translatable(key), TextFormatting.AQUA),
-                Text.colored(": ", TextFormatting.GRAY),
-                Text.colored(value, TextFormatting.WHITE)));
+        AMUCommandBase.reply(
+                sender,
+                Text.join(
+                        Text.color(Translations.translatable(key), TextFormatting.AQUA),
+                        Text.colored(": ", TextFormatting.GRAY),
+                        Text.colored(value, TextFormatting.WHITE)));
     }
 }

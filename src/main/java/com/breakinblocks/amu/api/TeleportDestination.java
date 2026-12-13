@@ -1,24 +1,27 @@
 package com.breakinblocks.amu.api;
 
+import java.util.Objects;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 
-import javax.annotation.Nullable;
-import java.util.Objects;
-import java.util.UUID;
-
 public final class TeleportDestination {
     private final int dimension;
     private final BlockPos pos;
+
     @Nullable
     private final Float yRot;
+
     @Nullable
     private final Float xRot;
+
     @Nullable
     private final UUID playerId;
 
-    public TeleportDestination(int dimension, BlockPos pos, @Nullable Float yRot, @Nullable Float xRot, @Nullable UUID playerId) {
+    public TeleportDestination(
+            int dimension, BlockPos pos, @Nullable Float yRot, @Nullable Float xRot, @Nullable UUID playerId) {
         this.dimension = dimension;
         this.pos = pos.toImmutable();
         this.yRot = yRot;
@@ -74,8 +77,11 @@ public final class TeleportDestination {
             return false;
         }
         TeleportDestination that = (TeleportDestination) other;
-        return dimension == that.dimension && pos.equals(that.pos) && Objects.equals(yRot, that.yRot)
-                && Objects.equals(xRot, that.xRot) && Objects.equals(playerId, that.playerId);
+        return dimension == that.dimension
+                && pos.equals(that.pos)
+                && Objects.equals(yRot, that.yRot)
+                && Objects.equals(xRot, that.xRot)
+                && Objects.equals(playerId, that.playerId);
     }
 
     @Override

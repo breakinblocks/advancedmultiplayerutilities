@@ -12,8 +12,7 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
 
 public final class StaffChat {
-    private StaffChat() {
-    }
+    private StaffChat() {}
 
     public static boolean enabled() {
         return AMUConfig.get().admin.staffchat.enabled;
@@ -24,12 +23,15 @@ public final class StaffChat {
     }
 
     public static boolean inMode(EntityPlayerMP player) {
-        return PlayerDataStore.get(player.getUniqueID()).map(PlayerData::staffChatMode).orElse(false);
+        return PlayerDataStore.get(player.getUniqueID())
+                .map(PlayerData::staffChatMode)
+                .orElse(false);
     }
 
     public static void send(MinecraftServer server, ITextComponent senderName, String message) {
         AMUConfig.StaffChat config = AMUConfig.get().admin.staffchat;
-        ITextComponent line = Text.join(Text.colored(config.prefix + " ", TextFormatting.AQUA),
+        ITextComponent line = Text.join(
+                Text.colored(config.prefix + " ", TextFormatting.AQUA),
                 Text.color(senderName.createCopy(), TextFormatting.AQUA),
                 Text.colored(": " + message, TextFormatting.AQUA));
         for (EntityPlayerMP player : server.getPlayerList().getPlayers()) {

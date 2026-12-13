@@ -2,10 +2,9 @@ package com.breakinblocks.amu.net;
 
 import com.breakinblocks.amu.data.PlayerData;
 import io.netty.buffer.ByteBuf;
+import java.util.UUID;
 import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
-
-import java.util.UUID;
 
 public final class UpdateTabNameMessage implements IMessage {
     private UUID uuid;
@@ -14,10 +13,10 @@ public final class UpdateTabNameMessage implements IMessage {
     private PlayerData.RecordingStatus recording;
     private boolean afk;
 
-    public UpdateTabNameMessage() {
-    }
+    public UpdateTabNameMessage() {}
 
-    public UpdateTabNameMessage(UUID uuid, String name, String nickname, PlayerData.RecordingStatus recording, boolean afk) {
+    public UpdateTabNameMessage(
+            UUID uuid, String name, String nickname, PlayerData.RecordingStatus recording, boolean afk) {
         this.uuid = uuid;
         this.name = name;
         this.nickname = nickname;

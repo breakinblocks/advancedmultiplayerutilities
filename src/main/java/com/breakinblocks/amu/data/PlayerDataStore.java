@@ -3,12 +3,6 @@ package com.breakinblocks.amu.data;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.util.NbtFiles;
 import com.mojang.authlib.GameProfile;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
-import net.minecraftforge.common.util.FakePlayer;
-
-import javax.annotation.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,12 +15,16 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+import net.minecraftforge.common.util.FakePlayer;
 
 public final class PlayerDataStore {
     private static final Map<UUID, PlayerData> LOADED = new HashMap<>();
 
-    private PlayerDataStore() {
-    }
+    private PlayerDataStore() {}
 
     public static Path directory() {
         return WorldData.dir("playerdata");
@@ -116,16 +114,17 @@ public final class PlayerDataStore {
         }
         try (Stream<Path> files = Files.list(dir)) {
             List<UUID> result = new ArrayList<>();
-            files.filter(path -> path.getFileName().toString().matches(".*\\.dat(?:_old)?")).forEach(path -> {
-                String base = path.getFileName().toString();
-                try {
-                    UUID id = UUID.fromString(base.substring(0, base.indexOf(".dat")));
-                    if (!result.contains(id)) {
-                        result.add(id);
-                    }
-                } catch (IllegalArgumentException ignored) {
-                }
-            });
+            files.filter(path -> path.getFileName().toString().matches(".*\\.dat(?:_old)?"))
+                    .forEach(path -> {
+                        String base = path.getFileName().toString();
+                        try {
+                            UUID id = UUID.fromString(base.substring(0, base.indexOf(".dat")));
+                            if (!result.contains(id)) {
+                                result.add(id);
+                            }
+                        } catch (IllegalArgumentException ignored) {
+                        }
+                    });
             return result;
         } catch (IOException e) {
             AMU.LOGGER.error("Failed to list player data: {}", e.toString());

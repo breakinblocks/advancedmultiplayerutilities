@@ -8,6 +8,9 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.events.ServerEvents;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -15,10 +18,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 
 public final class RecordingCommands implements AMUCommand {
     @Override
@@ -69,7 +68,10 @@ public final class RecordingCommands implements AMUCommand {
             String key = status == PlayerData.RecordingStatus.RECORDING
                     ? (enabling ? "amu.status.start_record" : "amu.status.stop_record")
                     : (enabling ? "amu.status.start_stream" : "amu.status.stop_stream");
-            ITextComponent message = Text.join(Text.color(player.getDisplayName().createCopy(), TextFormatting.YELLOW), " ", Translations.translatable(key));
+            ITextComponent message = Text.join(
+                    Text.color(player.getDisplayName().createCopy(), TextFormatting.YELLOW),
+                    " ",
+                    Translations.translatable(key));
             server.getPlayerList().sendMessage(message);
             data.sendTabName(server);
         });

@@ -1,15 +1,14 @@
 package com.breakinblocks.amu.backup;
 
 import com.breakinblocks.amu.util.Dimensions;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.NonNullList;
 import net.minecraftforge.common.util.Constants;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class InventorySnapshot {
     public static final int MAIN_SIZE = 36;
@@ -31,9 +30,22 @@ public final class InventorySnapshot {
     private final float xpProgress;
     private final int xpTotal;
 
-    private InventorySnapshot(long time, String reason, String label, String playerName, String dimension, int x, int y, int z,
-                              List<ItemStack> main, List<ItemStack> armor, ItemStack offhand, List<ItemStack> enderChest,
-                              int xpLevel, float xpProgress, int xpTotal) {
+    private InventorySnapshot(
+            long time,
+            String reason,
+            String label,
+            String playerName,
+            String dimension,
+            int x,
+            int y,
+            int z,
+            List<ItemStack> main,
+            List<ItemStack> armor,
+            ItemStack offhand,
+            List<ItemStack> enderChest,
+            int xpLevel,
+            float xpProgress,
+            int xpTotal) {
         this.time = time;
         this.reason = reason;
         this.label = label;
@@ -68,10 +80,22 @@ public final class InventorySnapshot {
         for (int i = 0; i < player.getInventoryEnderChest().getSizeInventory(); i++) {
             ender.add(player.getInventoryEnderChest().getStackInSlot(i).copy());
         }
-        return new InventorySnapshot(time, reason, label, player.getName(),
-                Dimensions.name(player.dimension), player.getPosition().getX(), player.getPosition().getY(), player.getPosition().getZ(),
-                main, armor, player.inventory.offHandInventory.get(0).copy(), ender,
-                player.experienceLevel, player.experience, player.experienceTotal);
+        return new InventorySnapshot(
+                time,
+                reason,
+                label,
+                player.getName(),
+                Dimensions.name(player.dimension),
+                player.getPosition().getX(),
+                player.getPosition().getY(),
+                player.getPosition().getZ(),
+                main,
+                armor,
+                player.inventory.offHandInventory.get(0).copy(),
+                ender,
+                player.experienceLevel,
+                player.experience,
+                player.experienceTotal);
     }
 
     public long time() {
@@ -165,7 +189,8 @@ public final class InventorySnapshot {
             player.inventory.mainInventory.set(i, i < main.size() ? main.get(i).copy() : ItemStack.EMPTY);
         }
         for (int i = 0; i < ARMOR_SIZE; i++) {
-            player.inventory.armorInventory.set(i, i < armor.size() ? armor.get(i).copy() : ItemStack.EMPTY);
+            player.inventory.armorInventory.set(
+                    i, i < armor.size() ? armor.get(i).copy() : ItemStack.EMPTY);
         }
         player.inventory.offHandInventory.set(0, offhand.copy());
         player.experienceLevel = xpLevel;
@@ -179,7 +204,9 @@ public final class InventorySnapshot {
     public void applyEnderChest(EntityPlayerMP player) {
         int size = player.getInventoryEnderChest().getSizeInventory();
         for (int i = 0; i < size; i++) {
-            player.getInventoryEnderChest().setInventorySlotContents(i, i < enderChest.size() ? enderChest.get(i).copy() : ItemStack.EMPTY);
+            player.getInventoryEnderChest()
+                    .setInventorySlotContents(
+                            i, i < enderChest.size() ? enderChest.get(i).copy() : ItemStack.EMPTY);
         }
         player.getInventoryEnderChest().markDirty();
     }
@@ -205,11 +232,22 @@ public final class InventorySnapshot {
     }
 
     public static InventorySnapshot read(NBTTagCompound tag) {
-        return new InventorySnapshot(tag.getLong("time"), tag.getString("reason"), tag.getString("label"), tag.getString("player_name"),
-                tag.getString("dimension"), tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"),
-                readList(tag.getTagList("main", Constants.NBT.TAG_COMPOUND)), readList(tag.getTagList("armor", Constants.NBT.TAG_COMPOUND)),
-                new ItemStack(tag.getCompoundTag("offhand")), readList(tag.getTagList("ender_chest", Constants.NBT.TAG_COMPOUND)),
-                tag.getInteger("xp_level"), tag.getFloat("xp_progress"), tag.getInteger("xp_total"));
+        return new InventorySnapshot(
+                tag.getLong("time"),
+                tag.getString("reason"),
+                tag.getString("label"),
+                tag.getString("player_name"),
+                tag.getString("dimension"),
+                tag.getInteger("x"),
+                tag.getInteger("y"),
+                tag.getInteger("z"),
+                readList(tag.getTagList("main", Constants.NBT.TAG_COMPOUND)),
+                readList(tag.getTagList("armor", Constants.NBT.TAG_COMPOUND)),
+                new ItemStack(tag.getCompoundTag("offhand")),
+                readList(tag.getTagList("ender_chest", Constants.NBT.TAG_COMPOUND)),
+                tag.getInteger("xp_level"),
+                tag.getFloat("xp_progress"),
+                tag.getInteger("xp_total"));
     }
 
     private static NBTTagList writeList(List<ItemStack> stacks) {
@@ -242,7 +280,8 @@ public final class InventorySnapshot {
             ItemStack stack = all.get(slot);
             if (!stack.isEmpty()) {
                 NBTTagCompound entry = new NBTTagCompound();
-                entry.setByte("Slot", (byte) (slot < MAIN_SIZE ? slot : slot < MAIN_SIZE + ARMOR_SIZE ? 100 + (slot - MAIN_SIZE) : 150));
+                entry.setByte("Slot", (byte)
+                        (slot < MAIN_SIZE ? slot : slot < MAIN_SIZE + ARMOR_SIZE ? 100 + (slot - MAIN_SIZE) : 150));
                 list.appendTag(stack.writeToNBT(entry));
             }
         }

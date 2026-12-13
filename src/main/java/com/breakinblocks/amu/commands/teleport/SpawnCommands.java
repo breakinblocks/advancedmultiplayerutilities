@@ -9,6 +9,12 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.data.WorldData;
 import com.breakinblocks.amu.util.Dimensions;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -17,13 +23,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
-
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
 
 public final class SpawnCommands implements AMUCommand {
     private static final Set<String> WARNED_WARPS = new HashSet<>();
@@ -39,7 +38,8 @@ public final class SpawnCommands implements AMUCommand {
         if (AMUConfig.get().teleportation.spawn.enabled) {
             commands.add(new AMUCommandBase("spawn", 0) {
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     spawn(requirePlayer(sender));
                 }
             });
@@ -47,7 +47,8 @@ public final class SpawnCommands implements AMUCommand {
         if (AMUConfig.get().teleportation.playerspawn.enabled) {
             commands.add(new AMUCommandBase("playerspawn", 0) {
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     playerSpawn(requirePlayer(sender));
                 }
             });
@@ -61,7 +62,8 @@ public final class SpawnCommands implements AMUCommand {
             return;
         }
         String override = null;
-        for (Map.Entry<String, String> entry : AMUConfig.get().teleportation.spawn.dimensionOverrides.entrySet()) {
+        for (Map.Entry<String, String> entry :
+                AMUConfig.get().teleportation.spawn.dimensionOverrides.entrySet()) {
             Integer dim = Dimensions.parse(entry.getKey());
             if (dim != null && dim == player.dimension) {
                 override = entry.getValue();
@@ -103,6 +105,8 @@ public final class SpawnCommands implements AMUCommand {
             target = new TeleportPos(0, overworld.getSpawnPoint(), 0.0F, 0.0F);
         }
         TeleportPos destination = target;
-        data.playerSpawnTeleporter.teleport(player, p -> Optional.of(destination)).report(player);
+        data.playerSpawnTeleporter
+                .teleport(player, p -> Optional.of(destination))
+                .report(player);
     }
 }

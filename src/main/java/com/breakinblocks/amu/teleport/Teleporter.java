@@ -7,14 +7,6 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -23,6 +15,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 
 public final class Teleporter {
     private static final Map<UUID, Warmup> WARMUPS = new HashMap<>();
@@ -74,15 +73,19 @@ public final class Teleporter {
         if (denied.isPresent()) {
             return TeleportResult.failed(denied.get());
         }
-        if (pos.dimension() != player.dimension && MinecraftForge.EVENT_BUS.post(new EntityTravelToDimensionEvent(player, pos.dimension()))) {
+        if (pos.dimension() != player.dimension
+                && MinecraftForge.EVENT_BUS.post(new EntityTravelToDimensionEvent(player, pos.dimension()))) {
             return TeleportResult.PREVENTED;
         }
         int warmup = config().warmup(player);
         if (warmup <= 0) {
             return teleportNow(player, pos);
         }
-        PENDING_ADD.put(player.getUniqueID(), new Warmup(player.getServer().getTickCounter() + warmup * 20L, this, player.getPositionVector(), pos));
-        player.sendStatusMessage(Text.color(Translations.translatable("amu.teleport.warmup", warmup), TextFormatting.YELLOW), true);
+        PENDING_ADD.put(
+                player.getUniqueID(),
+                new Warmup(player.getServer().getTickCounter() + warmup * 20L, this, player.getPositionVector(), pos));
+        player.sendStatusMessage(
+                Text.color(Translations.translatable("amu.teleport.warmup", warmup), TextFormatting.YELLOW), true);
         return TeleportResult.SUCCESS;
     }
 
@@ -127,10 +130,13 @@ public final class Teleporter {
                 warmup.teleporter.teleportNow(player, warmup.destination).report(player);
             } else if (player.getPositionVector().squareDistanceTo(warmup.start) > 0.25D) {
                 done.add(entry.getKey());
-                player.sendStatusMessage(Text.color(Translations.translatable("amu.teleport.interrupted"), TextFormatting.RED), true);
+                player.sendStatusMessage(
+                        Text.color(Translations.translatable("amu.teleport.interrupted"), TextFormatting.RED), true);
             } else {
                 long seconds = (warmup.when - now + 19L) / 20L;
-                player.sendStatusMessage(Text.color(Translations.translatable("amu.teleport.warmup", seconds), TextFormatting.YELLOW), true);
+                player.sendStatusMessage(
+                        Text.color(Translations.translatable("amu.teleport.warmup", seconds), TextFormatting.YELLOW),
+                        true);
             }
         }
         for (UUID id : done) {
@@ -142,12 +148,14 @@ public final class Teleporter {
         if (WARMUPS.containsKey(player.getUniqueID()) || PENDING_ADD.containsKey(player.getUniqueID())) {
             PENDING_REMOVE.add(player.getUniqueID());
             PENDING_ADD.remove(player.getUniqueID());
-            player.sendStatusMessage(Text.color(Translations.translatable("amu.teleport.interrupted"), TextFormatting.RED), true);
+            player.sendStatusMessage(
+                    Text.color(Translations.translatable("amu.teleport.interrupted"), TextFormatting.RED), true);
         }
     }
 
     public static boolean hasPendingWarmup(UUID playerId) {
-        return (WARMUPS.containsKey(playerId) || PENDING_ADD.containsKey(playerId)) && !PENDING_REMOVE.contains(playerId);
+        return (WARMUPS.containsKey(playerId) || PENDING_ADD.containsKey(playerId))
+                && !PENDING_REMOVE.contains(playerId);
     }
 
     public static void clearWarmups() {

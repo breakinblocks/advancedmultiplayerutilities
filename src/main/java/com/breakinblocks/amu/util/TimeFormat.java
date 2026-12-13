@@ -7,10 +7,10 @@ import java.util.Date;
 import java.util.Locale;
 
 public final class TimeFormat {
-    private static final DecimalFormat TWO_DECIMALS = new DecimalFormat("########0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
+    private static final DecimalFormat TWO_DECIMALS =
+            new DecimalFormat("########0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
-    private TimeFormat() {
-    }
+    private TimeFormat() {}
 
     public static String pretty(long seconds) {
         if (seconds <= 0L) {

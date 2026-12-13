@@ -42,7 +42,9 @@ public interface TeleportResult {
 
     static TeleportResult onCooldown(long remainingMillis) {
         return player -> {
-            player.sendMessage(Text.color(Translations.translatable("amu.teleport.on_cooldown", TimeFormat.pretty(remainingMillis / 1000L)), TextFormatting.RED));
+            player.sendMessage(Text.color(
+                    Translations.translatable("amu.teleport.on_cooldown", TimeFormat.pretty(remainingMillis / 1000L)),
+                    TextFormatting.RED));
             return 0;
         };
     }

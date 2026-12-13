@@ -4,6 +4,12 @@ import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.commands.AMUCommandBase;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -17,13 +23,6 @@ import net.minecraft.inventory.ContainerWorkbench;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.IInteractionObject;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 public final class VirtualStationCommands implements AMUCommand {
     private interface ContainerFactory {
@@ -56,10 +55,13 @@ public final class VirtualStationCommands implements AMUCommand {
             stations.put("anvil", new Station("minecraft:anvil", "container.repair", VirtualAnvil::new));
         }
         if (misc.crafting.enabled) {
-            stations.put("crafting", new Station("minecraft:crafting_table", "container.crafting", VirtualWorkbench::new));
+            stations.put(
+                    "crafting", new Station("minecraft:crafting_table", "container.crafting", VirtualWorkbench::new));
         }
         if (misc.enchanting.enabled) {
-            stations.put("enchanting", new Station("minecraft:enchanting_table", "container.enchant", VirtualEnchantment::new));
+            stations.put(
+                    "enchanting",
+                    new Station("minecraft:enchanting_table", "container.enchant", VirtualEnchantment::new));
         }
         List<ICommand> commands = new ArrayList<>();
         commands.add(new AMUCommandBase("open", 2) {

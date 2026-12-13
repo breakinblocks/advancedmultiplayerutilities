@@ -6,16 +6,15 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.events.ServerEvents;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 
 public final class NicknameCommands implements AMUCommand {
     private static final int MAX_LENGTH = 30;
@@ -35,7 +34,8 @@ public final class NicknameCommands implements AMUCommand {
                     }
 
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         nickname(server, sender, requirePlayer(sender), joinFrom(args, 0), false);
                     }
                 },
@@ -46,7 +46,8 @@ public final class NicknameCommands implements AMUCommand {
                     }
 
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender));
                         }
@@ -60,7 +61,9 @@ public final class NicknameCommands implements AMUCommand {
                 });
     }
 
-    private static void nickname(MinecraftServer server, ICommandSender sender, EntityPlayerMP target, String nick, boolean admin) throws CommandException {
+    private static void nickname(
+            MinecraftServer server, ICommandSender sender, EntityPlayerMP target, String nick, boolean admin)
+            throws CommandException {
         String trimmed = nick.trim();
         if (trimmed.length() > MAX_LENGTH) {
             throw new CommandException(Translations.text("amu.nick.too_long", MAX_LENGTH));
@@ -68,7 +71,9 @@ public final class NicknameCommands implements AMUCommand {
         PlayerDataStore.getOrCreate(target).ifPresent(data -> {
             data.setNick(trimmed);
             ServerEvents.refreshDisplayName(target);
-            ITextComponent message = trimmed.isEmpty() ? Translations.translatable("amu.nick.reset") : Translations.translatable("amu.nick.changed", trimmed);
+            ITextComponent message = trimmed.isEmpty()
+                    ? Translations.translatable("amu.nick.reset")
+                    : Translations.translatable("amu.nick.changed", trimmed);
             if (admin) {
                 AMUCommandBase.announce(server, sender, message);
                 if (AMUCommandBase.player(sender) != target) {

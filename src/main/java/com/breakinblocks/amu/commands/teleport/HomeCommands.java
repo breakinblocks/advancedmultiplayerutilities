@@ -10,6 +10,11 @@ import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -18,12 +23,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
 public final class HomeCommands implements AMUCommand {
     @Override
@@ -36,7 +35,8 @@ public final class HomeCommands implements AMUCommand {
         return Arrays.asList(
                 new AMUCommandBase("home", 0) {
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         home(requirePlayer(sender), args.length == 0 ? "home" : joinFrom(args, 0));
                     }
 
@@ -47,13 +47,15 @@ public final class HomeCommands implements AMUCommand {
                 },
                 new AMUCommandBase("sethome", 0) {
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         setHome(requirePlayer(sender), args.length == 0 ? "home" : joinFrom(args, 0));
                     }
                 },
                 new AMUCommandBase("delhome", 0) {
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         delHome(requirePlayer(sender), args.length == 0 ? "home" : joinFrom(args, 0));
                     }
 
@@ -64,7 +66,8 @@ public final class HomeCommands implements AMUCommand {
                 },
                 new AMUCommandBase("listhomes", 0) {
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             listHomes(server, sender, requirePlayer(sender).getGameProfile());
                             return;
@@ -77,10 +80,11 @@ public final class HomeCommands implements AMUCommand {
 
                     @Override
                     protected List<String> complete(MinecraftServer server, ICommandSender sender, String[] args) {
-                        return args.length == 1 && isAdmin(sender) ? players(server, args) : Collections.<String>emptyList();
+                        return args.length == 1 && isAdmin(sender)
+                                ? players(server, args)
+                                : Collections.<String>emptyList();
                     }
-                }
-        );
+                });
     }
 
     private static Set<String> homeNames(ICommandSender sender) {
@@ -88,18 +92,24 @@ public final class HomeCommands implements AMUCommand {
         if (player == null) {
             return Collections.emptySet();
         }
-        return PlayerDataStore.getOrCreate(player).map(data -> data.homes().names()).orElse(Collections.<String>emptySet());
+        return PlayerDataStore.getOrCreate(player)
+                .map(data -> data.homes().names())
+                .orElse(Collections.<String>emptySet());
     }
 
     private static void home(EntityPlayerMP player, String name) {
-        PlayerDataStore.getOrCreate(player).ifPresent(data -> data.homes().teleportTo(name, player, data.homeTeleporter).report(player));
+        PlayerDataStore.getOrCreate(player)
+                .ifPresent(data -> data.homes()
+                        .teleportTo(name, player, data.homeTeleporter)
+                        .report(player));
     }
 
     private static void setHome(EntityPlayerMP player, String name) {
         PlayerDataStore.getOrCreate(player).ifPresent(data -> {
             int minY = AMUConfig.get().teleportation.home.homeMinY;
             if (player.getPosition().getY() < minY) {
-                player.sendMessage(Text.color(Translations.translatable("amu.home.y_too_low", minY), TextFormatting.RED));
+                player.sendMessage(
+                        Text.color(Translations.translatable("amu.home.y_too_low", minY), TextFormatting.RED));
                 return;
             }
             try {
@@ -132,19 +142,26 @@ public final class HomeCommands implements AMUCommand {
             sender.sendMessage(Translations.translatable("amu.none"));
             return;
         }
-        sender.sendMessage(Text.color(Translations.translatable("amu.home.list_header", profile.getName()), TextFormatting.GOLD));
+        sender.sendMessage(
+                Text.color(Translations.translatable("amu.home.list_header", profile.getName()), TextFormatting.GOLD));
         sender.sendMessage(Text.colored("---", TextFormatting.GOLD));
-        TeleportPos origin = new TeleportPos(sender.getEntityWorld().provider.getDimension(), new BlockPos(sender.getPositionVector()));
+        TeleportPos origin = new TeleportPos(
+                sender.getEntityWorld().provider.getDimension(), new BlockPos(sender.getPositionVector()));
         for (SavedTeleportManager.Entry entry : data.homes().entries()) {
             sender.sendMessage(destinationLine(sender, entry, origin));
         }
     }
 
     static ITextComponent destinationLine(ICommandSender sender, SavedTeleportManager.Entry entry, TeleportPos origin) {
-        ITextComponent line = Translations.translatable("amu.destination.line",
-                Text.colored(entry.name(), TextFormatting.AQUA), entry.destination().distanceString(origin));
+        ITextComponent line = Translations.translatable(
+                "amu.destination.line",
+                Text.colored(entry.name(), TextFormatting.AQUA),
+                entry.destination().distanceString(origin));
         if (AMUCommandBase.isAdmin(sender)) {
-            Text.runCommand(line, "/tpx " + entry.destination().dimension() + " " + entry.destination().posAsString());
+            Text.runCommand(
+                    line,
+                    "/tpx " + entry.destination().dimension() + " "
+                            + entry.destination().posAsString());
             Text.hover(line, Translations.translatable("amu.click_to_teleport"));
         }
         return line;
