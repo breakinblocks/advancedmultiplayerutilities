@@ -1,6 +1,6 @@
 # Advanced Multiplayer Utilities
 
-Advanced Multiplayer Utilities (AMU) adds player and admin commands to Minecraft 26.4 servers on Fabric and NeoForge. Players can use every command available to them with a vanilla client. The optional client mod shows nicknames, AFK status, and recording or streaming indicators in the Tab player list.
+Advanced Multiplayer Utilities (AMU) adds player and admin commands to Minecraft servers. AMU has Fabric, Forge, and NeoForge builds depending on the Minecraft version. Players can use every command available to them with a vanilla client. The optional client mod shows nicknames, AFK status, and recording or streaming indicators in the Tab player list.
 
 ## Getting around
 
@@ -19,7 +19,7 @@ Send a private message with `/pm <player> <message>` and reply with `/r <message
 - **Moderation.** Staff can talk privately in staff chat, freeze a player in place, inspect their inventory, or issue a timed mute or ban.
 - **Inventory recovery.** Choose when AMU saves player inventories. It can take snapshots on death, at logout, or at regular intervals. Staff can preview a snapshot and restore the inventory, the ender chest, or both, even while the player is offline.
 
-AMU creates `config/amu.json` on first start. Use it to set the number of homes a player can save, adjust teleport warmups and cooldowns, or charge XP levels for a teleport. With FTB Ranks or LuckPerms, you can set home limits and cooldowns by rank.
+AMU creates `config/amu.json` on first start. Use it to set the number of homes a player can save, adjust teleport warmups and cooldowns, or charge XP levels for a teleport. On builds with FTB Ranks or LuckPerms integration, you can set home limits and cooldowns by rank.
 
 ## Saved data
 
