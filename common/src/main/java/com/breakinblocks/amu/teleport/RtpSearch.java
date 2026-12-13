@@ -1,14 +1,15 @@
 package com.breakinblocks.amu.teleport;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.api.AMUEvents;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.TeleportPos;
+import com.breakinblocks.amu.util.Translations;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -18,23 +19,21 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-import java.util.Optional;
-import net.minecraft.core.Registry;
-
 public final class RtpSearch {
     public static final TagKey<Block> IGNORE_RTP_BLOCKS = TagKey.create(Registry.BLOCK_REGISTRY, AMU.id("ignore_rtp"));
     public static final TagKey<Biome> IGNORE_RTP_BIOMES = TagKey.create(Registry.BIOME_REGISTRY, AMU.id("ignore_rtp"));
 
-    private RtpSearch() {
-    }
+    private RtpSearch() {}
 
     public static Optional<TeleportPos> find(ServerLevel level, ServerPlayer player, int minDistance, int maxDistance) {
         int maxTries = AMUConfig.get().teleportation.rtp.maxTries;
         for (int attempt = 0; attempt < maxTries; attempt++) {
             double distance = minDistance + level.random.nextDouble() * (maxDistance - minDistance);
             double angle = level.random.nextDouble() * Math.PI * 2.0D;
-            BlockPos candidate = new BlockPos(Mth.floor(Math.cos(angle) * distance), 256, Mth.floor(Math.sin(angle) * distance));
-            if (!level.getWorldBorder().isWithinBounds(candidate) || level.getBiome(candidate).is(IGNORE_RTP_BIOMES)) {
+            BlockPos candidate =
+                    new BlockPos(Mth.floor(Math.cos(angle) * distance), 256, Mth.floor(Math.sin(angle) * distance));
+            if (!level.getWorldBorder().isWithinBounds(candidate)
+                    || level.getBiome(candidate).is(IGNORE_RTP_BIOMES)) {
                 continue;
             }
             if (!AMUEvents.allowRtpCandidate(level, player, candidate, attempt)) {
@@ -60,8 +59,11 @@ public final class RtpSearch {
         BlockPos start = new BlockPos(surface.getX(), level.getSeaLevel(), surface.getZ());
         for (BlockPos pos : BlockPos.spiralAround(start, 16, Direction.EAST, Direction.SOUTH)) {
             BlockState state = level.getBlockState(pos);
-            if (state.getMaterial().blocksMotion() && !state.is(IGNORE_RTP_BLOCKS)
-                    && level.isEmptyBlock(pos.above(1)) && level.isEmptyBlock(pos.above(2)) && level.isEmptyBlock(pos.above(3))) {
+            if (state.getMaterial().blocksMotion()
+                    && !state.is(IGNORE_RTP_BLOCKS)
+                    && level.isEmptyBlock(pos.above(1))
+                    && level.isEmptyBlock(pos.above(2))
+                    && level.isEmptyBlock(pos.above(3))) {
                 return pos.immutable();
             }
         }

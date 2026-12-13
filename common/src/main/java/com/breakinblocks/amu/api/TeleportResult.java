@@ -1,7 +1,7 @@
 package com.breakinblocks.amu.api;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.util.TimeFormat;
+import com.breakinblocks.amu.util.Translations;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,7 +41,10 @@ public interface TeleportResult {
 
     static TeleportResult onCooldown(long remainingMillis) {
         return player -> {
-            player.displayClientMessage(Translations.translatable("amu.teleport.on_cooldown", TimeFormat.pretty(remainingMillis / 1000L)).withStyle(ChatFormatting.RED), false);
+            player.displayClientMessage(
+                    Translations.translatable("amu.teleport.on_cooldown", TimeFormat.pretty(remainingMillis / 1000L))
+                            .withStyle(ChatFormatting.RED),
+                    false);
             return 0;
         };
     }

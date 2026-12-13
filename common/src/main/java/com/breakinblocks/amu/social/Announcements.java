@@ -3,15 +3,14 @@ package com.breakinblocks.amu.social;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.WorldData;
 import com.breakinblocks.amu.util.TextUtil;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.network.chat.ChatType;
 import net.minecraft.Util;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.server.MinecraftServer;
 
 public final class Announcements {
     private static long lastSent;
 
-    private Announcements() {
-    }
+    private Announcements() {}
 
     public static void reset() {
         lastSent = System.currentTimeMillis();
@@ -38,6 +37,7 @@ public final class Announcements {
         int index = Math.floorMod(WorldData.announcementIndex(), config.messages.size());
         String message = config.messages.get(index);
         WorldData.setAnnouncementIndex((index + 1) % config.messages.size());
-        server.getPlayerList().broadcastMessage(TextUtil.formatted(message, server, null), ChatType.SYSTEM, Util.NIL_UUID);
+        server.getPlayerList()
+                .broadcastMessage(TextUtil.formatted(message, server, null), ChatType.SYSTEM, Util.NIL_UUID);
     }
 }

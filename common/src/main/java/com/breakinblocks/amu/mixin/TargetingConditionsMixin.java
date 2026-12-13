@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(TargetingConditions.class)
 public abstract class TargetingConditionsMixin {
     @Inject(method = "test", at = @At("HEAD"), cancellable = true)
-    private void amu$ignoreVanished(@Nullable LivingEntity attacker, LivingEntity target, CallbackInfoReturnable<Boolean> cir) {
+    private void amu$ignoreVanished(
+            @Nullable LivingEntity attacker, LivingEntity target, CallbackInfoReturnable<Boolean> cir) {
         if (VanishManager.isVanished(target)) {
             cir.setReturnValue(false);
         }

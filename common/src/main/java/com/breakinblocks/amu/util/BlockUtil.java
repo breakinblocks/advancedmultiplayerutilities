@@ -1,16 +1,14 @@
 package com.breakinblocks.amu.util;
 
+import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Optional;
-
 public final class BlockUtil {
-    private BlockUtil() {
-    }
+    private BlockUtil() {}
 
     public static Optional<BlockHitResult> focusedBlock(ServerPlayer player, double maxDistance) {
         Vec3 eyes = player.getEyePosition(1.0F);

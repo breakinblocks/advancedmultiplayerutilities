@@ -19,15 +19,16 @@ public final class AMUForgeNetwork {
             .serverAcceptedVersions(version -> true)
             .simpleChannel();
 
-    private AMUForgeNetwork() {
-    }
+    private AMUForgeNetwork() {}
 
     public static void register() {
         CHANNEL.messageBuilder(UpdateTabNamePayload.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(UpdateTabNamePayload::write)
                 .decoder(UpdateTabNamePayload::read)
                 .consumer((payload, context) -> {
-                    context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AMUForgeClient.handleTabName(payload)));
+                    context.get()
+                            .enqueueWork(() -> DistExecutor.unsafeRunWhenOn(
+                                    Dist.CLIENT, () -> () -> AMUForgeClient.handleTabName(payload)));
                     context.get().setPacketHandled(true);
                 })
                 .add();

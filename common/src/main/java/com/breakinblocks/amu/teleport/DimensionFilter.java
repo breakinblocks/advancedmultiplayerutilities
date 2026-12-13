@@ -1,14 +1,13 @@
 package com.breakinblocks.amu.teleport;
 
 import com.breakinblocks.amu.config.AMUConfig;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.Level;
-
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 
 public final class DimensionFilter {
     private static Matcher rtpBlacklist;
@@ -16,12 +15,12 @@ public final class DimensionFilter {
     private static Matcher blacklistFrom;
     private static Matcher blacklistTo;
 
-    private DimensionFilter() {
-    }
+    private DimensionFilter() {}
 
     public static boolean isRtpAllowed(ResourceKey<Level> dimension) {
         ResourceLocation id = dimension.location();
-        return !rtpBlacklist().test(id) && (rtpWhitelist().isEmpty() || rtpWhitelist().test(id));
+        return !rtpBlacklist().test(id)
+                && (rtpWhitelist().isEmpty() || rtpWhitelist().test(id));
     }
 
     public static boolean isAllowedFrom(ResourceKey<Level> dimension) {

@@ -1,17 +1,15 @@
 package com.breakinblocks.amu.teleport;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.config.AMUConfig;
+import com.breakinblocks.amu.util.Translations;
+import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.Optional;
-
 public final class TeleportCost {
-    private TeleportCost() {
-    }
+    private TeleportCost() {}
 
     public static Optional<Component> check(ServerPlayer player, AMUConfig.Timed config) {
         int xp = config.costXp(player);
@@ -20,7 +18,8 @@ public final class TeleportCost {
         }
         Optional<Item> item = config.costItem();
         if (item.isPresent() && count(player, item.get()) < config.costItemCount) {
-            return Optional.of(Translations.translatable("amu.teleport.cost_item", config.costItemCount, new ItemStack(item.get()).getHoverName()));
+            return Optional.of(Translations.translatable(
+                    "amu.teleport.cost_item", config.costItemCount, new ItemStack(item.get()).getHoverName()));
         }
         return Optional.empty();
     }

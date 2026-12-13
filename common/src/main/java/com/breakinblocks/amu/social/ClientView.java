@@ -1,8 +1,8 @@
 package com.breakinblocks.amu.social;
 
-import net.minecraft.network.protocol.Packet;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.server.MinecraftServer;
@@ -10,11 +10,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
 
-
 public final class ClientView {
 
-    private ClientView() {
-    }
+    private ClientView() {}
 
     public static void setTime(ServerPlayer player, long dayTime) {
         PlayerDataStore.getOrCreate(player).ifPresent(data -> {
@@ -51,7 +49,9 @@ public final class ClientView {
         if (!(packet instanceof ClientboundGameEventPacket event)) {
             return packet;
         }
-        PlayerData.WeatherOverride weather = PlayerDataStore.get(player.getUUID()).map(PlayerData::clientWeather).orElse(PlayerData.WeatherOverride.NONE);
+        PlayerData.WeatherOverride weather = PlayerDataStore.get(player.getUUID())
+                .map(PlayerData::clientWeather)
+                .orElse(PlayerData.WeatherOverride.NONE);
         if (weather == PlayerData.WeatherOverride.NONE) {
             return packet;
         }
@@ -60,10 +60,13 @@ public final class ClientView {
             return new ClientboundGameEventPacket(event.getEvent(), rain ? 1.0F : 0.0F);
         }
         if (event.getEvent() == ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE) {
-            return new ClientboundGameEventPacket(event.getEvent(), weather == PlayerData.WeatherOverride.THUNDER ? 1.0F : 0.0F);
+            return new ClientboundGameEventPacket(
+                    event.getEvent(), weather == PlayerData.WeatherOverride.THUNDER ? 1.0F : 0.0F);
         }
-        if (event.getEvent() == ClientboundGameEventPacket.START_RAINING || event.getEvent() == ClientboundGameEventPacket.STOP_RAINING) {
-            return new ClientboundGameEventPacket(rain ? ClientboundGameEventPacket.START_RAINING : ClientboundGameEventPacket.STOP_RAINING, 0.0F);
+        if (event.getEvent() == ClientboundGameEventPacket.START_RAINING
+                || event.getEvent() == ClientboundGameEventPacket.STOP_RAINING) {
+            return new ClientboundGameEventPacket(
+                    rain ? ClientboundGameEventPacket.START_RAINING : ClientboundGameEventPacket.STOP_RAINING, 0.0F);
         }
         return packet;
     }
@@ -100,8 +103,11 @@ public final class ClientView {
                 thunder = level.isThundering();
             }
         }
-        player.connection.send(new ClientboundGameEventPacket(rain ? ClientboundGameEventPacket.START_RAINING : ClientboundGameEventPacket.STOP_RAINING, 0.0F));
-        player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, rain ? 1.0F : 0.0F));
-        player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, thunder ? 1.0F : 0.0F));
+        player.connection.send(new ClientboundGameEventPacket(
+                rain ? ClientboundGameEventPacket.START_RAINING : ClientboundGameEventPacket.STOP_RAINING, 0.0F));
+        player.connection.send(
+                new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, rain ? 1.0F : 0.0F));
+        player.connection.send(
+                new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, thunder ? 1.0F : 0.0F));
     }
 }

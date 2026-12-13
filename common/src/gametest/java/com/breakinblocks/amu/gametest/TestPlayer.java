@@ -9,6 +9,10 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.AttributeKey;
+import java.io.File;
+import java.lang.reflect.Field;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
@@ -24,11 +28,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-
-import java.io.File;
-import java.lang.reflect.Field;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public final class TestPlayer implements GameTestListener {
     private static final AtomicInteger COUNTER = new AtomicInteger();
@@ -77,9 +76,9 @@ public final class TestPlayer implements GameTestListener {
         if (server.getProfileCache() != null) {
             return;
         }
-        GameProfileRepository repository = (names, agent, callback) -> {
-        };
-        GameProfileCache cache = new GameProfileCache(repository, new File(server.getServerDirectory(), "usercache.json"));
+        GameProfileRepository repository = (names, agent, callback) -> {};
+        GameProfileCache cache =
+                new GameProfileCache(repository, new File(server.getServerDirectory(), "usercache.json"));
         for (Field field : MinecraftServer.class.getDeclaredFields()) {
             if (field.getType() == GameProfileCache.class) {
                 try {
@@ -176,14 +175,16 @@ public final class TestPlayer implements GameTestListener {
         try {
             server.getPlayerList().remove(player);
         } catch (Exception e) {
-            AMU.LOGGER.error("Failed to remove game test player {}", player.getGameProfile().getName(), e);
+            AMU.LOGGER.error(
+                    "Failed to remove game test player {}",
+                    player.getGameProfile().getName(),
+                    e);
         }
         channel.outboundMessages().clear();
     }
 
     @Override
-    public void testStructureLoaded(GameTestInfo testInfo) {
-    }
+    public void testStructureLoaded(GameTestInfo testInfo) {}
 
     @Override
     public void testPassed(GameTestInfo testInfo) {

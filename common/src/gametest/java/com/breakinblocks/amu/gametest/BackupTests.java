@@ -4,6 +4,9 @@ import com.breakinblocks.amu.backup.InventoryBackups;
 import com.breakinblocks.amu.backup.InventorySnapshot;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.events.ServerEvents;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
@@ -12,13 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.LevelResource;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.List;
-
 public final class BackupTests {
-    private BackupTests() {
-    }
+    private BackupTests() {}
 
     static void register(TestRegistrar tests) {
         tests.add("snapshot_capture_and_restore", BackupTests::captureAndRestore);
@@ -36,7 +34,8 @@ public final class BackupTests {
         player.player().getInventory().armor.set(3, new ItemStack(Items.IRON_HELMET));
         player.player().getEnderChestInventory().setItem(2, new ItemStack(Items.ENDER_PEARL, 4));
         player.player().setExperienceLevels(5);
-        Path file = InventoryBackups.snapshot(player.player(), "manual", "gametest").orElse(null);
+        Path file =
+                InventoryBackups.snapshot(player.player(), "manual", "gametest").orElse(null);
         Check.notNull(helper, file, "snapshot file");
         player.player().getInventory().clearContent();
         player.player().getEnderChestInventory().clearContent();
@@ -48,7 +47,10 @@ public final class BackupTests {
         snapshot.applyEnderChest(player.player());
         Check.equal(helper, 9, player.countOf(Items.DIAMOND), "diamonds restored");
         Check.isTrue(helper, player.player().getInventory().armor.get(3).is(Items.IRON_HELMET), "helmet restored");
-        Check.isTrue(helper, player.player().getEnderChestInventory().getItem(2).is(Items.ENDER_PEARL), "ender chest restored");
+        Check.isTrue(
+                helper,
+                player.player().getEnderChestInventory().getItem(2).is(Items.ENDER_PEARL),
+                "ender chest restored");
         Check.equal(helper, 5, player.player().experienceLevel, "xp restored");
         helper.succeed();
     }
@@ -85,7 +87,11 @@ public final class BackupTests {
         player.give(0, new ItemStack(Items.GOLD_INGOT, 2));
         ServerEvents.onDeath(player.player());
         Check.notNull(helper, player.data().lastDeath(), "death point recorded");
-        Check.equal(helper, player.player().blockPosition(), player.data().lastDeath().pos(), "death point position");
+        Check.equal(
+                helper,
+                player.player().blockPosition(),
+                player.data().lastDeath().pos(),
+                "death point position");
         Check.equal(helper, 1, player.data().teleportHistory().size(), "death pushed to history");
         List<Path> files = InventoryBackups.list(player.id());
         Check.equal(helper, 1, files.size(), "one snapshot after death");
@@ -99,17 +105,29 @@ public final class BackupTests {
         cleanup.onFinish(() -> InventoryBackups.deleteAll(player.id()));
         player.give(4, new ItemStack(Items.NETHERITE_INGOT, 3));
         player.player().getEnderChestInventory().setItem(0, new ItemStack(Items.SHULKER_SHELL, 2));
-        Path file = InventoryBackups.snapshot(player.player(), "manual", "offline").orElseThrow();
+        Path file =
+                InventoryBackups.snapshot(player.player(), "manual", "offline").orElseThrow();
         InventorySnapshot snapshot = InventoryBackups.load(file).orElseThrow();
         player.player().getInventory().clearContent();
         player.player().getEnderChestInventory().clearContent();
         player.server().getPlayerList().saveAll();
-        Check.isTrue(helper, InventoryBackups.restoreOffline(player.server(), player.id(), snapshot, true, true), "offline restore reported success");
+        Check.isTrue(
+                helper,
+                InventoryBackups.restoreOffline(player.server(), player.id(), snapshot, true, true),
+                "offline restore reported success");
         Path dat = player.server().getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player.id() + ".dat");
         try {
             CompoundTag tag = NbtIo.readCompressed(dat.toFile());
-            Check.equal(helper, 1, tag.getList("Inventory", Tag.TAG_COMPOUND).size(), "inventory entries written to the player file");
-            Check.equal(helper, 1, tag.getList("EnderItems", Tag.TAG_COMPOUND).size(), "ender chest entries written to the player file");
+            Check.equal(
+                    helper,
+                    1,
+                    tag.getList("Inventory", Tag.TAG_COMPOUND).size(),
+                    "inventory entries written to the player file");
+            Check.equal(
+                    helper,
+                    1,
+                    tag.getList("EnderItems", Tag.TAG_COMPOUND).size(),
+                    "ender chest entries written to the player file");
         } catch (IOException e) {
             helper.fail("could not read the player file: " + e.getMessage());
             return;

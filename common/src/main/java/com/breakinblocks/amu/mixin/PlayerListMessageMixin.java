@@ -2,6 +2,9 @@ package com.breakinblocks.amu.mixin;
 
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.moderation.VanishManager;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
@@ -16,18 +19,21 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-
 @Mixin(PlayerList.class)
 public abstract class PlayerListMessageMixin {
-    private static final Set<String> AMU_JOIN_QUIT_KEYS = Set.of("multiplayer.player.joined", "multiplayer.player.joined.renamed", "multiplayer.player.left");
+    private static final Set<String> AMU_JOIN_QUIT_KEYS =
+            Set.of("multiplayer.player.joined", "multiplayer.player.joined.renamed", "multiplayer.player.left");
 
     @Unique
     private ServerPlayer amu$joiningPlayer;
 
-    @Inject(method = "placeNewPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V"))
+    @Inject(
+            method = "placeNewPlayer",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/server/players/PlayerList;sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V"))
     private void amu$loadJoiningPlayer(Connection connection, ServerPlayer player, CallbackInfo ci) {
         PlayerDataStore.getOrCreate(player);
         amu$joiningPlayer = player;
@@ -42,7 +48,11 @@ public abstract class PlayerListMessageMixin {
     @Final
     private List<ServerPlayer> players;
 
-    @Inject(method = "broadcastMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/ChatType;Ljava/util/UUID;)V", at = @At("HEAD"), cancellable = true)
+    @Inject(
+            method =
+                    "broadcastMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/ChatType;Ljava/util/UUID;)V",
+            at = @At("HEAD"),
+            cancellable = true)
     private void amu$hideVanishedJoinQuit(Component message, ChatType type, UUID sender, CallbackInfo ci) {
         if (!(message instanceof TranslatableComponent contents) || !AMU_JOIN_QUIT_KEYS.contains(contents.getKey())) {
             return;
@@ -53,13 +63,15 @@ public abstract class PlayerListMessageMixin {
         }
         String shown = nameComponent.getString();
         ServerPlayer vanished = null;
-        if (!contents.getKey().equals("multiplayer.player.left") && amu$joiningPlayer != null
+        if (!contents.getKey().equals("multiplayer.player.left")
+                && amu$joiningPlayer != null
                 && amu$joiningPlayer.getDisplayName().getString().equals(shown)
                 && VanishManager.isVanished(amu$joiningPlayer.getUUID())) {
             vanished = amu$joiningPlayer;
         }
         for (ServerPlayer player : players) {
-            if (VanishManager.isVanished(player.getUUID()) && player.getDisplayName().getString().equals(shown)) {
+            if (VanishManager.isVanished(player.getUUID())
+                    && player.getDisplayName().getString().equals(shown)) {
                 vanished = player;
                 break;
             }

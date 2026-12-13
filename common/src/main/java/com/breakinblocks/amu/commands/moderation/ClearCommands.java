@@ -1,22 +1,20 @@
 package com.breakinblocks.amu.commands.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.backup.InventoryBackups;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-
-import java.util.List;
 
 public final class ClearCommands implements AMUCommand {
     @Override
@@ -30,13 +28,14 @@ public final class ClearCommands implements AMUCommand {
                 Commands.literal("clearinv")
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("player", EntityArgument.player())
-                                .executes(ctx -> clearInventory(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))),
+                                .executes(ctx ->
+                                        clearInventory(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))),
                 Commands.literal("clearground")
                         .requires(source -> source.hasPermission(2))
                         .executes(ctx -> clearGround(ctx.getSource(), 64))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(1, 512))
-                                .executes(ctx -> clearGround(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius"))))
-        );
+                                .executes(ctx ->
+                                        clearGround(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius")))));
     }
 
     private static int clearInventory(CommandSourceStack source, ServerPlayer target) {
@@ -50,9 +49,13 @@ public final class ClearCommands implements AMUCommand {
         }
         target.getInventory().clearContent();
         target.inventoryMenu.broadcastChanges();
-        target.displayClientMessage(Translations.translatable("amu.clear.inventory_cleared_by_admin").withStyle(ChatFormatting.RED), false);
+        target.displayClientMessage(
+                Translations.translatable("amu.clear.inventory_cleared_by_admin")
+                        .withStyle(ChatFormatting.RED),
+                false);
         int count = removed;
-        source.sendSuccess(Translations.translatable("amu.clear.inventory_cleared", target.getDisplayName(), count), true);
+        source.sendSuccess(
+                Translations.translatable("amu.clear.inventory_cleared", target.getDisplayName(), count), true);
         return count;
     }
 

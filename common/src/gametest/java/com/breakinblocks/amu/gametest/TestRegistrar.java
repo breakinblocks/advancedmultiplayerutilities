@@ -1,12 +1,11 @@
 package com.breakinblocks.amu.gametest;
 
 import com.breakinblocks.amu.AMU;
-import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestFunction;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 
 public final class TestRegistrar {
     private static final String EMPTY_STRUCTURE = AMU.MOD_ID + ":empty";
@@ -14,8 +13,7 @@ public final class TestRegistrar {
 
     private final List<TestFunction> functions = new ArrayList<>();
 
-    TestRegistrar() {
-    }
+    TestRegistrar() {}
 
     public List<TestFunction> functions() {
         return functions;

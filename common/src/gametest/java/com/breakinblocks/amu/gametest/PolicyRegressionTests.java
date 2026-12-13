@@ -9,15 +9,14 @@ import com.breakinblocks.amu.events.ServerEvents;
 import com.breakinblocks.amu.moderation.FreezeManager;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.CommandDispatcher;
+import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundChatPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-
-import java.util.List;
-import net.minecraft.network.chat.TextComponent;
 
 public final class PolicyRegressionTests {
     static void register(TestRegistrar tests) {
@@ -46,10 +45,20 @@ public final class PolicyRegressionTests {
             spy.data().setCommandSpy(true);
             spy.channel().outboundMessages().clear();
             FreezeManager.freeze(player.player());
-            Check.isTrue(helper, ServerEvents.onCommand(player.player(), "/amu pm Bob private_marker"), "Frozen player may use namespaced PM");
-            Check.isTrue(helper, ServerEvents.onCommand(player.player(), "amu r private_marker"), "Frozen player may reply");
-            Check.isFalse(helper, ServerEvents.onCommand(player.player(), "amu home"), "Frozen teleport remains denied");
-            Check.isFalse(helper, spy.channel().outboundMessages().stream().anyMatch(packet -> packet instanceof ClientboundChatPacket p && p.getMessage().getString().contains("private_marker")), "Command spy excludes namespaced private messages");
+            Check.isTrue(
+                    helper,
+                    ServerEvents.onCommand(player.player(), "/amu pm Bob private_marker"),
+                    "Frozen player may use namespaced PM");
+            Check.isTrue(
+                    helper, ServerEvents.onCommand(player.player(), "amu r private_marker"), "Frozen player may reply");
+            Check.isFalse(
+                    helper, ServerEvents.onCommand(player.player(), "amu home"), "Frozen teleport remains denied");
+            Check.isFalse(
+                    helper,
+                    spy.channel().outboundMessages().stream()
+                            .anyMatch(packet -> packet instanceof ClientboundChatPacket p
+                                    && p.getMessage().getString().contains("private_marker")),
+                    "Command spy excludes namespaced private messages");
             FreezeManager.unfreeze(player.player());
             var dispatcher = new CommandDispatcher<CommandSourceStack>();
             CommandRegistrar.register(dispatcher);
@@ -58,12 +67,26 @@ public final class PolicyRegressionTests {
                 player.channel().outboundMessages().clear();
                 dispatcher.execute("amu rules", player.player().createCommandSourceStack());
                 var link = player.channel().outboundMessages().stream()
-                        .filter(packet -> packet instanceof ClientboundChatPacket p && p.getMessage().getStyle().getClickEvent() != null)
-                        .map(packet -> ((ClientboundChatPacket) packet).getMessage().getStyle().getClickEvent().getValue()).findFirst().orElseThrow();
+                        .filter(packet -> packet instanceof ClientboundChatPacket p
+                                && p.getMessage().getStyle().getClickEvent() != null)
+                        .map(packet -> ((ClientboundChatPacket) packet)
+                                .getMessage()
+                                .getStyle()
+                                .getClickEvent()
+                                .getValue())
+                        .findFirst()
+                        .orElseThrow();
                 Check.equal(helper, "/amu rules 2", link, "Pagination emits executable namespaced link");
-                Check.equal(helper, 1, dispatcher.execute(link.substring(1), player.player().createCommandSourceStack()), "Generated link executes");
+                Check.equal(
+                        helper,
+                        1,
+                        dispatcher.execute(link.substring(1), player.player().createCommandSourceStack()),
+                        "Generated link executes");
                 for (String command : List.of("tpaccept 1", "tpdeny 1", "kit show example", "invbackup view Bob 1")) {
-                    Check.isTrue(helper, CommandNames.action(command).startsWith("/amu "), "Action uses configured namespace");
+                    Check.isTrue(
+                            helper,
+                            CommandNames.action(command).startsWith("/amu "),
+                            "Action uses configured namespace");
                 }
                 helper.succeed();
             } catch (Exception e) {
@@ -73,10 +96,14 @@ public final class PolicyRegressionTests {
         tests.add("regression_vanilla_translation_fallback", helper -> {
             Component component = Translations.translatable("amu.teleport.on_cooldown", new TextComponent("5 seconds"));
             Check.isFalse(helper, component instanceof TranslatableComponent, "Bundled keys resolve on the server");
-            Check.isTrue(helper, component.getString().contains("5 seconds"), "Resolved text interpolates component arguments");
+            Check.isTrue(
+                    helper,
+                    component.getString().contains("5 seconds"),
+                    "Resolved text interpolates component arguments");
             Check.isFalse(helper, component.getString().contains("amu."), "Vanilla client receives readable text");
             Component vanilla = Translations.translatable("multiplayer.player.left", new TextComponent("Bob"));
-            Check.isTrue(helper, vanilla instanceof TranslatableComponent, "Vanilla keys stay translatable on the client");
+            Check.isTrue(
+                    helper, vanilla instanceof TranslatableComponent, "Vanilla keys stay translatable on the client");
             helper.succeed();
         });
         tests.addIsolated("regression_manual_death_label", helper -> {
@@ -92,9 +119,13 @@ public final class PolicyRegressionTests {
             player.give(0, new ItemStack(Items.DIAMOND, 3));
             var death = InventoryBackups.snapshot(player.player(), "death", "").orElseThrow();
             player.give(0, new ItemStack(Items.GOLD_INGOT, 9));
-            var manual = InventoryBackups.snapshot(player.player(), "manual", "death-recovery").orElseThrow();
+            var manual = InventoryBackups.snapshot(player.player(), "manual", "death-recovery")
+                    .orElseThrow();
             Check.isFalse(helper, InventoryBackups.isDeathFile(manual), "Manual label is not a death reason");
-            Check.isTrue(helper, InventoryBackups.list(player.id()).contains(death), "Manual label cannot prune death snapshot");
+            Check.isTrue(
+                    helper,
+                    InventoryBackups.list(player.id()).contains(death),
+                    "Manual label cannot prune death snapshot");
             player.run("invbackup restoredeath @a[name=" + player.name() + "]");
             Check.equal(helper, 3, player.countOf(Items.DIAMOND), "Restoredeath selects actual death inventory");
             helper.succeed();

@@ -4,8 +4,11 @@ import com.breakinblocks.amu.api.AMUEvents;
 import com.breakinblocks.amu.api.TeleportDestination;
 import com.breakinblocks.amu.api.TeleportResult;
 import com.breakinblocks.amu.teleport.DimensionFilter;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -19,17 +22,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
-import java.util.UUID;
-import net.minecraft.core.Registry;
-
 public final class TeleportPos {
     private final ResourceKey<Level> dimension;
     private final BlockPos pos;
+
     @Nullable
     private final Float yRot;
+
     @Nullable
     private final Float xRot;
+
     @Nullable
     private final UUID playerId;
 
@@ -41,7 +43,12 @@ public final class TeleportPos {
         this(dimension, pos, yRot, xRot, null);
     }
 
-    public TeleportPos(ResourceKey<Level> dimension, BlockPos pos, @Nullable Float yRot, @Nullable Float xRot, @Nullable UUID playerId) {
+    public TeleportPos(
+            ResourceKey<Level> dimension,
+            BlockPos pos,
+            @Nullable Float yRot,
+            @Nullable Float xRot,
+            @Nullable UUID playerId) {
         this.dimension = dimension;
         this.pos = pos.immutable();
         this.yRot = yRot;
@@ -51,7 +58,8 @@ public final class TeleportPos {
 
     public static TeleportPos of(Entity entity) {
         UUID owner = entity instanceof Player player ? player.getUUID() : null;
-        return new TeleportPos(entity.getLevel().dimension(), entity.blockPosition(), entity.getYRot(), entity.getXRot(), owner);
+        return new TeleportPos(
+                entity.getLevel().dimension(), entity.blockPosition(), entity.getYRot(), entity.getXRot(), owner);
     }
 
     public static TeleportPos read(CompoundTag tag, @Nullable UUID playerId) {
@@ -83,7 +91,12 @@ public final class TeleportPos {
         if (destination == null) {
             return null;
         }
-        return new TeleportPos(destination.dimension(), destination.pos(), destination.yRot().orElse(null), destination.xRot().orElse(null), destination.playerId());
+        return new TeleportPos(
+                destination.dimension(),
+                destination.pos(),
+                destination.yRot().orElse(null),
+                destination.xRot().orElse(null),
+                destination.playerId());
     }
 
     public TeleportDestination asDestination() {
@@ -149,7 +162,8 @@ public final class TeleportPos {
     private TeleportPos checkColumn(ServerLevel level, BlockPos column, int offset) {
         BlockPos feet = column.relative(Direction.Axis.Y, offset);
         BlockPos head = feet.above();
-        boolean clear = !level.getBlockState(feet).isSuffocating(level, feet) && !level.getBlockState(head).isSuffocating(level, head);
+        boolean clear = !level.getBlockState(feet).isSuffocating(level, feet)
+                && !level.getBlockState(head).isSuffocating(level, head);
         return clear ? new TeleportPos(dimension, feet.immutable(), yRot, xRot, playerId) : null;
     }
 

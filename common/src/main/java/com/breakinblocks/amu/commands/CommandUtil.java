@@ -5,8 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
 public final class CommandUtil {
-    private CommandUtil() {
-    }
+    private CommandUtil() {}
 
     @Nullable
     public static ServerPlayer player(CommandSourceStack source) {

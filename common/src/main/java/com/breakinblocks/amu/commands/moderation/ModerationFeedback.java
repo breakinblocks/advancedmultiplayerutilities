@@ -1,14 +1,13 @@
 package com.breakinblocks.amu.commands.moderation;
 
+import com.breakinblocks.amu.commands.CommandUtil;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
-import com.breakinblocks.amu.commands.CommandUtil;
 
 final class ModerationFeedback {
-    private ModerationFeedback() {
-    }
+    private ModerationFeedback() {}
 
     static void notifyAdmins(CommandSourceStack source, @Nullable ServerPlayer target, Component message) {
         for (ServerPlayer player : source.getServer().getPlayerList().getPlayers()) {

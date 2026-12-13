@@ -1,27 +1,25 @@
 package com.breakinblocks.amu.social;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
+import com.breakinblocks.amu.util.Translations;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-import net.minecraft.network.chat.ChatType;
-import net.minecraft.Util;
-
 public final class AfkTracker {
     private static final Map<UUID, Vec3> LAST_POSITIONS = new HashMap<>();
     private static final Map<UUID, Float> LAST_YAW = new HashMap<>();
 
-    private AfkTracker() {
-    }
+    private AfkTracker() {}
 
     public static boolean isAfk(ServerPlayer player) {
         return PlayerDataStore.get(player.getUUID()).map(PlayerData::isAfk).orElse(false);
@@ -68,7 +66,10 @@ public final class AfkTracker {
             }
             Vec3 last = LAST_POSITIONS.get(player.getUUID());
             Float lastYaw = LAST_YAW.get(player.getUUID());
-            boolean moved = last == null || player.position().distanceToSqr(last) > 0.01D || lastYaw == null || Math.abs(player.getYRot() - lastYaw) > 1.0F;
+            boolean moved = last == null
+                    || player.position().distanceToSqr(last) > 0.01D
+                    || lastYaw == null
+                    || Math.abs(player.getYRot() - lastYaw) > 1.0F;
             LAST_POSITIONS.put(player.getUUID(), player.position());
             LAST_YAW.put(player.getUUID(), player.getYRot());
             if (moved) {
@@ -89,10 +90,15 @@ public final class AfkTracker {
         data.setAfk(afk);
         data.sendTabName(player.getServer());
         if (AMUConfig.get().misc.afk.broadcast) {
-            Component message = Translations.translatable(afk ? "amu.afk.now_afk" : "amu.afk.no_longer_afk", player.getDisplayName()).withStyle(ChatFormatting.GRAY);
+            Component message = Translations.translatable(
+                            afk ? "amu.afk.now_afk" : "amu.afk.no_longer_afk", player.getDisplayName())
+                    .withStyle(ChatFormatting.GRAY);
             player.getServer().getPlayerList().broadcastMessage(message, ChatType.SYSTEM, Util.NIL_UUID);
         } else {
-            player.displayClientMessage(Translations.translatable(afk ? "amu.afk.you_are_afk" : "amu.afk.you_are_back").withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(
+                    Translations.translatable(afk ? "amu.afk.you_are_afk" : "amu.afk.you_are_back")
+                            .withStyle(ChatFormatting.GRAY),
+                    true);
         }
     }
 }

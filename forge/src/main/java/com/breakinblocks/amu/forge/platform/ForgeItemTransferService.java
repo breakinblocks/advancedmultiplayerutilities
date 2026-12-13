@@ -2,6 +2,8 @@ package com.breakinblocks.amu.forge.platform;
 
 import com.breakinblocks.amu.platform.ItemTransferService;
 import com.breakinblocks.amu.util.ContainerTransfer;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
@@ -13,9 +15,6 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public final class ForgeItemTransferService implements ItemTransferService {
     @Nullable
     private static IItemHandler handler(Level level, BlockPos pos, Direction side) {
@@ -23,7 +22,10 @@ public final class ForgeItemTransferService implements ItemTransferService {
         if (blockEntity == null) {
             return null;
         }
-        return blockEntity.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, side).resolve().orElse(null);
+        return blockEntity
+                .getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, side)
+                .resolve()
+                .orElse(null);
     }
 
     @Override
@@ -81,14 +83,16 @@ public final class ForgeItemTransferService implements ItemTransferService {
             int remaining = stack.getCount();
             for (int slot = 0; slot < handler.getSlots() && remaining > 0; slot++) {
                 ItemStack current = planned.get(slot);
-                if ((!current.isEmpty() && !ItemStack.isSameItemSameTags(current, stack)) || !handler.isItemValid(slot, stack)) {
+                if ((!current.isEmpty() && !ItemStack.isSameItemSameTags(current, stack))
+                        || !handler.isItemValid(slot, stack)) {
                     continue;
                 }
                 int reserved = current.getCount() - original.get(slot).getCount();
                 int requested = Math.min(stack.getMaxStackSize(), remaining + reserved);
                 ItemStack rejected = handler.insertItem(slot, ContainerTransfer.withCount(stack, requested), true);
                 int accepted = Math.min(remaining, requested - rejected.getCount() - reserved);
-                accepted = Math.min(accepted, Math.min(handler.getSlotLimit(slot), stack.getMaxStackSize()) - current.getCount());
+                accepted = Math.min(
+                        accepted, Math.min(handler.getSlotLimit(slot), stack.getMaxStackSize()) - current.getCount());
                 if (accepted > 0) {
                     planned.set(slot, ContainerTransfer.withCount(stack, current.getCount() + accepted));
                     remaining -= accepted;
@@ -105,7 +109,9 @@ public final class ForgeItemTransferService implements ItemTransferService {
         try {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 int added = planned.get(slot).getCount() - original.get(slot).getCount();
-                if (added > 0 && !handler.insertItem(slot, ContainerTransfer.withCount(planned.get(slot), added), false).isEmpty()) {
+                if (added > 0
+                        && !handler.insertItem(slot, ContainerTransfer.withCount(planned.get(slot), added), false)
+                                .isEmpty()) {
                     return false;
                 }
             }

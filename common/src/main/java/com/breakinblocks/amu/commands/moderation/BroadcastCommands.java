@@ -1,24 +1,22 @@
 package com.breakinblocks.amu.commands.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.commands.AMUCommand;
+import com.breakinblocks.amu.commands.CommandUtil;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.social.Announcements;
 import com.breakinblocks.amu.util.TextUtil;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.ChatType;
 import net.minecraft.Util;
-import com.breakinblocks.amu.commands.CommandUtil;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextComponent;
 
 public final class BroadcastCommands implements AMUCommand {
     @Override
@@ -54,7 +52,8 @@ public final class BroadcastCommands implements AMUCommand {
 
     private static int send(CommandSourceStack source, String message) {
         AMUConfig.Broadcast config = AMUConfig.get().admin.broadcast;
-        MutableComponent line = new TextComponent(config.prefix + " ").withStyle(TextUtil.styleFor(config.color))
+        MutableComponent line = new TextComponent(config.prefix + " ")
+                .withStyle(TextUtil.styleFor(config.color))
                 .append(TextUtil.formatted(message, source.getServer(), CommandUtil.player(source)));
         source.getServer().getPlayerList().broadcastMessage(line, ChatType.SYSTEM, Util.NIL_UUID);
         AMU.LOGGER.info("[Broadcast] {}: {}", source.getTextName(), message);

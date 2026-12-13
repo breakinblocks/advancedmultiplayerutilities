@@ -14,7 +14,10 @@ public abstract class ServerChatMixin {
     @Shadow
     public net.minecraft.server.level.ServerPlayer player;
 
-    @Inject(method = "handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V", at = @At("HEAD"), cancellable = true)
+    @Inject(
+            method = "handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V",
+            at = @At("HEAD"),
+            cancellable = true)
     private void amu$filterChat(TextFilter.FilteredText text, CallbackInfo ci) {
         if (!ServerEvents.onChat(player, text.getRaw())) {
             ci.cancel();

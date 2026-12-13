@@ -13,10 +13,10 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.world.BlockEvent;
-import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.world.BlockEvent;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -24,8 +24,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
 
 @Mod.EventBusSubscriber(modid = AMU.MOD_ID)
 public final class ForgeEvents {
-    private ForgeEvents() {
-    }
+    private ForgeEvents() {}
 
     @SubscribeEvent
     public static void onServerStarting(ServerAboutToStartEvent event) {
@@ -79,7 +78,8 @@ public final class ForgeEvents {
 
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
-        if (event.getOriginal() instanceof ServerPlayer oldPlayer && event.getEntity() instanceof ServerPlayer newPlayer) {
+        if (event.getOriginal() instanceof ServerPlayer oldPlayer
+                && event.getEntity() instanceof ServerPlayer newPlayer) {
             ServerEvents.onRespawn(oldPlayer, newPlayer, event.isWasDeath());
         }
     }
@@ -115,7 +115,8 @@ public final class ForgeEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onNameFormatLast(PlayerEvent.NameFormat event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ServerEvents.markerFor(player).ifPresent(marker -> event.setDisplayname(marker.copy().append(event.getDisplayname())));
+            ServerEvents.markerFor(player)
+                    .ifPresent(marker -> event.setDisplayname(marker.copy().append(event.getDisplayname())));
         }
     }
 
