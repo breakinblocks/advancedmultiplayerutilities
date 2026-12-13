@@ -1,7 +1,5 @@
 package com.breakinblocks.amu.util;
 
-
-
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.Instant;
@@ -10,11 +8,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 public final class TimeFormat {
-    private static final DecimalFormat TWO_DECIMALS = new DecimalFormat("########0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
+    private static final DecimalFormat TWO_DECIMALS =
+            new DecimalFormat("########0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private TimeFormat() {
-    }
+    private TimeFormat() {}
 
     public static String pretty(long seconds) {
         if (seconds <= 0L) {

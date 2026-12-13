@@ -2,11 +2,6 @@ package com.breakinblocks.amu.teleport;
 
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -14,15 +9,17 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class TeleportRequests {
     private static final Map<UUID, Request> REQUESTS = new LinkedHashMap<>();
 
-    private TeleportRequests() {
-    }
+    private TeleportRequests() {}
 
-    public record Request(UUID id, UUID source, UUID target, boolean here, long created) {
-    }
+    public record Request(UUID id, UUID source, UUID target, boolean here, long created) {}
 
     public static Request create(UUID source, UUID target, boolean here) {
         return create(source, target, here, System.currentTimeMillis());
@@ -39,7 +36,9 @@ public final class TeleportRequests {
     }
 
     public static Optional<Request> find(UUID source, UUID target) {
-        return REQUESTS.values().stream().filter(r -> r.source().equals(source) && r.target().equals(target)).findFirst();
+        return REQUESTS.values().stream()
+                .filter(r -> r.source().equals(source) && r.target().equals(target))
+                .findFirst();
     }
 
     public static void remove(UUID id) {

@@ -6,21 +6,6 @@ import com.breakinblocks.amu.net.UpdateTabNamePayload;
 import com.breakinblocks.amu.platform.Services;
 import com.breakinblocks.amu.teleport.Teleporter;
 import com.breakinblocks.amu.util.NbtFiles;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,6 +15,19 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 public final class PlayerData {
     private final UUID uuid;
@@ -45,8 +43,10 @@ public final class PlayerData {
     private final Map<String, Long> kitUseTimes = new HashMap<>();
     private final SavedTeleportManager.HomeManager homes = new SavedTeleportManager.HomeManager(this);
     private final LinkedList<TeleportPos> teleportHistory = new LinkedList<>();
+
     @Nullable
     private TeleportPos lastDeath;
+
     private long lastDeathTime;
     private long firstJoinTime;
     private long lastLoginTime;
@@ -55,8 +55,10 @@ public final class PlayerData {
     private final Set<UUID> tpaAutoAccept = new LinkedHashSet<>();
     private final Set<UUID> ignored = new LinkedHashSet<>();
     private boolean frozen;
+
     @Nullable
     private TeleportPos frozenPos;
+
     private boolean vanished;
     private boolean commandSpy;
     private long clientTime = -1L;
@@ -64,6 +66,7 @@ public final class PlayerData {
 
     @Nullable
     private UUID lastMessagePartner;
+
     private boolean staffChatMode;
     private boolean afk;
     private long lastActivity = System.currentTimeMillis();
@@ -397,7 +400,9 @@ public final class PlayerData {
         god = tag.getBooleanOr("god", false);
         nick = tag.getStringOr("nick", "");
         recording = RecordingStatus.byId(tag.getStringOr("recording", ""));
-        lastSeen = tag.getCompound("last_seen").isPresent() ? TeleportPos.read(tag.getCompoundOrEmpty("last_seen"), uuid) : new TeleportPos(Level.OVERWORLD, BlockPos.ZERO);
+        lastSeen = tag.getCompound("last_seen").isPresent()
+                ? TeleportPos.read(tag.getCompoundOrEmpty("last_seen"), uuid)
+                : new TeleportPos(Level.OVERWORLD, BlockPos.ZERO);
         teleportHistory.clear();
         ListTag history = tag.getListOrEmpty("teleport_history");
         for (int i = 0; i < history.size(); i++) {
@@ -409,7 +414,9 @@ public final class PlayerData {
         for (String key : kits.keySet()) {
             kitUseTimes.put(key, kits.getLongOr(key, 0L));
         }
-        lastDeath = tag.getCompound("last_death").isPresent() ? TeleportPos.read(tag.getCompoundOrEmpty("last_death"), uuid) : null;
+        lastDeath = tag.getCompound("last_death").isPresent()
+                ? TeleportPos.read(tag.getCompoundOrEmpty("last_death"), uuid)
+                : null;
         lastDeathTime = tag.getLongOr("last_death_time", 0L);
         firstJoinTime = tag.getLongOr("first_join", 0L);
         lastLoginTime = tag.getLongOr("last_login", 0L);
@@ -418,7 +425,9 @@ public final class PlayerData {
         readUuids(tag.getListOrEmpty("tpa_auto_accept"), tpaAutoAccept);
         readUuids(tag.getListOrEmpty("ignored"), ignored);
         frozen = tag.getBooleanOr("frozen", false);
-        frozenPos = tag.getCompound("frozen_pos").isPresent() ? TeleportPos.read(tag.getCompoundOrEmpty("frozen_pos"), uuid) : null;
+        frozenPos = tag.getCompound("frozen_pos").isPresent()
+                ? TeleportPos.read(tag.getCompoundOrEmpty("frozen_pos"), uuid)
+                : null;
         vanished = tag.getBooleanOr("vanished", false);
         commandSpy = tag.getBooleanOr("command_spy", false);
         clientTime = tag.getLong("client_time").isPresent() ? tag.getLongOr("client_time", 0L) : -1L;
@@ -427,7 +436,8 @@ public final class PlayerData {
 
     private static ListTag writeUuids(Set<UUID> uuids) {
         ListTag list = new ListTag();
-        uuids.forEach(id -> list.add(UUIDUtil.CODEC.encodeStart(NbtOps.INSTANCE, id).getOrThrow()));
+        uuids.forEach(
+                id -> list.add(UUIDUtil.CODEC.encodeStart(NbtOps.INSTANCE, id).getOrThrow()));
         return list;
     }
 

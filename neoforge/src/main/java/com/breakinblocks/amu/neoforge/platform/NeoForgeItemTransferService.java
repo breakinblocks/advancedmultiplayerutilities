@@ -2,6 +2,8 @@ package com.breakinblocks.amu.neoforge.platform;
 
 import com.breakinblocks.amu.platform.ItemTransferService;
 import com.breakinblocks.amu.util.ContainerTransfer;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
@@ -12,13 +14,11 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public final class NeoForgeItemTransferService implements ItemTransferService {
     @Override
     public boolean hasInventory(Level level, BlockPos pos, Direction side) {
-        return level.getCapability(Capabilities.Item.BLOCK, pos, side) != null || ContainerTransfer.find(level, pos) != null;
+        return level.getCapability(Capabilities.Item.BLOCK, pos, side) != null
+                || ContainerTransfer.find(level, pos) != null;
     }
 
     @Override
@@ -66,7 +66,8 @@ public final class NeoForgeItemTransferService implements ItemTransferService {
     static boolean insert(ResourceHandler<ItemResource> handler, List<ItemStack> items, boolean simulate) {
         try (Transaction transaction = Transaction.openRoot()) {
             for (ItemStack stack : items) {
-                if (!stack.isEmpty() && handler.insert(ItemResource.of(stack), stack.getCount(), transaction) != stack.getCount()) {
+                if (!stack.isEmpty()
+                        && handler.insert(ItemResource.of(stack), stack.getCount(), transaction) != stack.getCount()) {
                     return false;
                 }
             }

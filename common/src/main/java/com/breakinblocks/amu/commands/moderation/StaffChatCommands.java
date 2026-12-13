@@ -8,13 +8,11 @@ import com.breakinblocks.amu.moderation.StaffChat;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-
-import java.util.List;
 
 public final class StaffChatCommands implements AMUCommand {
     @Override
@@ -33,14 +31,17 @@ public final class StaffChatCommands implements AMUCommand {
                         .requires(StaffChat::canUse)
                         .executes(ctx -> toggle(ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("message", StringArgumentType.greedyString())
-                                .executes(ctx -> send(ctx.getSource(), StringArgumentType.getString(ctx, "message"))))
-        );
+                                .executes(ctx -> send(ctx.getSource(), StringArgumentType.getString(ctx, "message")))));
     }
 
     private static int send(CommandSourceStack source, String message) {
         ServerPlayer player = source.getPlayer();
-        if (player != null && PlayerDataStore.get(player.getUUID()).map(PlayerData::isMuted).orElse(false)) {
-            player.sendSystemMessage(Translations.translatable("amu.mute.you_are_muted").withStyle(ChatFormatting.RED), false);
+        if (player != null
+                && PlayerDataStore.get(player.getUUID())
+                        .map(PlayerData::isMuted)
+                        .orElse(false)) {
+            player.sendSystemMessage(
+                    Translations.translatable("amu.mute.you_are_muted").withStyle(ChatFormatting.RED), false);
             return 0;
         }
         StaffChat.send(source.getServer(), source.getDisplayName(), message);
@@ -48,11 +49,16 @@ public final class StaffChatCommands implements AMUCommand {
     }
 
     private static int toggle(ServerPlayer player) {
-        return PlayerDataStore.getOrCreate(player).map(data -> {
-            boolean enabled = !data.staffChatMode();
-            data.setStaffChatMode(enabled);
-            player.sendSystemMessage(Translations.translatable(enabled ? "amu.staffchat.mode_on" : "amu.staffchat.mode_off").withStyle(ChatFormatting.AQUA), false);
-            return 1;
-        }).orElse(0);
+        return PlayerDataStore.getOrCreate(player)
+                .map(data -> {
+                    boolean enabled = !data.staffChatMode();
+                    data.setStaffChatMode(enabled);
+                    player.sendSystemMessage(
+                            Translations.translatable(enabled ? "amu.staffchat.mode_on" : "amu.staffchat.mode_off")
+                                    .withStyle(ChatFormatting.AQUA),
+                            false);
+                    return 1;
+                })
+                .orElse(0);
     }
 }

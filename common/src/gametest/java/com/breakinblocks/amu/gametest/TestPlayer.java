@@ -5,6 +5,8 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
@@ -21,9 +23,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public final class TestPlayer implements GameTestListener {
     private static final AtomicInteger COUNTER = new AtomicInteger();
@@ -58,7 +57,8 @@ public final class TestPlayer implements GameTestListener {
     }
 
     public void respawn() {
-        player = server.getPlayerList().respawn(player, true, net.minecraft.world.entity.Entity.RemovalReason.CHANGED_DIMENSION);
+        player = server.getPlayerList()
+                .respawn(player, true, net.minecraft.world.entity.Entity.RemovalReason.CHANGED_DIMENSION);
         player.connection.player = player;
         player.setNoGravity(true);
     }
@@ -101,7 +101,13 @@ public final class TestPlayer implements GameTestListener {
     }
 
     public void op() {
-        server.getPlayerList().getOps().add(new ServerOpListEntry(player.nameAndId(), net.minecraft.server.permissions.LevelBasedPermissionSet.forLevel(net.minecraft.server.permissions.PermissionLevel.OWNERS), false));
+        server.getPlayerList()
+                .getOps()
+                .add(new ServerOpListEntry(
+                        player.nameAndId(),
+                        net.minecraft.server.permissions.LevelBasedPermissionSet.forLevel(
+                                net.minecraft.server.permissions.PermissionLevel.OWNERS),
+                        false));
     }
 
     public void run(String command) {
@@ -139,14 +145,16 @@ public final class TestPlayer implements GameTestListener {
         try {
             server.getPlayerList().remove(player);
         } catch (Exception e) {
-            AMU.LOGGER.error("Failed to remove game test player {}", player.getGameProfile().name(), e);
+            AMU.LOGGER.error(
+                    "Failed to remove game test player {}",
+                    player.getGameProfile().name(),
+                    e);
         }
         channel.outboundMessages().clear();
     }
 
     @Override
-    public void testStructureLoaded(GameTestInfo testInfo) {
-    }
+    public void testStructureLoaded(GameTestInfo testInfo) {}
 
     @Override
     public void testPassed(GameTestInfo testInfo, GameTestRunner runner) {
@@ -159,6 +167,5 @@ public final class TestPlayer implements GameTestListener {
     }
 
     @Override
-    public void testAddedForRerun(GameTestInfo original, GameTestInfo copy, GameTestRunner runner) {
-    }
+    public void testAddedForRerun(GameTestInfo original, GameTestInfo copy, GameTestRunner runner) {}
 }
