@@ -1,8 +1,10 @@
 package com.breakinblocks.amu.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
+import com.breakinblocks.amu.util.Translations;
+import java.util.List;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
@@ -11,12 +13,8 @@ import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
-import java.util.List;
-import java.util.UUID;
-
 public final class VanishManager {
-    private VanishManager() {
-    }
+    private VanishManager() {}
 
     public static boolean isVanished(UUID uuid) {
         return PlayerDataStore.get(uuid).map(PlayerData::isVanished).orElse(false);
@@ -40,7 +38,9 @@ public final class VanishManager {
             return;
         }
         data.setVanished(vanished);
-        Component fakeMessage = Translations.translatable(vanished ? "multiplayer.player.left" : "multiplayer.player.joined", player.getDisplayName()).withStyle(ChatFormatting.YELLOW);
+        Component fakeMessage = Translations.translatable(
+                        vanished ? "multiplayer.player.left" : "multiplayer.player.joined", player.getDisplayName())
+                .withStyle(ChatFormatting.YELLOW);
         for (ServerPlayer viewer : player.getServer().getPlayerList().getPlayers()) {
             if (viewer == player || viewer.hasPermissions(2)) {
                 continue;
@@ -58,6 +58,9 @@ public final class VanishManager {
                 admin.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player)));
             }
         }
-        player.displayClientMessage(Translations.translatable(vanished ? "amu.vanish.enabled" : "amu.vanish.disabled").withStyle(ChatFormatting.GRAY), false);
+        player.displayClientMessage(
+                Translations.translatable(vanished ? "amu.vanish.enabled" : "amu.vanish.disabled")
+                        .withStyle(ChatFormatting.GRAY),
+                false);
     }
 }

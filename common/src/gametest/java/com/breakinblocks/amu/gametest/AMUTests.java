@@ -1,12 +1,10 @@
 package com.breakinblocks.amu.gametest;
 
+import java.util.Collection;
 import net.minecraft.gametest.framework.TestFunction;
 
-import java.util.Collection;
-
 public final class AMUTests {
-    private AMUTests() {
-    }
+    private AMUTests() {}
 
     public static Collection<TestFunction> generate() {
         TestRegistrar tests = new TestRegistrar();

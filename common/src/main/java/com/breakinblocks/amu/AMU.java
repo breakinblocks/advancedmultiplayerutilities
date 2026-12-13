@@ -11,8 +11,7 @@ public final class AMU {
     public static final String MOD_ID = "amu";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    private AMU() {
-    }
+    private AMU() {}
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);

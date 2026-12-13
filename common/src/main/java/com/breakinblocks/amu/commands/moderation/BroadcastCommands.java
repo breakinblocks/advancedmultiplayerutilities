@@ -1,20 +1,19 @@
 package com.breakinblocks.amu.commands.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.social.Announcements;
 import com.breakinblocks.amu.util.TextUtil;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class BroadcastCommands implements AMUCommand {
     @Override
@@ -50,7 +49,8 @@ public final class BroadcastCommands implements AMUCommand {
 
     private static int send(CommandSourceStack source, String message) {
         AMUConfig.Broadcast config = AMUConfig.get().admin.broadcast;
-        MutableComponent line = Component.literal(config.prefix + " ").withStyle(TextUtil.styleFor(config.color))
+        MutableComponent line = Component.literal(config.prefix + " ")
+                .withStyle(TextUtil.styleFor(config.color))
                 .append(TextUtil.formatted(message, source.getServer(), source.getPlayer()));
         source.getServer().getPlayerList().broadcastSystemMessage(line, false);
         AMU.LOGGER.info("[Broadcast] {}: {}", source.getTextName(), message);

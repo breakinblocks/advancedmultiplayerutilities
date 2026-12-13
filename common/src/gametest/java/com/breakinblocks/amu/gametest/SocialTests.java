@@ -8,8 +8,7 @@ import com.breakinblocks.amu.social.Messaging;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class SocialTests {
-    private SocialTests() {
-    }
+    private SocialTests() {}
 
     static void register(TestRegistrar tests) {
         tests.addIsolated("afk_marks_idle_player_and_clears_on_activity", SocialTests::afk);

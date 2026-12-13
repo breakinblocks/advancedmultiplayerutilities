@@ -2,6 +2,8 @@ package com.breakinblocks.amu.neoforge.platform;
 
 import com.breakinblocks.amu.platform.ItemTransferService;
 import com.breakinblocks.amu.util.ContainerTransfer;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
@@ -11,13 +13,11 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public final class NeoForgeItemTransferService implements ItemTransferService {
     @Override
     public boolean hasInventory(Level level, BlockPos pos, Direction side) {
-        return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side) != null || ContainerTransfer.find(level, pos) != null;
+        return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side) != null
+                || ContainerTransfer.find(level, pos) != null;
     }
 
     @Override
@@ -70,14 +70,16 @@ public final class NeoForgeItemTransferService implements ItemTransferService {
             int remaining = stack.getCount();
             for (int slot = 0; slot < handler.getSlots() && remaining > 0; slot++) {
                 ItemStack current = planned.get(slot);
-                if ((!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, stack)) || !handler.isItemValid(slot, stack)) {
+                if ((!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, stack))
+                        || !handler.isItemValid(slot, stack)) {
                     continue;
                 }
                 int reserved = current.getCount() - original.get(slot).getCount();
                 int requested = Math.min(stack.getMaxStackSize(), remaining + reserved);
                 ItemStack rejected = handler.insertItem(slot, stack.copyWithCount(requested), true);
                 int accepted = Math.min(remaining, requested - rejected.getCount() - reserved);
-                accepted = Math.min(accepted, Math.min(handler.getSlotLimit(slot), stack.getMaxStackSize()) - current.getCount());
+                accepted = Math.min(
+                        accepted, Math.min(handler.getSlotLimit(slot), stack.getMaxStackSize()) - current.getCount());
                 if (accepted > 0) {
                     planned.set(slot, stack.copyWithCount(current.getCount() + accepted));
                     remaining -= accepted;
@@ -94,7 +96,9 @@ public final class NeoForgeItemTransferService implements ItemTransferService {
         try {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 int added = planned.get(slot).getCount() - original.get(slot).getCount();
-                if (added > 0 && !handler.insertItem(slot, planned.get(slot).copyWithCount(added), false).isEmpty()) {
+                if (added > 0
+                        && !handler.insertItem(slot, planned.get(slot).copyWithCount(added), false)
+                                .isEmpty()) {
                     return false;
                 }
             }

@@ -1,8 +1,8 @@
 package com.breakinblocks.amu.neoforge;
 
 import com.breakinblocks.amu.AMU;
-import com.breakinblocks.amu.net.UpdateTabNamePayload;
 import com.breakinblocks.amu.neoforge.client.AMUNeoForgeClient;
+import com.breakinblocks.amu.net.UpdateTabNamePayload;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -21,7 +21,9 @@ public final class AMUNeoForge {
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(AMU.MOD_ID).versioned("1").optional();
-        registrar.playToClient(UpdateTabNamePayload.TYPE, UpdateTabNamePayload.STREAM_CODEC,
+        registrar.playToClient(
+                UpdateTabNamePayload.TYPE,
+                UpdateTabNamePayload.STREAM_CODEC,
                 (payload, context) -> AMUNeoForgeClient.handleTabName(payload, context));
     }
 }

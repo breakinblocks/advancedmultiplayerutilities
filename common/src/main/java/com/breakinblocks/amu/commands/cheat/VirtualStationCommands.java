@@ -1,12 +1,12 @@
 package com.breakinblocks.amu.commands.cheat;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,11 +23,8 @@ import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.List;
-
 public final class VirtualStationCommands implements AMUCommand {
-    public VirtualStationCommands() {
-    }
+    public VirtualStationCommands() {}
 
     @FunctionalInterface
     private interface MenuFactory {
@@ -37,14 +34,21 @@ public final class VirtualStationCommands implements AMUCommand {
     @Override
     public boolean enabled() {
         AMUConfig.Misc misc = AMUConfig.get().misc;
-        return misc.anvil.enabled || misc.crafting.enabled || misc.smithing.enabled || misc.stonecutter.enabled
-                || misc.enchanting.enabled || misc.grindstone.enabled || misc.loom.enabled || misc.cartography.enabled;
+        return misc.anvil.enabled
+                || misc.crafting.enabled
+                || misc.smithing.enabled
+                || misc.stonecutter.enabled
+                || misc.enchanting.enabled
+                || misc.grindstone.enabled
+                || misc.loom.enabled
+                || misc.cartography.enabled;
     }
 
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
         AMUConfig.Misc misc = AMUConfig.get().misc;
-        LiteralArgumentBuilder<CommandSourceStack> open = Commands.literal("open").requires(source -> source.hasPermission(2));
+        LiteralArgumentBuilder<CommandSourceStack> open =
+                Commands.literal("open").requires(source -> source.hasPermission(2));
         if (misc.anvil.enabled) {
             open.then(station("anvil", "block.minecraft.anvil", VirtualAnvilMenu::new));
         }
@@ -72,10 +76,12 @@ public final class VirtualStationCommands implements AMUCommand {
         return List.of(open);
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> station(String name, String titleKey, MenuFactory factory) {
+    private static LiteralArgumentBuilder<CommandSourceStack> station(
+            String name, String titleKey, MenuFactory factory) {
         return Commands.literal(name).executes(context -> {
             ServerPlayer player = context.getSource().getPlayerOrException();
-            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> factory.create(id, inventory, player), Translations.translatable(titleKey)));
+            player.openMenu(new SimpleMenuProvider(
+                    (id, inventory, p) -> factory.create(id, inventory, player), Translations.translatable(titleKey)));
             return 1;
         });
     }

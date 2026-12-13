@@ -1,20 +1,11 @@
 package com.breakinblocks.amu.data;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.platform.Services;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -22,23 +13,39 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 public final class KitManager {
-    public static final SimpleCommandExceptionType UNSUPPORTED_INVENTORY = new SimpleCommandExceptionType(Translations.translatable("amu.kit.unsupported_inventory"));
-    public static final SimpleCommandExceptionType NO_ITEMS = new SimpleCommandExceptionType(Translations.translatable("amu.kit.no_items"));
-    public static final SimpleCommandExceptionType NOT_ENOUGH_SPACE = new SimpleCommandExceptionType(Translations.translatable("amu.kit.not_enough_space"));
-    public static final SimpleCommandExceptionType NOT_LOOKING_AT_BLOCK = new SimpleCommandExceptionType(Translations.translatable("amu.kit.not_looking_at_block"));
-    public static final SimpleCommandExceptionType NO_INVENTORY = new SimpleCommandExceptionType(Translations.translatable("amu.kit.no_inventory"));
-    public static final DynamicCommandExceptionType NO_SUCH_KIT = new DynamicCommandExceptionType(name -> Translations.translatable("amu.kit.no_such_kit", name));
-    public static final DynamicCommandExceptionType ALREADY_EXISTS = new DynamicCommandExceptionType(name -> Translations.translatable("amu.kit.already_exists", name));
-    public static final DynamicCommandExceptionType NO_PERMISSION = new DynamicCommandExceptionType(name -> Translations.translatable("amu.kit.no_permission", name));
-    public static final Dynamic2CommandExceptionType ONE_TIME_ONLY = new Dynamic2CommandExceptionType((name, player) -> Translations.translatable("amu.kit.one_time_only", name, player));
-    public static final Dynamic2CommandExceptionType ON_COOLDOWN = new Dynamic2CommandExceptionType((name, remaining) -> Translations.translatable("amu.kit.on_cooldown", name, remaining));
+    public static final SimpleCommandExceptionType UNSUPPORTED_INVENTORY =
+            new SimpleCommandExceptionType(Translations.translatable("amu.kit.unsupported_inventory"));
+    public static final SimpleCommandExceptionType NO_ITEMS =
+            new SimpleCommandExceptionType(Translations.translatable("amu.kit.no_items"));
+    public static final SimpleCommandExceptionType NOT_ENOUGH_SPACE =
+            new SimpleCommandExceptionType(Translations.translatable("amu.kit.not_enough_space"));
+    public static final SimpleCommandExceptionType NOT_LOOKING_AT_BLOCK =
+            new SimpleCommandExceptionType(Translations.translatable("amu.kit.not_looking_at_block"));
+    public static final SimpleCommandExceptionType NO_INVENTORY =
+            new SimpleCommandExceptionType(Translations.translatable("amu.kit.no_inventory"));
+    public static final DynamicCommandExceptionType NO_SUCH_KIT =
+            new DynamicCommandExceptionType(name -> Translations.translatable("amu.kit.no_such_kit", name));
+    public static final DynamicCommandExceptionType ALREADY_EXISTS =
+            new DynamicCommandExceptionType(name -> Translations.translatable("amu.kit.already_exists", name));
+    public static final DynamicCommandExceptionType NO_PERMISSION =
+            new DynamicCommandExceptionType(name -> Translations.translatable("amu.kit.no_permission", name));
+    public static final Dynamic2CommandExceptionType ONE_TIME_ONLY = new Dynamic2CommandExceptionType(
+            (name, player) -> Translations.translatable("amu.kit.one_time_only", name, player));
+    public static final Dynamic2CommandExceptionType ON_COOLDOWN = new Dynamic2CommandExceptionType(
+            (name, remaining) -> Translations.translatable("amu.kit.on_cooldown", name, remaining));
 
     private static final Map<String, Kit> KITS = new HashMap<>();
 
-    private KitManager() {
-    }
+    private KitManager() {}
 
     public static void load(CompoundTag tag, HolderLookup.Provider provider) {
         KITS.clear();
@@ -89,7 +96,8 @@ public final class KitManager {
         WorldData.markDirty();
     }
 
-    public static void createFromPlayer(String name, ServerPlayer player, long cooldown, boolean hotbarOnly) throws CommandSyntaxException {
+    public static void createFromPlayer(String name, ServerPlayer player, long cooldown, boolean hotbarOnly)
+            throws CommandSyntaxException {
         List<ItemStack> source = new ArrayList<>();
         int count = hotbarOnly ? 9 : player.getInventory().items.size();
         for (int i = 0; i < count; i++) {
@@ -98,7 +106,8 @@ public final class KitManager {
         create(name, cooldown, source);
     }
 
-    public static void createFromBlock(String name, Level level, BlockPos pos, Direction side, long cooldown) throws CommandSyntaxException {
+    public static void createFromBlock(String name, Level level, BlockPos pos, Direction side, long cooldown)
+            throws CommandSyntaxException {
         if (!Services.ITEMS.hasInventory(level, pos, side)) {
             throw NO_INVENTORY.create();
         }
@@ -106,7 +115,10 @@ public final class KitManager {
     }
 
     private static void create(String name, long cooldown, List<ItemStack> source) throws CommandSyntaxException {
-        List<ItemStack> items = source.stream().filter(stack -> !stack.isEmpty()).map(ItemStack::copy).toList();
+        List<ItemStack> items = source.stream()
+                .filter(stack -> !stack.isEmpty())
+                .map(ItemStack::copy)
+                .toList();
         if (items.isEmpty()) {
             throw NO_ITEMS.create();
         }

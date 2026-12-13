@@ -1,6 +1,5 @@
 package com.breakinblocks.amu.events;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.backup.InventoryBackups;
 import com.breakinblocks.amu.commands.CommandRegistrar;
@@ -24,8 +23,10 @@ import com.breakinblocks.amu.teleport.DimensionFilter;
 import com.breakinblocks.amu.teleport.TeleportRequests;
 import com.breakinblocks.amu.teleport.Teleporter;
 import com.breakinblocks.amu.util.TimeFormat;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -33,11 +34,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Abilities;
 
-import java.util.Optional;
-
 public final class ServerEvents {
-    private ServerEvents() {
-    }
+    private ServerEvents() {}
 
     public static void onServerStarting(MinecraftServer server) {
         AMUConfig.load();
@@ -72,7 +70,10 @@ public final class ServerEvents {
     }
 
     public static void onPlayerJoin(ServerPlayer player) {
-        boolean firstJoin = !PlayerDataStore.hasFile(player.getUUID()) && PlayerDataStore.get(player.getUUID()).map(data -> data.firstJoinTime() == 0L).orElse(true);
+        boolean firstJoin = !PlayerDataStore.hasFile(player.getUUID())
+                && PlayerDataStore.get(player.getUUID())
+                        .map(data -> data.firstJoinTime() == 0L)
+                        .orElse(true);
         PlayerDataStore.getOrCreate(player).ifPresent(data -> {
             data.setLastSeen(TeleportPos.of(player));
             data.setLastLoginTime(System.currentTimeMillis());
@@ -149,10 +150,14 @@ public final class ServerEvents {
         }
         AfkTracker.onActivity(player);
         if (data.isMuted()) {
-            player.displayClientMessage(Translations.translatable("amu.mute.you_are_muted").withStyle(ChatFormatting.RED), false);
+            player.displayClientMessage(
+                    Translations.translatable("amu.mute.you_are_muted").withStyle(ChatFormatting.RED), false);
             WorldData.muteTimeout(player.getUUID()).ifPresent(until -> {
                 long left = Math.max(0L, (until - System.currentTimeMillis()) / 1000L);
-                player.displayClientMessage(Translations.translatable("amu.mute.expiry", TimeFormat.pretty(left)).withStyle(ChatFormatting.RED), false);
+                player.displayClientMessage(
+                        Translations.translatable("amu.mute.expiry", TimeFormat.pretty(left))
+                                .withStyle(ChatFormatting.RED),
+                        false);
             });
             return false;
         }
@@ -192,7 +197,8 @@ public final class ServerEvents {
             AfkTracker.onActivity(player);
         }
         if (FreezeManager.isFrozen(player) && !FreezeManager.allowsCommand(CommandSpy.rootLiteral(command))) {
-            player.displayClientMessage(Translations.translatable("amu.freeze.frozen").withStyle(ChatFormatting.RED), false);
+            player.displayClientMessage(
+                    Translations.translatable("amu.freeze.frozen").withStyle(ChatFormatting.RED), false);
             return false;
         }
         CommandSpy.report(player, command);
@@ -215,7 +221,10 @@ public final class ServerEvents {
     }
 
     public static Optional<Component> nicknameFor(ServerPlayer player) {
-        return PlayerDataStore.get(player.getUUID()).map(PlayerData::nick).filter(nick -> !nick.isEmpty()).map(Component::literal);
+        return PlayerDataStore.get(player.getUUID())
+                .map(PlayerData::nick)
+                .filter(nick -> !nick.isEmpty())
+                .map(Component::literal);
     }
 
     public static Optional<Component> markerFor(ServerPlayer player) {
@@ -236,6 +245,7 @@ public final class ServerEvents {
 
     public static void refreshDisplayName(ServerPlayer player) {
         Services.PLATFORM.refreshDisplayName(player);
-        AMU.LOGGER.debug("Refreshed display name for {}", player.getGameProfile().getName());
+        AMU.LOGGER.debug(
+                "Refreshed display name for {}", player.getGameProfile().getName());
     }
 }

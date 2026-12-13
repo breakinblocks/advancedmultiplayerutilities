@@ -5,16 +5,15 @@ import com.breakinblocks.amu.api.TeleportDestination;
 import com.breakinblocks.amu.api.TeleportResult;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.teleport.Teleporter;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerPlayer;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class SavedTeleportManager {
     private final Map<String, TeleportPos> destinations = new LinkedHashMap<>();
@@ -55,7 +54,9 @@ public abstract class SavedTeleportManager {
             return TeleportResult.failed(outcome.reason());
         }
         TeleportPos target = TeleportPos.fromDestination(outcome.destination());
-        return target == null ? TeleportResult.UNKNOWN_DESTINATION : teleporter.teleport(player, p -> Optional.of(target));
+        return target == null
+                ? TeleportResult.UNKNOWN_DESTINATION
+                : teleporter.teleport(player, p -> Optional.of(target));
     }
 
     public Stream<Entry> entries() {
@@ -92,11 +93,9 @@ public abstract class SavedTeleportManager {
     @Nullable
     protected abstract UUID owner();
 
-    public record Entry(String name, TeleportPos destination) {
-    }
+    public record Entry(String name, TeleportPos destination) {}
 
-    public static final class TooManyDestinationsException extends RuntimeException {
-    }
+    public static final class TooManyDestinationsException extends RuntimeException {}
 
     public static final class HomeManager extends SavedTeleportManager {
         private final PlayerData data;

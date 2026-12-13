@@ -1,8 +1,9 @@
 package com.breakinblocks.amu.mixin;
 
-import com.breakinblocks.amu.social.ClientView;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import com.breakinblocks.amu.moderation.VanishManager;
+import com.breakinblocks.amu.social.ClientView;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
@@ -13,14 +14,15 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Mixin(ServerCommonPacketListenerImpl.class)
 public abstract class PacketListenerVanishMixin {
-    @ModifyVariable(method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(
+            method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
+            at = @At("HEAD"),
+            argsOnly = true)
     private Packet<?> amu$personalWeather(Packet<?> packet) {
         if ((Object) this instanceof ServerGamePacketListenerImpl game && game.player != null) {
             return ClientView.overrideWeatherPacket(game.player, packet);
@@ -28,7 +30,10 @@ public abstract class PacketListenerVanishMixin {
         return packet;
     }
 
-    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V", at = @At("HEAD"), cancellable = true)
+    @Inject(
+            method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
+            at = @At("HEAD"),
+            cancellable = true)
     private void amu$filterPlayerInfo(Packet<?> packet, @Nullable PacketSendListener listener, CallbackInfo ci) {
         if (!(packet instanceof ClientboundPlayerInfoUpdatePacket info)) {
             return;

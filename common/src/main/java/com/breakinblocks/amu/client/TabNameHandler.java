@@ -10,8 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 public final class TabNameHandler {
-    private TabNameHandler() {
-    }
+    private TabNameHandler() {}
 
     public static void handle(UpdateTabNamePayload payload) {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
@@ -24,7 +23,8 @@ public final class TabNameHandler {
         }
         MutableComponent component = Component.empty();
         if (payload.recording() != PlayerData.RecordingStatus.NONE) {
-            component.append(Component.literal("⏺").withStyle(payload.recording().style()));
+            component.append(
+                    Component.literal("⏺").withStyle(payload.recording().style()));
         }
         MutableComponent name = Component.literal(payload.nickname().isEmpty() ? payload.name() : payload.nickname());
         if (payload.afk()) {

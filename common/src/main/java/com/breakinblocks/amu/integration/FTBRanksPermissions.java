@@ -1,11 +1,10 @@
 package com.breakinblocks.amu.integration;
 
 import com.breakinblocks.amu.AMU;
-import net.minecraft.server.level.ServerPlayer;
-
 import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.OptionalInt;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class FTBRanksPermissions implements PermissionProvider {
     private final Method getPermissionValue;

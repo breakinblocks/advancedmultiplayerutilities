@@ -1,6 +1,5 @@
 package com.breakinblocks.amu.commands.moderation;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.backup.InventoryBackups;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
@@ -10,8 +9,11 @@ import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.data.WorldData;
 import com.breakinblocks.amu.util.Leaderboard;
 import com.breakinblocks.amu.util.TimeFormat;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -19,9 +21,6 @@ import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class WhoisCommand implements AMUCommand {
     @Override
@@ -34,34 +33,54 @@ public final class WhoisCommand implements AMUCommand {
         return List.of(Commands.literal("whois")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                        .executes(ctx -> whois(ctx.getSource(), GameProfileArgument.getGameProfiles(ctx, "player").iterator().next()))));
+                        .executes(ctx -> whois(
+                                ctx.getSource(),
+                                GameProfileArgument.getGameProfiles(ctx, "player")
+                                        .iterator()
+                                        .next()))));
     }
 
     private static int whois(CommandSourceStack source, GameProfile profile) {
-        PlayerData data = PlayerDataStore.getOrCreate(source.getServer(), profile.getId()).orElse(null);
+        PlayerData data =
+                PlayerDataStore.getOrCreate(source.getServer(), profile.getId()).orElse(null);
         if (data == null) {
             source.sendFailure(Translations.translatable("amu.unknown_player", profile.getName()));
             return 0;
         }
         ServerPlayer online = source.getServer().getPlayerList().getPlayer(profile.getId());
         line(source, "amu.whois.name", profile.getName());
-        line(source, "amu.whois.nickname", data.nick().isEmpty() ? Translations.translatable("amu.none").getString() : data.nick());
+        line(
+                source,
+                "amu.whois.nickname",
+                data.nick().isEmpty() ? Translations.translatable("amu.none").getString() : data.nick());
         line(source, "amu.whois.uuid", profile.getId().toString());
         line(source, "amu.whois.permission_level", permissionLevel(source, online));
         if (online != null) {
-            line(source, "amu.whois.game_mode", online.gameMode.getGameModeForPlayer().getName());
+            line(
+                    source,
+                    "amu.whois.game_mode",
+                    online.gameMode.getGameModeForPlayer().getName());
         }
         TeleportPos pos = online != null ? TeleportPos.of(online) : data.lastSeen();
-        line(source, online != null ? "amu.whois.position" : "amu.whois.last_position", pos.dimensionLabel() + " " + pos.posAsString());
+        line(
+                source,
+                online != null ? "amu.whois.position" : "amu.whois.last_position",
+                pos.dimensionLabel() + " " + pos.posAsString());
         if (online != null) {
-            line(source, "amu.whois.health", TimeFormat.twoDecimals(online.getHealth()) + " / " + TimeFormat.twoDecimals(online.getMaxHealth()));
+            line(
+                    source,
+                    "amu.whois.health",
+                    TimeFormat.twoDecimals(online.getHealth()) + " / " + TimeFormat.twoDecimals(online.getMaxHealth()));
             line(source, "amu.whois.food", Integer.toString(online.getFoodData().getFoodLevel()));
         }
-        long playTicks = Leaderboard.statsFor(source.getServer(), profile.getId()).getValue(Stats.CUSTOM.get(Stats.PLAY_TIME));
+        long playTicks =
+                Leaderboard.statsFor(source.getServer(), profile.getId()).getValue(Stats.CUSTOM.get(Stats.PLAY_TIME));
         line(source, "amu.whois.playtime", TimeFormat.ticksToPlaytime(playTicks));
         List<String> flags = new ArrayList<>();
         if (data.isMuted()) {
-            String expiry = WorldData.muteTimeout(profile.getId()).map(until -> TimeFormat.pretty(Math.max(0L, (until - System.currentTimeMillis()) / 1000L))).orElse(Translations.translatable("amu.duration.indefinite").getString());
+            String expiry = WorldData.muteTimeout(profile.getId())
+                    .map(until -> TimeFormat.pretty(Math.max(0L, (until - System.currentTimeMillis()) / 1000L)))
+                    .orElse(Translations.translatable("amu.duration.indefinite").getString());
             flags.add(Translations.translatable("amu.whois.flag_muted", expiry).getString());
         }
         if (data.isFrozen()) {
@@ -82,9 +101,15 @@ public final class WhoisCommand implements AMUCommand {
         if (data.tpaDisabled()) {
             flags.add(Translations.translatable("amu.whois.flag_tpa_disabled").getString());
         }
-        line(source, "amu.whois.flags", flags.isEmpty() ? Translations.translatable("amu.none").getString() : String.join(", ", flags));
+        line(
+                source,
+                "amu.whois.flags",
+                flags.isEmpty() ? Translations.translatable("amu.none").getString() : String.join(", ", flags));
         line(source, "amu.whois.homes", Integer.toString(data.homes().size()));
-        line(source, "amu.whois.snapshots", Integer.toString(InventoryBackups.list(profile.getId()).size()));
+        line(
+                source,
+                "amu.whois.snapshots",
+                Integer.toString(InventoryBackups.list(profile.getId()).size()));
         return 1;
     }
 
@@ -103,6 +128,11 @@ public final class WhoisCommand implements AMUCommand {
     }
 
     private static void line(CommandSourceStack source, String key, String value) {
-        source.sendSuccess(() -> Translations.translatable(key).withStyle(ChatFormatting.AQUA).append(Component.literal(": ").withStyle(ChatFormatting.GRAY)).append(Component.literal(value).withStyle(ChatFormatting.WHITE)), false);
+        source.sendSuccess(
+                () -> Translations.translatable(key)
+                        .withStyle(ChatFormatting.AQUA)
+                        .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
+                        .append(Component.literal(value).withStyle(ChatFormatting.WHITE)),
+                false);
     }
 }

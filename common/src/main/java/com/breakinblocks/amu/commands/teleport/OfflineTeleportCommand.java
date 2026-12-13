@@ -1,10 +1,17 @@
 package com.breakinblocks.amu.commands.teleport;
 
-import com.breakinblocks.amu.util.Translations;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
+import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
@@ -17,23 +24,13 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
-
 public final class OfflineTeleportCommand implements AMUCommand {
-    public OfflineTeleportCommand() {
-    }
+    public OfflineTeleportCommand() {}
 
     @Override
     public boolean enabled() {
@@ -42,14 +39,26 @@ public final class OfflineTeleportCommand implements AMUCommand {
 
     @Override
     public List<LiteralArgumentBuilder<CommandSourceStack>> build() {
-        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("tp_offline").requires(source -> source.hasPermission(2))
-                .then(Commands.literal("name").then(Commands.argument("player", StringArgumentType.word())
-                        .then(Commands.argument("pos", Vec3Argument.vec3())
-                                .executes(context -> byName(context.getSource(), StringArgumentType.getString(context, "player"), Vec3Argument.getCoordinates(context, "pos"))))))
-                .then(Commands.literal("id").then(Commands.argument("player_id", UuidArgument.uuid())
-                        .then(Commands.argument("pos", Vec3Argument.vec3())
-                                .executes(context -> byId(context.getSource(), UuidArgument.getUuid(context, "player_id"), context.getSource().getLevel(), Vec3Argument.getCoordinates(context, "pos"))))));
-        LiteralArgumentBuilder<CommandSourceStack> alias = Commands.literal("tpo").requires(source -> source.hasPermission(2)).redirect(root.build());
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("tp_offline")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("name")
+                        .then(Commands.argument("player", StringArgumentType.word())
+                                .then(Commands.argument("pos", Vec3Argument.vec3())
+                                        .executes(context -> byName(
+                                                context.getSource(),
+                                                StringArgumentType.getString(context, "player"),
+                                                Vec3Argument.getCoordinates(context, "pos"))))))
+                .then(Commands.literal("id")
+                        .then(Commands.argument("player_id", UuidArgument.uuid())
+                                .then(Commands.argument("pos", Vec3Argument.vec3())
+                                        .executes(context -> byId(
+                                                context.getSource(),
+                                                UuidArgument.getUuid(context, "player_id"),
+                                                context.getSource().getLevel(),
+                                                Vec3Argument.getCoordinates(context, "pos"))))));
+        LiteralArgumentBuilder<CommandSourceStack> alias = Commands.literal("tpo")
+                .requires(source -> source.hasPermission(2))
+                .redirect(root.build());
         return List.of(root, alias);
     }
 
@@ -60,13 +69,15 @@ public final class OfflineTeleportCommand implements AMUCommand {
             return 0;
         }
         ServerLevel level = source.getLevel();
-        server.getProfileCache().getAsync(name).whenComplete((profile, throwable) -> server.executeIfPossible(() -> {
-            if (profile == null || profile.isEmpty()) {
-                source.sendFailure(Translations.translatable("amu.player.unknown", name));
-            } else {
-                byId(source, profile.get().getId(), level, coordinates);
-            }
-        }));
+        server.getProfileCache()
+                .getAsync(name)
+                .whenComplete((profile, throwable) -> server.executeIfPossible(() -> {
+                    if (profile == null || profile.isEmpty()) {
+                        source.sendFailure(Translations.translatable("amu.player.unknown", name));
+                    } else {
+                        byId(source, profile.get().getId(), level, coordinates);
+                    }
+                }));
         return 1;
     }
 
@@ -91,14 +102,22 @@ public final class OfflineTeleportCommand implements AMUCommand {
             pos.add(DoubleTag.valueOf(target.z));
             tag.put("Pos", pos);
             tag.putString("Dimension", level.dimension().location().toString());
-            Path temp = File.createTempFile(uuid + "-", ".dat", playerDir.toFile()).toPath();
+            Path temp =
+                    File.createTempFile(uuid + "-", ".dat", playerDir.toFile()).toPath();
             NbtIo.writeCompressed(tag, temp);
             Util.safeReplaceFile(datFile, temp, playerDir.resolve(uuid + ".dat_old"));
             String formatted = String.format(Locale.ROOT, "[%.2f, %.2f, %.2f]", target.x, target.y, target.z);
-            source.sendSuccess(() -> Translations.translatable("amu.tp_offline.moved", uuid.toString(), formatted, level.dimension().location().toString()), true);
+            source.sendSuccess(
+                    () -> Translations.translatable(
+                            "amu.tp_offline.moved",
+                            uuid.toString(),
+                            formatted,
+                            level.dimension().location().toString()),
+                    true);
             return 1;
         } catch (IOException e) {
-            source.sendFailure(Translations.translatable("amu.tp_offline.failed", e.getMessage()).withStyle(ChatFormatting.RED));
+            source.sendFailure(Translations.translatable("amu.tp_offline.failed", e.getMessage())
+                    .withStyle(ChatFormatting.RED));
             return 0;
         }
     }
