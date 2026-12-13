@@ -17,7 +17,7 @@ publishMods {
         javaVersions.add(JavaVersion.VERSION_25)
         clientRequired = false
         serverRequired = true
-        optional('ftb-ranks', 'luckperms', 'ftb-team-bases')
+        optional(loader == 'fabric' ? 'ftb-ranks-fabric' : 'ftb-ranks-forge', 'luckperms', 'ftb-team-bases')
         if (loader == 'fabric') { requires('fabric-api') }
     }
     def modrinthId = providers.environmentVariable('MODRINTH_ID').getOrNull()
