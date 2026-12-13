@@ -1,5 +1,7 @@
 package com.breakinblocks.amu.util;
 
+import java.util.Locale;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
@@ -8,12 +10,8 @@ import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.DimensionManager;
 
-import javax.annotation.Nullable;
-import java.util.Locale;
-
 public final class Dimensions {
-    private Dimensions() {
-    }
+    private Dimensions() {}
 
     @Nullable
     public static Integer parse(String text) {
@@ -55,7 +53,8 @@ public final class Dimensions {
     }
 
     public static String name(int dimension) {
-        WorldServer world = DimensionManager.isDimensionRegistered(dimension) ? DimensionManager.getWorld(dimension) : null;
+        WorldServer world =
+                DimensionManager.isDimensionRegistered(dimension) ? DimensionManager.getWorld(dimension) : null;
         if (world == null) {
             return Integer.toString(dimension);
         }
@@ -83,36 +82,47 @@ public final class Dimensions {
         return server.worldServerForDimension(dimension);
     }
 
-    public static void teleport(EntityPlayerMP player, int dimension, final double x, final double y, final double z, final float yaw, final float pitch) {
+    public static void teleport(
+            EntityPlayerMP player,
+            int dimension,
+            final double x,
+            final double y,
+            final double z,
+            final float yaw,
+            final float pitch) {
         if (player.dimension != dimension) {
             WorldServer target = player.mcServer.worldServerForDimension(dimension);
-            player.mcServer.getConfigurationManager().transferPlayerToDimension(player, dimension, new Teleporter(target) {
-                @Override
-                public void placeInPortal(Entity entity, double entityX, double entityY, double entityZ, float entityYaw) {
-                    entity.setLocationAndAngles(x, y, z, yaw, pitch);
-                }
+            player.mcServer
+                    .getConfigurationManager()
+                    .transferPlayerToDimension(player, dimension, new Teleporter(target) {
+                        @Override
+                        public void placeInPortal(
+                                Entity entity, double entityX, double entityY, double entityZ, float entityYaw) {
+                            entity.setLocationAndAngles(x, y, z, yaw, pitch);
+                        }
 
-                @Override
-                public boolean placeInExistingPortal(Entity entity, double entityX, double entityY, double entityZ, float entityYaw) {
-                    return true;
-                }
+                        @Override
+                        public boolean placeInExistingPortal(
+                                Entity entity, double entityX, double entityY, double entityZ, float entityYaw) {
+                            return true;
+                        }
 
-                @Override
-                public boolean makePortal(Entity entity) {
-                    return true;
-                }
+                        @Override
+                        public boolean makePortal(Entity entity) {
+                            return true;
+                        }
 
-                @Override
-                public void removeStalePortalLocations(long worldTime) {
-                }
-            });
+                        @Override
+                        public void removeStalePortalLocations(long worldTime) {}
+                    });
         }
         player.playerNetServerHandler.setPlayerLocation(x, y, z, yaw, pitch);
     }
 
     @Nullable
     public static WorldProvider provider(int dimension) {
-        WorldServer world = DimensionManager.isDimensionRegistered(dimension) ? DimensionManager.getWorld(dimension) : null;
+        WorldServer world =
+                DimensionManager.isDimensionRegistered(dimension) ? DimensionManager.getWorld(dimension) : null;
         return world == null ? null : world.provider;
     }
 }

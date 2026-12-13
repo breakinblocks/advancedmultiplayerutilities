@@ -1,26 +1,27 @@
 package com.breakinblocks.amu.util;
 
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
-
 public final class BlockUtil {
     private static final int[][] DIRECTIONS = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
 
-    private BlockUtil() {
-    }
+    private BlockUtil() {}
 
     @Nullable
     public static MovingObjectPosition focusedBlock(EntityPlayerMP player, double maxDistance) {
         Vec3 eyes = Vec3.createVectorHelper(player.posX, player.posY + player.getEyeHeight(), player.posZ);
         Vec3 look = player.getLook(1.0F);
-        Vec3 end = Vec3.createVectorHelper(eyes.xCoord + look.xCoord * maxDistance, eyes.yCoord + look.yCoord * maxDistance, eyes.zCoord + look.zCoord * maxDistance);
+        Vec3 end = Vec3.createVectorHelper(
+                eyes.xCoord + look.xCoord * maxDistance,
+                eyes.yCoord + look.yCoord * maxDistance,
+                eyes.zCoord + look.zCoord * maxDistance);
         MovingObjectPosition hit = player.worldObj.rayTraceBlocks(eyes, end, false);
         return hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK ? hit : null;
     }

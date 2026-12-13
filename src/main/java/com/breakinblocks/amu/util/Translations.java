@@ -2,10 +2,6 @@ package com.breakinblocks.amu.util;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.IChatComponent;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -15,13 +11,15 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 
 public final class Translations {
     private static final Map<String, String> ENGLISH = load();
     private static final Pattern FORMAT = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
 
-    private Translations() {
-    }
+    private Translations() {}
 
     public static IChatComponent translatable(String key, Object... args) {
         String fallback = ENGLISH.get(key);
@@ -67,7 +65,9 @@ public final class Translations {
             return new ChatComponentText("");
         }
         Object value = args[index];
-        return value instanceof IChatComponent ? ((IChatComponent) value).createCopy() : new ChatComponentText(String.valueOf(value));
+        return value instanceof IChatComponent
+                ? ((IChatComponent) value).createCopy()
+                : new ChatComponentText(String.valueOf(value));
     }
 
     private static Map<String, String> load() {
@@ -77,7 +77,8 @@ public final class Translations {
         }
         try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             Map<String, String> result = new HashMap<>();
-            for (Map.Entry<String, JsonElement> entry : new JsonParser().parse(reader).getAsJsonObject().entrySet()) {
+            for (Map.Entry<String, JsonElement> entry :
+                    new JsonParser().parse(reader).getAsJsonObject().entrySet()) {
                 result.put(entry.getKey(), entry.getValue().getAsString());
             }
             return Collections.unmodifiableMap(result);

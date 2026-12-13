@@ -2,7 +2,6 @@ package com.breakinblocks.amu.teleport;
 
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Dimensions;
-
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -13,11 +12,11 @@ public final class DimensionFilter {
     private static Matcher blacklistFrom;
     private static Matcher blacklistTo;
 
-    private DimensionFilter() {
-    }
+    private DimensionFilter() {}
 
     public static boolean isRtpAllowed(int dimension) {
-        return !rtpBlacklist().test(dimension) && (rtpWhitelist().isEmpty() || rtpWhitelist().test(dimension));
+        return !rtpBlacklist().test(dimension)
+                && (rtpWhitelist().isEmpty() || rtpWhitelist().test(dimension));
     }
 
     public static boolean isAllowedFrom(int dimension) {

@@ -7,15 +7,14 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.TextUtil;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
-
-import java.util.Collections;
-import java.util.List;
 
 public final class RulesCommand implements AMUCommand {
     @Override
@@ -43,7 +42,8 @@ public final class RulesCommand implements AMUCommand {
         if (page < 1 || page > pages.size()) {
             throw new CommandException(Translations.text("amu.rules.no_such_page", page));
         }
-        AMUCommandBase.reply(sender, Translations.translatable("amu.rules.header", page, pages.size()), EnumChatFormatting.GOLD);
+        AMUCommandBase.reply(
+                sender, Translations.translatable("amu.rules.header", page, pages.size()), EnumChatFormatting.GOLD);
         for (String line : pages.get(page - 1)) {
             AMUCommandBase.reply(sender, TextUtil.formatted(line, server, AMUCommandBase.player(sender)));
         }

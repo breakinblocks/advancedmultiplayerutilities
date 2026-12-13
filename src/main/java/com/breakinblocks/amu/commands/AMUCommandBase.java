@@ -4,6 +4,13 @@ import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
@@ -12,14 +19,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
 
 public abstract class AMUCommandBase extends CommandBase {
     private final String name;
@@ -98,10 +97,12 @@ public abstract class AMUCommandBase extends CommandBase {
 
     @SuppressWarnings("unchecked")
     protected static List<String> players(MinecraftServer server, String[] args) {
-        return getListOfStringsMatchingLastWord(args, server.getConfigurationManager().getAllUsernames());
+        return getListOfStringsMatchingLastWord(
+                args, server.getConfigurationManager().getAllUsernames());
     }
 
-    protected static EntityPlayerMP getPlayer(MinecraftServer server, ICommandSender sender, String name) throws CommandException {
+    protected static EntityPlayerMP getPlayer(MinecraftServer server, ICommandSender sender, String name)
+            throws CommandException {
         return getPlayer(sender, name);
     }
 

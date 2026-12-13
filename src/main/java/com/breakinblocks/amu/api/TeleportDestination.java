@@ -1,24 +1,27 @@
 package com.breakinblocks.amu.api;
 
 import com.breakinblocks.amu.util.Coord;
-import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.IChatComponent;
-
-import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 
 public final class TeleportDestination {
     private final int dimension;
     private final Coord pos;
+
     @Nullable
     private final Float yRot;
+
     @Nullable
     private final Float xRot;
+
     @Nullable
     private final UUID playerId;
 
-    public TeleportDestination(int dimension, Coord pos, @Nullable Float yRot, @Nullable Float xRot, @Nullable UUID playerId) {
+    public TeleportDestination(
+            int dimension, Coord pos, @Nullable Float yRot, @Nullable Float xRot, @Nullable UUID playerId) {
         this.dimension = dimension;
         this.pos = pos;
         this.yRot = yRot;
@@ -74,8 +77,11 @@ public final class TeleportDestination {
             return false;
         }
         TeleportDestination that = (TeleportDestination) other;
-        return dimension == that.dimension && pos.equals(that.pos) && Objects.equals(yRot, that.yRot)
-                && Objects.equals(xRot, that.xRot) && Objects.equals(playerId, that.playerId);
+        return dimension == that.dimension
+                && pos.equals(that.pos)
+                && Objects.equals(yRot, that.yRot)
+                && Objects.equals(xRot, that.xRot)
+                && Objects.equals(playerId, that.playerId);
     }
 
     @Override

@@ -10,6 +10,9 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentTranslation;
@@ -24,10 +27,6 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.WorldEvent;
-
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
 
 public final class ForgeEvents {
     private static final Set<String> MESSAGE_COMMANDS = new HashSet<>(Arrays.asList("tell", "msg", "w"));
@@ -116,8 +115,11 @@ public final class ForgeEvents {
             return;
         }
         if (MESSAGE_COMMANDS.contains(name)) {
-            if (PlayerDataStore.get(player.getUniqueID()).map(PlayerData::isMuted).orElse(false)) {
-                player.addChatMessage(Text.color(Translations.translatable("amu.mute.you_are_muted"), EnumChatFormatting.RED));
+            if (PlayerDataStore.get(player.getUniqueID())
+                    .map(PlayerData::isMuted)
+                    .orElse(false)) {
+                player.addChatMessage(
+                        Text.color(Translations.translatable("amu.mute.you_are_muted"), EnumChatFormatting.RED));
                 event.setCanceled(true);
                 return;
             }
@@ -125,7 +127,13 @@ public final class ForgeEvents {
                 EntityPlayerMP target = Players.byName(player.mcServer, event.parameters[0]);
                 if (target != null && target != player) {
                     if (Messaging.isIgnoring(target.getUniqueID(), player.getUniqueID())) {
-                        player.addChatMessage(Text.color(new ChatComponentTranslation("commands.message.display.outgoing", target.func_145748_c_(), String.join(" ", Arrays.copyOfRange(event.parameters, 1, event.parameters.length))), EnumChatFormatting.GRAY));
+                        player.addChatMessage(Text.color(
+                                new ChatComponentTranslation(
+                                        "commands.message.display.outgoing",
+                                        target.func_145748_c_(),
+                                        String.join(
+                                                " ", Arrays.copyOfRange(event.parameters, 1, event.parameters.length))),
+                                EnumChatFormatting.GRAY));
                         event.setCanceled(true);
                         return;
                     }
@@ -162,13 +170,15 @@ public final class ForgeEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onNameFormatLast(PlayerEvent.NameFormat event) {
         if (event.entityPlayer instanceof EntityPlayerMP) {
-            ServerEvents.markerFor((EntityPlayerMP) event.entityPlayer).ifPresent(marker -> event.displayname = marker + event.displayname);
+            ServerEvents.markerFor((EntityPlayerMP) event.entityPlayer)
+                    .ifPresent(marker -> event.displayname = marker + event.displayname);
         }
     }
 
     @SubscribeEvent
     public void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (event.getPlayer() instanceof EntityPlayerMP && !ServerEvents.onInteract((EntityPlayerMP) event.getPlayer())) {
+        if (event.getPlayer() instanceof EntityPlayerMP
+                && !ServerEvents.onInteract((EntityPlayerMP) event.getPlayer())) {
             event.setCanceled(true);
         }
     }
@@ -182,21 +192,24 @@ public final class ForgeEvents {
 
     @SubscribeEvent
     public void onInteract(PlayerInteractEvent event) {
-        if (event.entityPlayer instanceof EntityPlayerMP && !ServerEvents.onInteract((EntityPlayerMP) event.entityPlayer)) {
+        if (event.entityPlayer instanceof EntityPlayerMP
+                && !ServerEvents.onInteract((EntityPlayerMP) event.entityPlayer)) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public void onEntityInteract(EntityInteractEvent event) {
-        if (event.entityPlayer instanceof EntityPlayerMP && !ServerEvents.onInteract((EntityPlayerMP) event.entityPlayer)) {
+        if (event.entityPlayer instanceof EntityPlayerMP
+                && !ServerEvents.onInteract((EntityPlayerMP) event.entityPlayer)) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public void onAttackEntity(AttackEntityEvent event) {
-        if (event.entityPlayer instanceof EntityPlayerMP && !ServerEvents.onInteract((EntityPlayerMP) event.entityPlayer)) {
+        if (event.entityPlayer instanceof EntityPlayerMP
+                && !ServerEvents.onInteract((EntityPlayerMP) event.entityPlayer)) {
             event.setCanceled(true);
         }
     }

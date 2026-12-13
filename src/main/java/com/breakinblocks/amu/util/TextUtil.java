@@ -1,15 +1,14 @@
 package com.breakinblocks.amu.util;
 
+import java.util.HashMap;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
-
-import javax.annotation.Nullable;
-import java.util.HashMap;
-import java.util.Map;
 
 public final class TextUtil {
     private static final Map<Character, EnumChatFormatting> CODES = new HashMap<>();
@@ -20,13 +19,13 @@ public final class TextUtil {
         }
     }
 
-    private TextUtil() {
-    }
+    private TextUtil() {}
 
     public static String placeholders(String text, MinecraftServer server, @Nullable EntityPlayerMP player) {
         String result = text;
         if (player != null) {
-            result = result.replace("{player}", player.getDisplayName()).replace("{name}", player.getCommandSenderName());
+            result = result.replace("{player}", player.getDisplayName())
+                    .replace("{name}", player.getCommandSenderName());
         }
         result = result.replace("{online}", Integer.toString(server.getCurrentPlayerCount()))
                 .replace("{max}", Integer.toString(server.getMaxPlayers()))
@@ -44,7 +43,8 @@ public final class TextUtil {
                 EnumChatFormatting format = CODES.get(Character.toLowerCase(text.charAt(i + 1)));
                 if (format != null) {
                     if (buffer.length() > 0) {
-                        result.appendSibling(new ChatComponentText(buffer.toString()).setChatStyle(style.createShallowCopy()));
+                        result.appendSibling(
+                                new ChatComponentText(buffer.toString()).setChatStyle(style.createShallowCopy()));
                         buffer.setLength(0);
                     }
                     style = format == EnumChatFormatting.RESET ? new ChatStyle() : apply(style, format);

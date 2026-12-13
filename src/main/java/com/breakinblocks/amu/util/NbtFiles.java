@@ -1,9 +1,5 @@
 package com.breakinblocks.amu.util;
 
-import net.minecraft.nbt.CompressedStreamTools;
-import net.minecraft.nbt.NBTTagCompound;
-
-import javax.annotation.Nullable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -14,10 +10,12 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.UUID;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompressedStreamTools;
+import net.minecraft.nbt.NBTTagCompound;
 
 public final class NbtFiles {
-    private NbtFiles() {
-    }
+    private NbtFiles() {}
 
     public static NBTTagCompound uuidTag(UUID id) {
         NBTTagCompound tag = new NBTTagCompound();
@@ -61,7 +59,8 @@ public final class NbtFiles {
         } catch (IOException | RuntimeException primaryFailure) {
             try {
                 reader.accept(read(backup));
-                Path recovery = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".recovery");
+                Path recovery = Files.createTempFile(
+                        file.getParent(), file.getFileName().toString(), ".recovery");
                 try {
                     Files.copy(backup, recovery, StandardCopyOption.REPLACE_EXISTING);
                     replace(recovery, file);
@@ -85,7 +84,8 @@ public final class NbtFiles {
                 channel.force(true);
             }
             if (Files.exists(file)) {
-                Path retained = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".backup");
+                Path retained = Files.createTempFile(
+                        file.getParent(), file.getFileName().toString(), ".backup");
                 try {
                     Files.copy(file, retained, StandardCopyOption.REPLACE_EXISTING);
                     replace(retained, backup(file));

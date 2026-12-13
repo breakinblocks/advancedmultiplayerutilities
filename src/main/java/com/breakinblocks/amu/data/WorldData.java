@@ -4,11 +4,6 @@ import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.util.NbtFiles;
 import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Translations;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.server.MinecraftServer;
-
-import javax.annotation.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,19 +13,24 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.server.MinecraftServer;
 
 public final class WorldData {
     private static final String ROOT_DIR = "amu";
     private static final String DATA_FILE = "data.dat";
+
     @Nullable
     private static MinecraftServer server;
+
     private static boolean dirty;
     private static final SavedTeleportManager.WarpManager WARPS = new SavedTeleportManager.WarpManager();
     private static final Map<UUID, Long> MUTE_TIMEOUTS = new HashMap<>();
     private static int announcementIndex;
 
-    private WorldData() {
-    }
+    private WorldData() {}
 
     public static void init(MinecraftServer minecraftServer) {
         server = minecraftServer;
@@ -55,7 +55,11 @@ public final class WorldData {
     }
 
     public static Path worldDirectory(MinecraftServer minecraftServer) {
-        return minecraftServer.worldServerForDimension(0).getSaveHandler().getWorldDirectory().toPath();
+        return minecraftServer
+                .worldServerForDimension(0)
+                .getSaveHandler()
+                .getWorldDirectory()
+                .toPath();
     }
 
     public static Path dir(String sub) {

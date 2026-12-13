@@ -1,17 +1,15 @@
 package com.breakinblocks.amu.util;
 
 import com.mojang.authlib.GameProfile;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
 
 public final class Players {
-    private Players() {
-    }
+    private Players() {}
 
     @SuppressWarnings("unchecked")
     public static List<EntityPlayerMP> all(MinecraftServer server) {

@@ -8,15 +8,6 @@ import com.breakinblocks.amu.util.NbtFiles;
 import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommand;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagDouble;
-import net.minecraft.nbt.NBTTagList;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.EnumChatFormatting;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,6 +16,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import net.minecraft.command.CommandException;
+import net.minecraft.command.ICommand;
+import net.minecraft.command.ICommandSender;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagDouble;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.EnumChatFormatting;
 
 public final class OfflineTeleportCommand implements AMUCommand {
     @Override
@@ -73,7 +72,8 @@ public final class OfflineTeleportCommand implements AMUCommand {
         });
     }
 
-    private static void move(MinecraftServer server, ICommandSender sender, UUID uuid, int dimension, double x, double y, double z) {
+    private static void move(
+            MinecraftServer server, ICommandSender sender, UUID uuid, int dimension, double x, double y, double z) {
         if (Players.byUuid(server, uuid) != null) {
             AMUCommandBase.fail(sender, Translations.translatable("amu.tp_offline.player_online"));
             return;
@@ -97,9 +97,14 @@ public final class OfflineTeleportCommand implements AMUCommand {
             Files.copy(datFile, playerDir.resolve(uuid + ".dat_old"), StandardCopyOption.REPLACE_EXISTING);
             Files.move(temp, datFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             String formatted = String.format(Locale.ROOT, "[%.2f, %.2f, %.2f]", x, y, z);
-            AMUCommandBase.announce(server, sender, Translations.translatable("amu.tp_offline.moved", uuid.toString(), formatted, Integer.toString(dimension)));
+            AMUCommandBase.announce(
+                    server,
+                    sender,
+                    Translations.translatable(
+                            "amu.tp_offline.moved", uuid.toString(), formatted, Integer.toString(dimension)));
         } catch (IOException e) {
-            AMUCommandBase.reply(sender, Translations.translatable("amu.tp_offline.failed", e.getMessage()), EnumChatFormatting.RED);
+            AMUCommandBase.reply(
+                    sender, Translations.translatable("amu.tp_offline.failed", e.getMessage()), EnumChatFormatting.RED);
         }
     }
 }

@@ -2,11 +2,6 @@ package com.breakinblocks.amu.data;
 
 import com.breakinblocks.amu.util.ContainerTransfer;
 import com.breakinblocks.amu.util.Translations;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.world.World;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -14,12 +9,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.world.World;
 
 public final class KitManager {
     private static final Map<String, Kit> KITS = new HashMap<>();
 
-    private KitManager() {
-    }
+    private KitManager() {}
 
     public static void load(NBTTagCompound tag) {
         KITS.clear();
@@ -73,7 +71,8 @@ public final class KitManager {
         WorldData.markDirty();
     }
 
-    public static void createFromPlayer(String name, EntityPlayerMP player, long cooldown, boolean hotbarOnly) throws KitException {
+    public static void createFromPlayer(String name, EntityPlayerMP player, long cooldown, boolean hotbarOnly)
+            throws KitException {
         List<ItemStack> source = new ArrayList<>();
         int count = hotbarOnly ? 9 : player.inventory.mainInventory.length;
         for (int i = 0; i < count; i++) {
@@ -82,7 +81,8 @@ public final class KitManager {
         create(name, cooldown, source);
     }
 
-    public static void createFromBlock(String name, World world, int x, int y, int z, int side, long cooldown) throws KitException {
+    public static void createFromBlock(String name, World world, int x, int y, int z, int side, long cooldown)
+            throws KitException {
         if (!ContainerTransfer.hasInventory(world, x, y, z, side)) {
             throw new KitException(Translations.translatable("amu.kit.no_inventory"));
         }

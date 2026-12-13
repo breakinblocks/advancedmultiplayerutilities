@@ -1,19 +1,17 @@
 package com.breakinblocks.amu.util;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntityHopper;
 import net.minecraft.world.World;
 
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 public final class ContainerTransfer {
-    private ContainerTransfer() {
-    }
+    private ContainerTransfer() {}
 
     public static ItemStack withCount(ItemStack stack, int count) {
         ItemStack copy = stack.copy();
@@ -80,7 +78,8 @@ public final class ContainerTransfer {
                 if (remaining.stackSize <= 0) {
                     break;
                 }
-                if (inventory instanceof ISidedInventory && !((ISidedInventory) inventory).canInsertItem(slot, remaining, side)) {
+                if (inventory instanceof ISidedInventory
+                        && !((ISidedInventory) inventory).canInsertItem(slot, remaining, side)) {
                     continue;
                 }
                 if (!inventory.isItemValidForSlot(slot, remaining)) {

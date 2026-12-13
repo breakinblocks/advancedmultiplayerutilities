@@ -38,13 +38,11 @@ import com.breakinblocks.amu.commands.teleport.RtpCommand;
 import com.breakinblocks.amu.commands.teleport.SpawnCommands;
 import com.breakinblocks.amu.commands.teleport.TpaCommands;
 import com.breakinblocks.amu.commands.teleport.WarpCommands;
-
 import java.util.Arrays;
 import java.util.List;
 
 public final class AMUCommands {
-    private AMUCommands() {
-    }
+    private AMUCommands() {}
 
     public static List<AMUCommand> all() {
         return Arrays.asList(

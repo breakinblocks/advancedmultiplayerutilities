@@ -6,21 +6,19 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
 public final class AfkTracker {
     private static final Map<UUID, double[]> LAST_POSITIONS = new HashMap<>();
     private static final Map<UUID, Float> LAST_YAW = new HashMap<>();
 
-    private AfkTracker() {
-    }
+    private AfkTracker() {}
 
     public static boolean isAfk(EntityPlayerMP player) {
         return PlayerDataStore.get(player.getUniqueID()).map(PlayerData::isAfk).orElse(false);
@@ -67,7 +65,10 @@ public final class AfkTracker {
             }
             double[] last = LAST_POSITIONS.get(player.getUniqueID());
             Float lastYaw = LAST_YAW.get(player.getUniqueID());
-            boolean moved = last == null || distanceSq(last, player) > 0.01D || lastYaw == null || Math.abs(player.rotationYaw - lastYaw) > 1.0F;
+            boolean moved = last == null
+                    || distanceSq(last, player) > 0.01D
+                    || lastYaw == null
+                    || Math.abs(player.rotationYaw - lastYaw) > 1.0F;
             LAST_POSITIONS.put(player.getUniqueID(), position(player));
             LAST_YAW.put(player.getUniqueID(), player.rotationYaw);
             if (moved) {
@@ -99,10 +100,15 @@ public final class AfkTracker {
         data.setAfk(afk);
         data.sendTabName(player.mcServer);
         if (AMUConfig.get().misc.afk.broadcast) {
-            IChatComponent message = Text.color(Translations.translatable(afk ? "amu.afk.now_afk" : "amu.afk.no_longer_afk", player.func_145748_c_()), EnumChatFormatting.GRAY);
+            IChatComponent message = Text.color(
+                    Translations.translatable(
+                            afk ? "amu.afk.now_afk" : "amu.afk.no_longer_afk", player.func_145748_c_()),
+                    EnumChatFormatting.GRAY);
             player.mcServer.getConfigurationManager().sendChatMsg(message);
         } else {
-            player.addChatMessage(Text.color(Translations.translatable(afk ? "amu.afk.you_are_afk" : "amu.afk.you_are_back"), EnumChatFormatting.GRAY));
+            player.addChatMessage(Text.color(
+                    Translations.translatable(afk ? "amu.afk.you_are_afk" : "amu.afk.you_are_back"),
+                    EnumChatFormatting.GRAY));
         }
     }
 }

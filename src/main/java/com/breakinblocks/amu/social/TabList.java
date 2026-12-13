@@ -4,23 +4,21 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.moderation.VanishManager;
 import com.breakinblocks.amu.util.Players;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S38PacketPlayerListItem;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumChatFormatting;
 
-import javax.annotation.Nullable;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
 public final class TabList {
     private static final Map<UUID, String> SHOWN = new HashMap<>();
     private static final Map<String, UUID> BY_NAME = new HashMap<>();
 
-    private TabList() {
-    }
+    private TabList() {}
 
     public static String tabName(EntityPlayerMP player) {
         PlayerData data = PlayerDataStore.get(player.getUniqueID()).orElse(null);
@@ -28,7 +26,8 @@ public final class TabList {
             return player.getCommandSenderName();
         }
         StringBuilder name = new StringBuilder();
-        if (data.recording() != PlayerData.RecordingStatus.NONE && data.recording().color() != null) {
+        if (data.recording() != PlayerData.RecordingStatus.NONE
+                && data.recording().color() != null) {
             name.append(data.recording().color()).append('●').append(EnumChatFormatting.RESET);
         }
         if (data.isAfk()) {

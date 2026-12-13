@@ -3,6 +3,12 @@ package com.breakinblocks.amu.commands.cheat;
 import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.commands.AMUCommandBase;
 import com.breakinblocks.amu.config.AMUConfig;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -15,13 +21,6 @@ import net.minecraft.inventory.ContainerWorkbench;
 import net.minecraft.network.play.server.S2DPacketOpenWindow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.MathHelper;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 public final class VirtualStationCommands implements AMUCommand {
     private interface ContainerFactory {
@@ -89,7 +88,8 @@ public final class VirtualStationCommands implements AMUCommand {
             player.closeScreen();
         }
         player.getNextWindowId();
-        player.playerNetServerHandler.sendPacket(new S2DPacketOpenWindow(player.currentWindowId, station.guiType, station.title, 9, !station.title.isEmpty()));
+        player.playerNetServerHandler.sendPacket(new S2DPacketOpenWindow(
+                player.currentWindowId, station.guiType, station.title, 9, !station.title.isEmpty()));
         Container container = station.factory.create(player);
         container.windowId = player.currentWindowId;
         container.addCraftingToCrafters(player);

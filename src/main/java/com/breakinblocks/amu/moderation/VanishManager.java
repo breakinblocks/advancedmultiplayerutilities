@@ -7,6 +7,8 @@ import com.breakinblocks.amu.social.TabList;
 import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.Packet;
@@ -15,12 +17,8 @@ import net.minecraft.network.play.server.S38PacketPlayerListItem;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 
-import javax.annotation.Nullable;
-import java.util.UUID;
-
 public final class VanishManager {
-    private VanishManager() {
-    }
+    private VanishManager() {}
 
     public static boolean isVanished(UUID uuid) {
         return PlayerDataStore.get(uuid).map(PlayerData::isVanished).orElse(false);
@@ -63,7 +61,10 @@ public final class VanishManager {
         }
         data.setVanished(vanished);
         String shown = TabList.shownName(player);
-        IChatComponent fakeMessage = Text.color(Translations.translatable(vanished ? "multiplayer.player.left" : "multiplayer.player.joined", player.func_145748_c_()), EnumChatFormatting.YELLOW);
+        IChatComponent fakeMessage = Text.color(
+                Translations.translatable(
+                        vanished ? "multiplayer.player.left" : "multiplayer.player.joined", player.func_145748_c_()),
+                EnumChatFormatting.YELLOW);
         for (EntityPlayerMP viewer : Players.all(player.mcServer)) {
             if (viewer == player || viewer.canCommandSenderUseCommand(2, "")) {
                 continue;
@@ -76,6 +77,8 @@ public final class VanishManager {
             }
             viewer.addChatMessage(fakeMessage.createCopy());
         }
-        player.addChatMessage(Text.color(Translations.translatable(vanished ? "amu.vanish.enabled" : "amu.vanish.disabled"), EnumChatFormatting.GRAY));
+        player.addChatMessage(Text.color(
+                Translations.translatable(vanished ? "amu.vanish.enabled" : "amu.vanish.disabled"),
+                EnumChatFormatting.GRAY));
     }
 }

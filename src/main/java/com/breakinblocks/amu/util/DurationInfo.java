@@ -1,13 +1,13 @@
 package com.breakinblocks.amu.util;
 
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public final class DurationInfo {
-    public static final DurationInfo INDEFINITE = new DurationInfo(Translations.translatable("amu.duration.indefinite"), -1L);
+    public static final DurationInfo INDEFINITE =
+            new DurationInfo(Translations.translatable("amu.duration.indefinite"), -1L);
     private static final Map<Character, Long> UNITS = new HashMap<>();
 
     static {
@@ -59,7 +59,8 @@ public final class DurationInfo {
             throw new InvalidDurationException();
         }
         long millis = Math.max(0L, (long) (number * multiplier));
-        return new DurationInfo(new ChatComponentText(TimeFormat.pretty(millis / 1000L)), System.currentTimeMillis() + millis);
+        return new DurationInfo(
+                new ChatComponentText(TimeFormat.pretty(millis / 1000L)), System.currentTimeMillis() + millis);
     }
 
     public static long parseSeconds(String text) throws InvalidDurationException {

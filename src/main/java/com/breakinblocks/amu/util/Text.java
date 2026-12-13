@@ -7,8 +7,7 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 
 public final class Text {
-    private Text() {
-    }
+    private Text() {}
 
     public static IChatComponent literal(String text) {
         return new ChatComponentText(text);
@@ -41,7 +40,10 @@ public final class Text {
     public static IChatComponent join(IChatComponent first, Object... rest) {
         IChatComponent result = first.createCopy();
         for (Object part : rest) {
-            result.appendSibling(part instanceof IChatComponent ? ((IChatComponent) part).createCopy() : new ChatComponentText(String.valueOf(part)));
+            result.appendSibling(
+                    part instanceof IChatComponent
+                            ? ((IChatComponent) part).createCopy()
+                            : new ChatComponentText(String.valueOf(part)));
         }
         return result;
     }

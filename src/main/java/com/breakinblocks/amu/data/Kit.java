@@ -3,18 +3,17 @@ package com.breakinblocks.amu.data;
 import com.breakinblocks.amu.integration.Permissions;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.breakinblocks.amu.util.Translations;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.common.util.Constants;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 
 public final class Kit {
     private final String name;
@@ -93,7 +92,8 @@ public final class Kit {
         giveTo(player, data, throwOnCooldown, false);
     }
 
-    public void giveTo(EntityPlayerMP player, PlayerData data, boolean throwOnCooldown, boolean ignoreCooldown) throws KitException {
+    public void giveTo(EntityPlayerMP player, PlayerData data, boolean throwOnCooldown, boolean ignoreCooldown)
+            throws KitException {
         long now = System.currentTimeMillis();
         if (!ignoreCooldown && onCooldown(player, data, now, throwOnCooldown)) {
             return;
@@ -114,7 +114,8 @@ public final class Kit {
         }
     }
 
-    private boolean onCooldown(EntityPlayerMP player, PlayerData data, long now, boolean throwOnCooldown) throws KitException {
+    private boolean onCooldown(EntityPlayerMP player, PlayerData data, long now, boolean throwOnCooldown)
+            throws KitException {
         if (cooldown == 0L) {
             return false;
         }
@@ -124,14 +125,16 @@ public final class Kit {
                 return false;
             }
             if (throwOnCooldown) {
-                throw new KitException(Translations.translatable("amu.kit.one_time_only", name, player.getCommandSenderName()));
+                throw new KitException(
+                        Translations.translatable("amu.kit.one_time_only", name, player.getCommandSenderName()));
             }
             return true;
         }
         long elapsed = (now - lastUsed) / 1000L;
         if (elapsed < cooldown) {
             if (throwOnCooldown) {
-                throw new KitException(Translations.translatable("amu.kit.on_cooldown", name, TimeFormat.pretty(cooldown - elapsed)));
+                throw new KitException(
+                        Translations.translatable("amu.kit.on_cooldown", name, TimeFormat.pretty(cooldown - elapsed)));
             }
             return true;
         }

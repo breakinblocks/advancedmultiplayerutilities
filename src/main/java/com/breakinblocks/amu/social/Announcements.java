@@ -8,8 +8,7 @@ import net.minecraft.server.MinecraftServer;
 public final class Announcements {
     private static long lastSent;
 
-    private Announcements() {
-    }
+    private Announcements() {}
 
     public static void reset() {
         lastSent = System.currentTimeMillis();

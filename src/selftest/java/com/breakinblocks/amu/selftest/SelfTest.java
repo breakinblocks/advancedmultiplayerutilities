@@ -17,6 +17,13 @@ import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -38,14 +45,6 @@ import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 public final class SelfTest {
     private static final Logger LOGGER = LogManager.getLogger("amu-selftest");
@@ -137,7 +136,8 @@ public final class SelfTest {
     }
 
     private static EntityPlayerMP join(String name, boolean op) {
-        GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8)), name);
+        GameProfile profile = new GameProfile(
+                UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8)), name);
         if (op) {
             server.getConfigurationManager().func_152605_a(profile);
         }
@@ -190,7 +190,8 @@ public final class SelfTest {
     }
 
     private static PlayerData data(EntityPlayerMP player) {
-        return PlayerDataStore.get(player.getUniqueID()).orElseThrow(() -> new IllegalStateException("No player data for " + player.getCommandSenderName()));
+        return PlayerDataStore.get(player.getUniqueID())
+                .orElseThrow(() -> new IllegalStateException("No player data for " + player.getCommandSenderName()));
     }
 
     private static void clearInventory(EntityPlayerMP player) {
@@ -226,8 +227,14 @@ public final class SelfTest {
             check("player2 online", Players.byUuid(server, player2.getUniqueID()) == player2);
             check("admin has op", admin.canCommandSenderUseCommand(2, ""));
             check("player2 has no op", !player2.canCommandSenderUseCommand(2, ""));
-            check("tab list shows both players", connection(admin).tabList.contains("AMUTester2") && connection(player2).tabList.contains("AMUTester"));
-            check("player data created on join", PlayerDataStore.get(admin.getUniqueID()).isPresent() && PlayerDataStore.get(player2.getUniqueID()).isPresent());
+            check(
+                    "tab list shows both players",
+                    connection(admin).tabList.contains("AMUTester2")
+                            && connection(player2).tabList.contains("AMUTester"));
+            check(
+                    "player data created on join",
+                    PlayerDataStore.get(admin.getUniqueID()).isPresent()
+                            && PlayerDataStore.get(player2.getUniqueID()).isPresent());
             check("first join broadcast", any(since(admin, mark), "Welcome"));
             check("motd sent on join", any(connection(player2).chat, "Welcome to the selftest server, AMUTester2"));
         });
@@ -260,7 +267,9 @@ public final class SelfTest {
             place(player2, 300, 0);
             run(player2, "spawn");
             ChunkCoordinates spawn = world.getSpawnPoint();
-            check("spawn teleports", Math.abs(player2.posX - spawn.posX) < 20 && Math.abs(player2.posZ - spawn.posZ) < 20);
+            check(
+                    "spawn teleports",
+                    Math.abs(player2.posX - spawn.posX) < 20 && Math.abs(player2.posZ - spawn.posZ) < 20);
         });
 
         step("tpa", () -> {
@@ -269,7 +278,8 @@ public final class SelfTest {
             int mark = mark(admin);
             check("tpa sent", any(run(player2, "tpa AMUTester"), "Teleport request sent"));
             check("tpa notify", any(since(admin, mark), "wants to teleport"));
-            Optional<TeleportRequests.Request> request = TeleportRequests.find(player2.getUniqueID(), admin.getUniqueID());
+            Optional<TeleportRequests.Request> request =
+                    TeleportRequests.find(player2.getUniqueID(), admin.getUniqueID());
             check("tpa request stored", request.isPresent());
             if (request.isPresent()) {
                 run(admin, "tpaccept " + request.get().id());
@@ -358,14 +368,22 @@ public final class SelfTest {
             run(admin, "god");
             check("god off", !admin.capabilities.disableDamage);
             check("speed set", any(run(admin, "speed 50"), "50%"));
-            check("speed modifier applied", admin.getEntityAttribute(SharedMonsterAttributes.movementSpeed).func_111122_c().size() == 1);
+            check(
+                    "speed modifier applied",
+                    admin.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+                                    .func_111122_c()
+                                    .size()
+                            == 1);
             check("speed cleared", any(run(admin, "speed 0"), "No speed boost"));
         });
 
         step("hat and clearground", () -> {
             admin.inventory.setInventorySlotContents(admin.inventory.currentItem, new ItemStack(Blocks.pumpkin));
             run(admin, "hat");
-            check("hat swaps", admin.inventory.armorInventory[3] != null && admin.inventory.armorInventory[3].getItem() == Item.getItemFromBlock(Blocks.pumpkin));
+            check(
+                    "hat swaps",
+                    admin.inventory.armorInventory[3] != null
+                            && admin.inventory.armorInventory[3].getItem() == Item.getItemFromBlock(Blocks.pumpkin));
             admin.inventory.armorInventory[3] = null;
             EntityItem drop = new EntityItem(world, admin.posX + 2, admin.posY, admin.posZ, new ItemStack(Items.stick));
             world.spawnEntityInWorld(drop);
@@ -397,7 +415,11 @@ public final class SelfTest {
             admin.inventory.setInventorySlotContents(0, new ItemStack(Items.diamond, 3));
             check("kit create", any(run(admin, "kit create_from_player_hotbar starter"), "Kit 'starter' created"));
             Optional<Kit> kit = KitManager.get("starter");
-            check("kit stored", kit.isPresent() && kit.get().items().size() == 1 && kit.get().items().get(0).stackSize == 3);
+            check(
+                    "kit stored",
+                    kit.isPresent()
+                            && kit.get().items().size() == 1
+                            && kit.get().items().get(0).stackSize == 3);
             check("kit list", any(run(admin, "kit list"), "starter"));
             check("kit show", any(run(admin, "kit show starter"), "Kit name"));
             clearInventory(player2);
@@ -417,7 +439,8 @@ public final class SelfTest {
         step("mute", () -> {
             check("mute", any(run(admin, "mute AMUTester2 5m"), "has been muted"));
             check("mute flag", data(player2).isMuted());
-            ServerChatEvent chat = new ServerChatEvent(player2, "hi", new ChatComponentTranslation("chat.type.text", player2.func_145748_c_(), "hi"));
+            ServerChatEvent chat = new ServerChatEvent(
+                    player2, "hi", new ChatComponentTranslation("chat.type.text", player2.func_145748_c_(), "hi"));
             MinecraftForge.EVENT_BUS.post(chat);
             check("muted chat cancelled", chat.isCanceled());
             int mark = mark(admin);
@@ -425,7 +448,8 @@ public final class SelfTest {
             check("muted tell blocked", !any(since(admin, mark), "hey"));
             check("muted pm blocked", any(run(player2, "pm AMUTester hey"), "muted"));
             check("unmute", any(run(admin, "unmute AMUTester2"), "unmuted"));
-            ServerChatEvent chat2 = new ServerChatEvent(player2, "hi", new ChatComponentTranslation("chat.type.text", player2.func_145748_c_(), "hi"));
+            ServerChatEvent chat2 = new ServerChatEvent(
+                    player2, "hi", new ChatComponentTranslation("chat.type.text", player2.func_145748_c_(), "hi"));
             MinecraftForge.EVENT_BUS.post(chat2);
             check("chat allowed after unmute", !chat2.isCanceled());
         });
@@ -434,10 +458,16 @@ public final class SelfTest {
             check("nicknamefor", any(run(admin, "nicknamefor AMUTester2 Bob"), "Nickname changed to 'Bob'"));
             check("nick stored", data(player2).nick().equals("Bob"));
             check("display name uses nick", player2.getDisplayName().contains("Bob"));
-            check("tab list shows nick", connection(admin).tabList.contains("Bob") && !connection(admin).tabList.contains("AMUTester2"));
+            check(
+                    "tab list shows nick",
+                    connection(admin).tabList.contains("Bob")
+                            && !connection(admin).tabList.contains("AMUTester2"));
             run(admin, "nicknamefor AMUTester2");
             check("nick reset", data(player2).nick().isEmpty());
-            check("tab list restores name", connection(admin).tabList.contains("AMUTester2") && !connection(admin).tabList.contains("Bob"));
+            check(
+                    "tab list restores name",
+                    connection(admin).tabList.contains("AMUTester2")
+                            && !connection(admin).tabList.contains("Bob"));
             run(player2, "nickname Alice");
             check("self nickname", data(player2).nick().equals("Alice"));
             run(player2, "nickname");
@@ -451,7 +481,10 @@ public final class SelfTest {
             check("freeze", any(run(admin, "freeze AMUTester2"), "has been frozen"));
             check("frozen flag", FreezeManager.isFrozen(player2));
             int homes = data(player2).homes().size();
-            check("frozen command blocked", any(run(player2, "sethome frozen"), "You are frozen") && data(player2).homes().size() == homes);
+            check(
+                    "frozen command blocked",
+                    any(run(player2, "sethome frozen"), "You are frozen")
+                            && data(player2).homes().size() == homes);
             check("unfreeze", any(run(admin, "unfreeze AMUTester2"), "unfrozen"));
             check("unfrozen flag", !FreezeManager.isFrozen(player2));
         });
@@ -507,7 +540,9 @@ public final class SelfTest {
             check("snapshot listed", !files.isEmpty());
             run(admin, "clearinv AMUTester2");
             check("clearinv empties", count(player2, Items.diamond) == 0);
-            check("clearinv snapshot", InventoryBackups.list(player2.getUniqueID()).size() >= 2);
+            check(
+                    "clearinv snapshot",
+                    InventoryBackups.list(player2.getUniqueID()).size() >= 2);
             String name = null;
             for (Path file : InventoryBackups.list(player2.getUniqueID())) {
                 Optional<InventorySnapshot> snapshot = InventoryBackups.load(file);
@@ -516,7 +551,9 @@ public final class SelfTest {
                 }
             }
             check("labelled snapshot found", name != null);
-            check("invbackup restore", any(run(admin, "invbackup restore AMUTester2 " + name), "Restored the inventory"));
+            check(
+                    "invbackup restore",
+                    any(run(admin, "invbackup restore AMUTester2 " + name), "Restored the inventory"));
             check("restore returns items", count(player2, Items.diamond) == 5);
             check("invbackup list", any(run(admin, "invbackup list AMUTester2"), "#1"));
             run(admin, "invbackup view AMUTester2 1");
@@ -557,16 +594,21 @@ public final class SelfTest {
             check("near lists admin", any(run(player2, "near"), "1 player(s)"));
             check("vanish on", any(run(admin, "vanish"), "now vanished"));
             check("vanish flag", VanishManager.isVanished(admin.getUniqueID()));
-            check("vanished player leaves tab list", !connection(player2).tabList.contains("AMUTester"));
+            check(
+                    "vanished player leaves tab list",
+                    !connection(player2).tabList.contains("AMUTester"));
             check("near hides vanished", any(run(player2, "near"), "0 player(s)"));
             int mark = mark(player2);
             int markAdmin = mark(admin);
-            server.getConfigurationManager().sendChatMsg(new ChatComponentTranslation("multiplayer.player.left", admin.func_145748_c_()));
+            server.getConfigurationManager()
+                    .sendChatMsg(new ChatComponentTranslation("multiplayer.player.left", admin.func_145748_c_()));
             check("vanished leave hidden from players", !any(since(player2, mark), "left"));
             check("vanished leave shown to staff", any(since(admin, markAdmin), "left"));
             check("seen hides vanished", !any(run(player2, "seen AMUTester"), "online right now"));
             check("vanish off", any(run(admin, "vanish"), "no longer vanished"));
-            check("unvanished player returns to tab list", connection(player2).tabList.contains("AMUTester"));
+            check(
+                    "unvanished player returns to tab list",
+                    connection(player2).tabList.contains("AMUTester"));
         });
 
         step("info commands", () -> {
@@ -579,7 +621,10 @@ public final class SelfTest {
         step("kickme", () -> {
             player3 = join("AMUTester3", false);
             run(player3, "kickme");
-            check("kickme disconnects", connection(player3).disconnectReason != null && connection(player3).disconnectReason.contains("kicked yourself"));
+            check(
+                    "kickme disconnects",
+                    connection(player3).disconnectReason != null
+                            && connection(player3).disconnectReason.contains("kicked yourself"));
             finishDisconnect(player3);
             check("kicked player removed", Players.byUuid(server, player3.getUniqueID()) == null);
         });
@@ -588,11 +633,16 @@ public final class SelfTest {
             GameProfile profile = player2.getGameProfile();
             check("tempban", any(run(admin, "tempban AMUTester2 1h testing"), "has been banned"));
             check("ban entry", server.getConfigurationManager().func_152608_h().func_152702_a(profile));
-            check("banned player disconnected", connection(player2).disconnectReason != null && connection(player2).disconnectReason.contains("testing"));
+            check(
+                    "banned player disconnected",
+                    connection(player2).disconnectReason != null
+                            && connection(player2).disconnectReason.contains("testing"));
             finishDisconnect(player2);
             check("banned player removed", Players.byUuid(server, profile.getId()) == null);
             server.getConfigurationManager().func_152608_h().func_152684_c(profile);
-            check("ban removed", !server.getConfigurationManager().func_152608_h().func_152702_a(profile));
+            check(
+                    "ban removed",
+                    !server.getConfigurationManager().func_152608_h().func_152702_a(profile));
         });
 
         step("offline teleport and wipe", () -> {
@@ -601,7 +651,9 @@ public final class SelfTest {
             check("player data written on logout", Files.exists(dat));
             check("tp_offline", any(run(admin, "tp_offline name AMUTester2 7 4 7"), "moved to"));
             NBTTagCompound tag = NbtFiles.read(dat);
-            check("tp_offline position written", Math.abs(tag.getTagList("Pos", 6).func_150309_d(0) - 7.0D) <= 0.5D);
+            check(
+                    "tp_offline position written",
+                    Math.abs(tag.getTagList("Pos", 6).func_150309_d(0) - 7.0D) <= 0.5D);
             check("wipe prompt", any(run(admin, "wipe_player AMUTester2"), "confirm"));
             check("wipe done", any(run(admin, "wipe_player AMUTester2 confirm"), "Wiped player data"));
             check("wipe removed dat", Files.notExists(dat));

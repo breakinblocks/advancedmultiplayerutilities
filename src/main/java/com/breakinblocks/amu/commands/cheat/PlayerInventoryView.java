@@ -1,12 +1,11 @@
 package com.breakinblocks.amu.commands.cheat;
 
 import com.breakinblocks.amu.util.Players;
+import javax.annotation.Nullable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
-
-import javax.annotation.Nullable;
 
 public final class PlayerInventoryView implements IInventory {
     private final EntityPlayerMP target;
@@ -16,7 +15,9 @@ public final class PlayerInventoryView implements IInventory {
     }
 
     private boolean active() {
-        return target.isEntityAlive() && !target.isDead && Players.byUuid(target.mcServer, target.getUniqueID()) == target;
+        return target.isEntityAlive()
+                && !target.isDead
+                && Players.byUuid(target.mcServer, target.getUniqueID()) == target;
     }
 
     private static boolean blocked(int index) {
@@ -101,12 +102,10 @@ public final class PlayerInventoryView implements IInventory {
     }
 
     @Override
-    public void openInventory() {
-    }
+    public void openInventory() {}
 
     @Override
-    public void closeInventory() {
-    }
+    public void closeInventory() {}
 
     @Override
     public boolean isItemValidForSlot(int index, ItemStack stack) {

@@ -4,6 +4,10 @@ import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.commands.AMUCommandBase;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -14,11 +18,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
-
-import java.nio.charset.StandardCharsets;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
 
 public final class SpeedCommand implements AMUCommand {
     private static final UUID SPEED_BOOST = UUID.nameUUIDFromBytes("amu:speed_boost".getBytes(StandardCharsets.UTF_8));
@@ -81,7 +80,12 @@ public final class SpeedCommand implements AMUCommand {
         IChatComponent message;
         if (modifier != null) {
             int percent = (int) Math.round(modifier.getAmount() * 100.0D);
-            message = Translations.translatable("amu.speed.boost", target.func_145748_c_(), new ChatComponentTranslation("attribute.name." + instance.getAttribute().getAttributeUnlocalizedName()), percent);
+            message = Translations.translatable(
+                    "amu.speed.boost",
+                    target.func_145748_c_(),
+                    new ChatComponentTranslation(
+                            "attribute.name." + instance.getAttribute().getAttributeUnlocalizedName()),
+                    percent);
         } else {
             message = Translations.translatable("amu.speed.none", target.func_145748_c_());
         }

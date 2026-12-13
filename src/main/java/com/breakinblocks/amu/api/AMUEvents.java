@@ -1,15 +1,14 @@
 package com.breakinblocks.amu.api;
 
 import com.breakinblocks.amu.util.Coord;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.IChatComponent;
-import net.minecraft.world.WorldServer;
-
-import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import javax.annotation.Nullable;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.world.WorldServer;
 
 public final class AMUEvents {
     public static final Listeners<RtpCandidate> RTP_CANDIDATE = new Listeners<>();
@@ -19,8 +18,7 @@ public final class AMUEvents {
     public static final Listeners<SavedTeleportDeleted> SAVED_TELEPORT_DELETED = new Listeners<>();
     public static final Listeners<SavedTeleportPre> SAVED_TELEPORT_PRE = new Listeners<>();
 
-    private AMUEvents() {
-    }
+    private AMUEvents() {}
 
     @FunctionalInterface
     public interface RtpCandidate {
@@ -49,7 +47,8 @@ public final class AMUEvents {
 
     @FunctionalInterface
     public interface SavedTeleportPre {
-        Optional<TeleportDestination.Outcome> onTeleport(String name, EntityPlayerMP player, TeleportDestination destination, @Nullable UUID owner);
+        Optional<TeleportDestination.Outcome> onTeleport(
+                String name, EntityPlayerMP player, TeleportDestination destination, @Nullable UUID owner);
     }
 
     public static final class Listeners<T> {
@@ -87,7 +86,8 @@ public final class AMUEvents {
         return Optional.empty();
     }
 
-    public static TeleportDestination.Outcome teleportImmediate(EntityPlayerMP player, TeleportDestination destination) {
+    public static TeleportDestination.Outcome teleportImmediate(
+            EntityPlayerMP player, TeleportDestination destination) {
         TeleportDestination current = destination;
         for (TeleportImmediate listener : TELEPORT_IMMEDIATE.all()) {
             Optional<TeleportDestination.Outcome> outcome = listener.onTeleport(player, current);
@@ -101,7 +101,8 @@ public final class AMUEvents {
         return current.allow();
     }
 
-    public static void savedTeleportAdded(String name, TeleportDestination destination, EntityPlayerMP actor, @Nullable UUID owner) {
+    public static void savedTeleportAdded(
+            String name, TeleportDestination destination, EntityPlayerMP actor, @Nullable UUID owner) {
         for (SavedTeleportAdded listener : SAVED_TELEPORT_ADDED.all()) {
             listener.onAdded(name, destination, actor, owner);
         }
@@ -113,7 +114,8 @@ public final class AMUEvents {
         }
     }
 
-    public static TeleportDestination.Outcome savedTeleportPre(String name, EntityPlayerMP player, TeleportDestination destination, @Nullable UUID owner) {
+    public static TeleportDestination.Outcome savedTeleportPre(
+            String name, EntityPlayerMP player, TeleportDestination destination, @Nullable UUID owner) {
         TeleportDestination current = destination;
         for (SavedTeleportPre listener : SAVED_TELEPORT_PRE.all()) {
             Optional<TeleportDestination.Outcome> outcome = listener.onTeleport(name, player, current, owner);

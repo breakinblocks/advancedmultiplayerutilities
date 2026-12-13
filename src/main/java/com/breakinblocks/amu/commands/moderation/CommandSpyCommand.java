@@ -5,15 +5,14 @@ import com.breakinblocks.amu.commands.AMUCommandBase;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumChatFormatting;
-
-import java.util.Collections;
-import java.util.List;
 
 public final class CommandSpyCommand implements AMUCommand {
     @Override
@@ -30,7 +29,10 @@ public final class CommandSpyCommand implements AMUCommand {
                 PlayerDataStore.getOrCreate(player).ifPresent(data -> {
                     boolean enabled = !data.commandSpy();
                     data.setCommandSpy(enabled);
-                    reply(player, Translations.translatable(enabled ? "amu.commandspy.enabled" : "amu.commandspy.disabled"), EnumChatFormatting.GRAY);
+                    reply(
+                            player,
+                            Translations.translatable(enabled ? "amu.commandspy.enabled" : "amu.commandspy.disabled"),
+                            EnumChatFormatting.GRAY);
                 });
             }
         });

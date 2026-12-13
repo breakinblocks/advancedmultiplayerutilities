@@ -11,6 +11,9 @@ import com.breakinblocks.amu.util.Dimensions;
 import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -18,10 +21,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public final class AdminTeleportCommands implements AMUCommand {
     @Override
@@ -37,7 +36,8 @@ public final class AdminTeleportCommands implements AMUCommand {
         if (config.tpl.enabled) {
             commands.add(new AMUCommandBase("teleport_last", 2) {
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     if (args.length == 0) {
                         throw new CommandException(getUsage(sender) + " <player>");
                     }
@@ -53,7 +53,8 @@ public final class AdminTeleportCommands implements AMUCommand {
         if (config.tpx.enabled) {
             commands.add(new AMUCommandBase("tpx", 2) {
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     if (args.length == 0) {
                         throw new CommandException(getUsage(sender) + " <dimension> [x y z]");
                     }
@@ -78,7 +79,8 @@ public final class AdminTeleportCommands implements AMUCommand {
         if (config.jump.enabled) {
             commands.add(new AMUCommandBase("jump", 2) {
                 @Override
-                protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                        throws CommandException {
                     jump(requirePlayer(sender));
                 }
             });
@@ -121,10 +123,13 @@ public final class AdminTeleportCommands implements AMUCommand {
             pos = pos.offset(0, 2, 0);
         }
         pushHistory(player);
-        player.playerNetServerHandler.setPlayerLocation(pos.x() + 0.5D, pos.y(), pos.z() + 0.5D, player.rotationYaw, player.rotationPitch);
+        player.playerNetServerHandler.setPlayerLocation(
+                pos.x() + 0.5D, pos.y(), pos.z() + 0.5D, player.rotationYaw, player.rotationPitch);
     }
 
     private static boolean emptyShape(World world, Coord pos) {
-        return world.getBlock(pos.x(), pos.y(), pos.z()).getCollisionBoundingBoxFromPool(world, pos.x(), pos.y(), pos.z()) == null;
+        return world.getBlock(pos.x(), pos.y(), pos.z())
+                        .getCollisionBoundingBoxFromPool(world, pos.x(), pos.y(), pos.z())
+                == null;
     }
 }

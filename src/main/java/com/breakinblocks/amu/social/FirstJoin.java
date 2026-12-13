@@ -12,8 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumChatFormatting;
 
 public final class FirstJoin {
-    private FirstJoin() {
-    }
+    private FirstJoin() {}
 
     public static void handle(EntityPlayerMP player, PlayerData data) {
         AMUConfig.FirstJoin config = AMUConfig.get().misc.firstJoin;
@@ -33,7 +32,10 @@ public final class FirstJoin {
             }
         }
         if (config.broadcast) {
-            server.getConfigurationManager().sendChatMsg(Text.color(Translations.translatable("amu.first_join.welcome", player.func_145748_c_()), EnumChatFormatting.GOLD));
+            server.getConfigurationManager()
+                    .sendChatMsg(Text.color(
+                            Translations.translatable("amu.first_join.welcome", player.func_145748_c_()),
+                            EnumChatFormatting.GOLD));
         }
         for (String command : config.commands) {
             String resolved = command.replace("{player}", player.getCommandSenderName());

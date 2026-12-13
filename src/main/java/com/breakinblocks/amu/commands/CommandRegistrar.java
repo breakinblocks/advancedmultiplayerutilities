@@ -3,21 +3,19 @@ package com.breakinblocks.amu.commands;
 import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.config.AMUConfig;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
-import net.minecraft.command.CommandBase;
-import net.minecraft.command.ICommand;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.command.WrongUsageException;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.minecraft.command.CommandBase;
+import net.minecraft.command.ICommand;
+import net.minecraft.command.ICommandSender;
+import net.minecraft.command.WrongUsageException;
 
 public final class CommandRegistrar {
-    private CommandRegistrar() {
-    }
+    private CommandRegistrar() {}
 
     public static List<ICommand> collect() {
         List<ICommand> result = new ArrayList<>();

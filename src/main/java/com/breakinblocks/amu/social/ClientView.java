@@ -17,8 +17,7 @@ public final class ClientView {
     public static final int RAIN_STRENGTH = 7;
     public static final int THUNDER_STRENGTH = 8;
 
-    private ClientView() {
-    }
+    private ClientView() {}
 
     public static void setTime(EntityPlayerMP player, long dayTime) {
         PlayerDataStore.getOrCreate(player).ifPresent(data -> {
@@ -55,7 +54,9 @@ public final class ClientView {
         if (!(packet instanceof S2BPacketChangeGameState)) {
             return packet;
         }
-        PlayerData.WeatherOverride weather = PlayerDataStore.get(player.getUniqueID()).map(PlayerData::clientWeather).orElse(PlayerData.WeatherOverride.NONE);
+        PlayerData.WeatherOverride weather = PlayerDataStore.get(player.getUniqueID())
+                .map(PlayerData::clientWeather)
+                .orElse(PlayerData.WeatherOverride.NONE);
         if (weather == PlayerData.WeatherOverride.NONE) {
             return packet;
         }
@@ -77,9 +78,11 @@ public final class ClientView {
         WorldServer world = player.getServerForPlayer();
         if (data.clientTime() < 0L) {
             boolean cycle = world.getGameRules().getGameRuleBooleanValue("doDaylightCycle");
-            player.playerNetServerHandler.sendPacket(new S03PacketTimeUpdate(world.getTotalWorldTime(), world.getWorldTime(), cycle));
+            player.playerNetServerHandler.sendPacket(
+                    new S03PacketTimeUpdate(world.getTotalWorldTime(), world.getWorldTime(), cycle));
         } else {
-            player.playerNetServerHandler.sendPacket(new S03PacketTimeUpdate(world.getTotalWorldTime(), data.clientTime(), false));
+            player.playerNetServerHandler.sendPacket(
+                    new S03PacketTimeUpdate(world.getTotalWorldTime(), data.clientTime(), false));
         }
     }
 

@@ -16,7 +16,10 @@ public final class Coord {
     }
 
     public static Coord of(Entity entity) {
-        return new Coord(MathHelper.floor_double(entity.posX), MathHelper.floor_double(entity.posY), MathHelper.floor_double(entity.posZ));
+        return new Coord(
+                MathHelper.floor_double(entity.posX),
+                MathHelper.floor_double(entity.posY),
+                MathHelper.floor_double(entity.posZ));
     }
 
     public static Coord of(ChunkCoordinates coordinates) {

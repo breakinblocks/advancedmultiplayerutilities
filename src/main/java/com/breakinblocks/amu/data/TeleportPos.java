@@ -7,6 +7,8 @@ import com.breakinblocks.amu.teleport.DimensionFilter;
 import com.breakinblocks.amu.util.BlockUtil;
 import com.breakinblocks.amu.util.Coord;
 import com.breakinblocks.amu.util.Dimensions;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -15,16 +17,16 @@ import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.Constants;
 
-import javax.annotation.Nullable;
-import java.util.UUID;
-
 public final class TeleportPos {
     private final int dimension;
     private final Coord pos;
+
     @Nullable
     private final Float yRot;
+
     @Nullable
     private final Float xRot;
+
     @Nullable
     private final UUID playerId;
 
@@ -77,7 +79,12 @@ public final class TeleportPos {
         if (destination == null) {
             return null;
         }
-        return new TeleportPos(destination.dimension(), destination.pos(), destination.yRot(), destination.xRot(), destination.playerId());
+        return new TeleportPos(
+                destination.dimension(),
+                destination.pos(),
+                destination.yRot(),
+                destination.xRot(),
+                destination.playerId());
     }
 
     public TeleportDestination asDestination() {

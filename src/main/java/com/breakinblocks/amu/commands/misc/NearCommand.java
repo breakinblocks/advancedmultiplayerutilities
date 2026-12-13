@@ -8,18 +8,17 @@ import com.breakinblocks.amu.moderation.VanishManager;
 import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumChatFormatting;
-
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
-import java.util.stream.Collectors;
 
 public final class NearCommand implements AMUCommand {
     private static final int DEFAULT_RADIUS = 200;
@@ -74,14 +73,16 @@ public final class NearCommand implements AMUCommand {
         }
     }
 
-    private static void show(MinecraftServer server, ICommandSender sender, EntityPlayerMP target, int requestedRadius) {
+    private static void show(
+            MinecraftServer server, ICommandSender sender, EntityPlayerMP target, int requestedRadius) {
         int radius = requestedRadius;
         boolean admin = AMUCommandBase.isAdmin(sender);
         EntityPlayerMP self = AMUCommandBase.player(sender);
         if (!admin && self != null) {
             int max = Permissions.getInt(self, DEFAULT_MAX_RADIUS, "amu.near.max_radius");
             if (radius > max) {
-                AMUCommandBase.reply(sender, Translations.translatable("amu.near.limit_radius", max), EnumChatFormatting.GOLD);
+                AMUCommandBase.reply(
+                        sender, Translations.translatable("amu.near.limit_radius", max), EnumChatFormatting.GOLD);
                 radius = max;
             }
         }
@@ -93,10 +94,17 @@ public final class NearCommand implements AMUCommand {
                 .filter(other -> other.getDistanceSqToEntity(target) < radiusSquared)
                 .sorted(Comparator.comparingDouble(other -> other.getDistanceSqToEntity(target)))
                 .collect(Collectors.toList());
-        AMUCommandBase.reply(sender, Translations.translatable("amu.near.players_within", nearby.size(), radius), EnumChatFormatting.YELLOW);
+        AMUCommandBase.reply(
+                sender,
+                Translations.translatable("amu.near.players_within", nearby.size(), radius),
+                EnumChatFormatting.YELLOW);
         for (EntityPlayerMP other : nearby) {
             String distance = String.format(Locale.ROOT, "%.2f", other.getDistanceToEntity(target));
-            AMUCommandBase.reply(sender, Text.color(Text.join(Text.literal("• "), other.func_145748_c_(), " - " + distance + "m"), EnumChatFormatting.AQUA));
+            AMUCommandBase.reply(
+                    sender,
+                    Text.color(
+                            Text.join(Text.literal("• "), other.func_145748_c_(), " - " + distance + "m"),
+                            EnumChatFormatting.AQUA));
         }
     }
 }

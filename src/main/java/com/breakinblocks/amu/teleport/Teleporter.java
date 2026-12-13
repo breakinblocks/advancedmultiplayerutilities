@@ -8,11 +8,6 @@ import com.breakinblocks.amu.data.TeleportPos;
 import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.IChatComponent;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -21,6 +16,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 
 public final class Teleporter {
     private static final Map<UUID, Warmup> WARMUPS = new HashMap<>();
@@ -58,7 +57,8 @@ public final class Teleporter {
             return TeleportResult.ALREADY_REPORTED;
         }
         TeleportPos pos = resolved.get();
-        if (!player.canCommandSenderUseCommand(2, "") || !AMUConfig.get().teleportation.adminsExemptDimensionBlacklists) {
+        if (!player.canCommandSenderUseCommand(2, "")
+                || !AMUConfig.get().teleportation.adminsExemptDimensionBlacklists) {
             TeleportResult blacklist = pos.checkDimensionBlacklists(player);
             if (!blacklist.isSuccess()) {
                 return blacklist;
@@ -76,8 +76,18 @@ public final class Teleporter {
         if (warmup <= 0) {
             return teleportNow(player, pos);
         }
-        PENDING_ADD.put(player.getUniqueID(), new Warmup(player.mcServer.getTickCounter() + warmup * 20L, this, player.posX, player.posY, player.posZ, pos, warmup));
-        player.addChatMessage(Text.color(Translations.translatable("amu.teleport.warmup", warmup), EnumChatFormatting.YELLOW));
+        PENDING_ADD.put(
+                player.getUniqueID(),
+                new Warmup(
+                        player.mcServer.getTickCounter() + warmup * 20L,
+                        this,
+                        player.posX,
+                        player.posY,
+                        player.posZ,
+                        pos,
+                        warmup));
+        player.addChatMessage(
+                Text.color(Translations.translatable("amu.teleport.warmup", warmup), EnumChatFormatting.YELLOW));
         return TeleportResult.SUCCESS;
     }
 
@@ -122,12 +132,14 @@ public final class Teleporter {
                 warmup.teleporter.teleportNow(player, warmup.destination).report(player);
             } else if (warmup.movedFrom(player)) {
                 done.add(entry.getKey());
-                player.addChatMessage(Text.color(Translations.translatable("amu.teleport.interrupted"), EnumChatFormatting.RED));
+                player.addChatMessage(
+                        Text.color(Translations.translatable("amu.teleport.interrupted"), EnumChatFormatting.RED));
             } else {
                 long seconds = (warmup.when - now + 19L) / 20L;
                 if (seconds != warmup.announced && seconds > 0L) {
                     warmup.announced = seconds;
-                    player.addChatMessage(Text.color(Translations.translatable("amu.teleport.warmup", seconds), EnumChatFormatting.YELLOW));
+                    player.addChatMessage(Text.color(
+                            Translations.translatable("amu.teleport.warmup", seconds), EnumChatFormatting.YELLOW));
                 }
             }
         }
@@ -140,12 +152,14 @@ public final class Teleporter {
         if (WARMUPS.containsKey(player.getUniqueID()) || PENDING_ADD.containsKey(player.getUniqueID())) {
             PENDING_REMOVE.add(player.getUniqueID());
             PENDING_ADD.remove(player.getUniqueID());
-            player.addChatMessage(Text.color(Translations.translatable("amu.teleport.interrupted"), EnumChatFormatting.RED));
+            player.addChatMessage(
+                    Text.color(Translations.translatable("amu.teleport.interrupted"), EnumChatFormatting.RED));
         }
     }
 
     public static boolean hasPendingWarmup(UUID playerId) {
-        return (WARMUPS.containsKey(playerId) || PENDING_ADD.containsKey(playerId)) && !PENDING_REMOVE.contains(playerId);
+        return (WARMUPS.containsKey(playerId) || PENDING_ADD.containsKey(playerId))
+                && !PENDING_REMOVE.contains(playerId);
     }
 
     public static void clearWarmups() {
@@ -163,7 +177,14 @@ public final class Teleporter {
         private final TeleportPos destination;
         private long announced;
 
-        Warmup(long when, Teleporter teleporter, double startX, double startY, double startZ, TeleportPos destination, long announced) {
+        Warmup(
+                long when,
+                Teleporter teleporter,
+                double startX,
+                double startY,
+                double startZ,
+                TeleportPos destination,
+                long announced) {
             this.when = when;
             this.teleporter = teleporter;
             this.startX = startX;

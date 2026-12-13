@@ -3,6 +3,11 @@ package com.breakinblocks.amu.selftest;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.concurrent.GenericFutureListener;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.network.EnumConnectionState;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
@@ -13,12 +18,6 @@ import net.minecraft.network.play.server.S2DPacketOpenWindow;
 import net.minecraft.network.play.server.S38PacketPlayerListItem;
 import net.minecraft.network.play.server.S40PacketDisconnect;
 import net.minecraft.util.IChatComponent;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
 
 final class TestConnection extends NetworkManager {
     final List<String> chat = new ArrayList<>();
@@ -39,8 +38,7 @@ final class TestConnection extends NetworkManager {
     }
 
     @Override
-    public void processReceivedPackets() {
-    }
+    public void processReceivedPackets() {}
 
     private void record(Packet packet) {
         try {
@@ -80,7 +78,8 @@ final class TestConnection extends NetworkManager {
                 closeChannel(reason);
             }
         } catch (IOException e) {
-            throw new IllegalStateException("Failed to decode " + packet.getClass().getSimpleName(), e);
+            throw new IllegalStateException(
+                    "Failed to decode " + packet.getClass().getSimpleName(), e);
         }
     }
 

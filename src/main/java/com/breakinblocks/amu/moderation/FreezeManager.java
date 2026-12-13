@@ -7,23 +7,24 @@ import com.breakinblocks.amu.util.Dimensions;
 import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.WorldServer;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
-
 public final class FreezeManager {
-    private static final Set<String> ALLOWED_COMMANDS = new HashSet<>(Arrays.asList("msg", "tell", "w", "r", "pm", "m"));
+    private static final Set<String> ALLOWED_COMMANDS =
+            new HashSet<>(Arrays.asList("msg", "tell", "w", "r", "pm", "m"));
 
-    private FreezeManager() {
-    }
+    private FreezeManager() {}
 
     public static boolean isFrozen(EntityPlayerMP player) {
-        return PlayerDataStore.get(player.getUniqueID()).map(PlayerData::isFrozen).orElse(false);
+        return PlayerDataStore.get(player.getUniqueID())
+                .map(PlayerData::isFrozen)
+                .orElse(false);
     }
 
     public static void freeze(EntityPlayerMP target) {
@@ -67,7 +68,8 @@ public final class FreezeManager {
                 player.motionZ = 0.0D;
             }
             if (notify) {
-                player.addChatMessage(Text.color(Translations.translatable("amu.freeze.frozen"), EnumChatFormatting.RED));
+                player.addChatMessage(
+                        Text.color(Translations.translatable("amu.freeze.frozen"), EnumChatFormatting.RED));
             }
         }
     }

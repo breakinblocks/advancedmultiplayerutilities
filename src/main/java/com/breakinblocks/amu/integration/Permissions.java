@@ -3,11 +3,9 @@ package com.breakinblocks.amu.integration;
 import net.minecraft.entity.player.EntityPlayerMP;
 
 public final class Permissions {
-    private static PermissionProvider provider = new PermissionProvider() {
-    };
+    private static PermissionProvider provider = new PermissionProvider() {};
 
-    private Permissions() {
-    }
+    private Permissions() {}
 
     public static void setProvider(PermissionProvider newProvider) {
         provider = newProvider;

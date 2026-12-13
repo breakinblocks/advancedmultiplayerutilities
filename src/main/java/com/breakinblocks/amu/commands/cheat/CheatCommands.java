@@ -5,6 +5,10 @@ import com.breakinblocks.amu.commands.AMUCommandBase;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.util.Translations;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -15,16 +19,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.WorldSettings;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.function.Consumer;
-
 public final class CheatCommands implements AMUCommand {
     @Override
     public boolean enabled() {
         AMUConfig.Admin admin = AMUConfig.get().admin;
-        return admin.heal.enabled || admin.feed.enabled || admin.extinguish.enabled || admin.fly.enabled || admin.god.enabled;
+        return admin.heal.enabled
+                || admin.feed.enabled
+                || admin.extinguish.enabled
+                || admin.fly.enabled
+                || admin.god.enabled;
     }
 
     @Override
@@ -83,7 +86,8 @@ public final class CheatCommands implements AMUCommand {
             PlayerCapabilities abilities = player.capabilities;
             if (data.canFly()) {
                 data.setCanFly(false);
-                if (player.theItemInWorldManager.getGameType() == WorldSettings.GameType.SURVIVAL || player.theItemInWorldManager.getGameType() == WorldSettings.GameType.ADVENTURE) {
+                if (player.theItemInWorldManager.getGameType() == WorldSettings.GameType.SURVIVAL
+                        || player.theItemInWorldManager.getGameType() == WorldSettings.GameType.ADVENTURE) {
                     abilities.allowFlying = false;
                     abilities.isFlying = false;
                 }

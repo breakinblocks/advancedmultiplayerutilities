@@ -7,6 +7,9 @@ import com.breakinblocks.amu.util.Leaderboard;
 import com.breakinblocks.amu.util.TimeFormat;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.authlib.GameProfile;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -14,10 +17,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.stats.StatList;
 import net.minecraft.util.EnumChatFormatting;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
 
 public final class PlaytimeCommand implements AMUCommand {
     @Override
@@ -56,6 +55,9 @@ public final class PlaytimeCommand implements AMUCommand {
 
     private static void show(MinecraftServer server, ICommandSender sender, String name, UUID uuid) {
         long ticks = Leaderboard.statsFor(server, uuid).writeStat(StatList.minutesPlayedStat);
-        AMUCommandBase.reply(sender, Translations.translatable("amu.playtime.line", name, TimeFormat.ticksToPlaytime(ticks)), EnumChatFormatting.AQUA);
+        AMUCommandBase.reply(
+                sender,
+                Translations.translatable("amu.playtime.line", name, TimeFormat.ticksToPlaytime(ticks)),
+                EnumChatFormatting.AQUA);
     }
 }

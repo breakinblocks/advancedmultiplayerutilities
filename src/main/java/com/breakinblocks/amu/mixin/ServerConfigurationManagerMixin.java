@@ -4,6 +4,9 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.moderation.VanishManager;
 import com.breakinblocks.amu.social.TabList;
 import com.breakinblocks.amu.util.Players;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.network.NetworkManager;
@@ -17,26 +20,33 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
-
 @Mixin(ServerConfigurationManager.class)
 public abstract class ServerConfigurationManagerMixin {
-    private static final Set<String> AMU_JOIN_QUIT_KEYS = new HashSet<>(Arrays.asList("multiplayer.player.joined", "multiplayer.player.joined.renamed", "multiplayer.player.left"));
+    private static final Set<String> AMU_JOIN_QUIT_KEYS = new HashSet<>(
+            Arrays.asList("multiplayer.player.joined", "multiplayer.player.joined.renamed", "multiplayer.player.left"));
 
     @Unique
     private EntityPlayerMP amu$joiningPlayer;
 
-    @Inject(method = "initializeConnectionToPlayer(Lnet/minecraft/network/NetworkManager;Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/network/NetHandlerPlayServer;)V", at = @At("HEAD"), remap = false)
-    private void amu$loadJoiningPlayer(NetworkManager manager, EntityPlayerMP player, NetHandlerPlayServer handler, CallbackInfo ci) {
+    @Inject(
+            method =
+                    "initializeConnectionToPlayer(Lnet/minecraft/network/NetworkManager;Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/network/NetHandlerPlayServer;)V",
+            at = @At("HEAD"),
+            remap = false)
+    private void amu$loadJoiningPlayer(
+            NetworkManager manager, EntityPlayerMP player, NetHandlerPlayServer handler, CallbackInfo ci) {
         PlayerDataStore.getOrCreate(player);
         TabList.register(player);
         amu$joiningPlayer = player;
     }
 
-    @Inject(method = "initializeConnectionToPlayer(Lnet/minecraft/network/NetworkManager;Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/network/NetHandlerPlayServer;)V", at = @At("RETURN"), remap = false)
-    private void amu$clearJoiningPlayer(NetworkManager manager, EntityPlayerMP player, NetHandlerPlayServer handler, CallbackInfo ci) {
+    @Inject(
+            method =
+                    "initializeConnectionToPlayer(Lnet/minecraft/network/NetworkManager;Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/network/NetHandlerPlayServer;)V",
+            at = @At("RETURN"),
+            remap = false)
+    private void amu$clearJoiningPlayer(
+            NetworkManager manager, EntityPlayerMP player, NetHandlerPlayServer handler, CallbackInfo ci) {
         amu$joiningPlayer = null;
     }
 
@@ -56,13 +66,15 @@ public abstract class ServerConfigurationManagerMixin {
         String shown = ((IChatComponent) args[0]).getUnformattedText();
         MinecraftServer server = MinecraftServer.getServer();
         EntityPlayerMP vanished = null;
-        if (!contents.getKey().equals("multiplayer.player.left") && amu$joiningPlayer != null
+        if (!contents.getKey().equals("multiplayer.player.left")
+                && amu$joiningPlayer != null
                 && amu$joiningPlayer.getDisplayName().equals(shown)
                 && VanishManager.isVanished(amu$joiningPlayer.getUniqueID())) {
             vanished = amu$joiningPlayer;
         }
         for (EntityPlayerMP player : Players.all(server)) {
-            if (VanishManager.isVanished(player.getUniqueID()) && player.getDisplayName().equals(shown)) {
+            if (VanishManager.isVanished(player.getUniqueID())
+                    && player.getDisplayName().equals(shown)) {
                 vanished = player;
                 break;
             }

@@ -8,14 +8,6 @@ import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.util.Leaderboard;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommand;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.stats.StatisticsFile;
-import net.minecraft.util.EnumChatFormatting;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -23,6 +15,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import net.minecraft.command.CommandException;
+import net.minecraft.command.ICommand;
+import net.minecraft.command.ICommandSender;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.stats.StatisticsFile;
+import net.minecraft.util.EnumChatFormatting;
 
 public final class LeaderboardCommand implements AMUCommand {
     @Override
@@ -63,8 +62,14 @@ public final class LeaderboardCommand implements AMUCommand {
         });
     }
 
-    private static <N extends Number> void show(MinecraftServer server, ICommandSender sender, Leaderboard<N> leaderboard) {
-        AMUCommandBase.reply(sender, Text.join(Text.literal("== "), Translations.translatable("amu.leaderboard.header", leaderboard.title()), Text.colored(" ==", EnumChatFormatting.DARK_GREEN)));
+    private static <N extends Number> void show(
+            MinecraftServer server, ICommandSender sender, Leaderboard<N> leaderboard) {
+        AMUCommandBase.reply(
+                sender,
+                Text.join(
+                        Text.literal("== "),
+                        Translations.translatable("amu.leaderboard.header", leaderboard.title()),
+                        Text.colored(" ==", EnumChatFormatting.DARK_GREEN)));
         if (!Leaderboard.statsDirectory(server).isDirectory()) {
             AMUCommandBase.reply(sender, Translations.translatable("amu.leaderboard.no_data"), EnumChatFormatting.GRAY);
             return;
@@ -81,7 +86,8 @@ public final class LeaderboardCommand implements AMUCommand {
                 entries.add(new Entry<>(data, value));
             }
         }
-        entries.sort(Comparator.comparingDouble((Entry<N> entry) -> entry.value.doubleValue()).reversed());
+        entries.sort(Comparator.comparingDouble((Entry<N> entry) -> entry.value.doubleValue())
+                .reversed());
         if (entries.isEmpty()) {
             AMUCommandBase.reply(sender, Translations.translatable("amu.leaderboard.no_data"), EnumChatFormatting.GRAY);
             return;
@@ -106,11 +112,17 @@ public final class LeaderboardCommand implements AMUCommand {
                     rankColor = EnumChatFormatting.GRAY;
             }
             boolean isSelf = entry.data.uuid().equals(selfId);
-            AMUCommandBase.reply(sender, Text.color(Text.join(
-                    Text.colored(rank, rankColor),
-                    Text.colored(entry.data.name(), isSelf ? EnumChatFormatting.GREEN : EnumChatFormatting.YELLOW),
-                    ": ",
-                    Text.colored(leaderboard.format(entry.value), EnumChatFormatting.WHITE)), EnumChatFormatting.GRAY));
+            AMUCommandBase.reply(
+                    sender,
+                    Text.color(
+                            Text.join(
+                                    Text.colored(rank, rankColor),
+                                    Text.colored(
+                                            entry.data.name(),
+                                            isSelf ? EnumChatFormatting.GREEN : EnumChatFormatting.YELLOW),
+                                    ": ",
+                                    Text.colored(leaderboard.format(entry.value), EnumChatFormatting.WHITE)),
+                            EnumChatFormatting.GRAY));
         }
     }
 

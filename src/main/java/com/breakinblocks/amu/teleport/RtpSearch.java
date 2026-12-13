@@ -7,6 +7,9 @@ import com.breakinblocks.amu.util.BlockUtil;
 import com.breakinblocks.amu.util.Coord;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Locale;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLeaves;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -15,13 +18,8 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
 
-import javax.annotation.Nullable;
-import java.util.Locale;
-import java.util.Optional;
-
 public final class RtpSearch {
-    private RtpSearch() {
-    }
+    private RtpSearch() {}
 
     public static boolean ignoredBlock(Block block) {
         if (block instanceof BlockLeaves) {
@@ -48,12 +46,16 @@ public final class RtpSearch {
         return false;
     }
 
-    public static Optional<TeleportPos> find(WorldServer world, EntityPlayerMP player, int minDistance, int maxDistance) {
+    public static Optional<TeleportPos> find(
+            WorldServer world, EntityPlayerMP player, int minDistance, int maxDistance) {
         int maxTries = AMUConfig.get().teleportation.rtp.maxTries;
         for (int attempt = 0; attempt < maxTries; attempt++) {
             double distance = minDistance + world.rand.nextDouble() * (maxDistance - minDistance);
             double angle = world.rand.nextDouble() * Math.PI * 2.0D;
-            Coord candidate = new Coord(MathHelper.floor_double(Math.cos(angle) * distance), 255, MathHelper.floor_double(Math.sin(angle) * distance));
+            Coord candidate = new Coord(
+                    MathHelper.floor_double(Math.cos(angle) * distance),
+                    255,
+                    MathHelper.floor_double(Math.sin(angle) * distance));
             if (ignoredBiome(world.getBiomeGenForCoords(candidate.x(), candidate.z()))) {
                 continue;
             }
@@ -82,8 +84,11 @@ public final class RtpSearch {
         Coord start = surface.withY(64);
         for (Coord pos : BlockUtil.spiral(start, 16, true)) {
             Block block = world.getBlock(pos.x(), pos.y(), pos.z());
-            if (block.getMaterial().blocksMovement() && !ignoredBlock(block)
-                    && world.isAirBlock(pos.x(), pos.y() + 1, pos.z()) && world.isAirBlock(pos.x(), pos.y() + 2, pos.z()) && world.isAirBlock(pos.x(), pos.y() + 3, pos.z())) {
+            if (block.getMaterial().blocksMovement()
+                    && !ignoredBlock(block)
+                    && world.isAirBlock(pos.x(), pos.y() + 1, pos.z())
+                    && world.isAirBlock(pos.x(), pos.y() + 2, pos.z())
+                    && world.isAirBlock(pos.x(), pos.y() + 3, pos.z())) {
                 return pos;
             }
         }

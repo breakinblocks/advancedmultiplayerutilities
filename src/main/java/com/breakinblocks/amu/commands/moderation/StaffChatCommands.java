@@ -7,15 +7,14 @@ import com.breakinblocks.amu.data.PlayerData;
 import com.breakinblocks.amu.data.PlayerDataStore;
 import com.breakinblocks.amu.moderation.StaffChat;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Arrays;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumChatFormatting;
-
-import java.util.Arrays;
-import java.util.List;
 
 public final class StaffChatCommands implements AMUCommand {
     @Override
@@ -38,7 +37,8 @@ public final class StaffChatCommands implements AMUCommand {
                     }
 
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender));
                         }
@@ -57,7 +57,8 @@ public final class StaffChatCommands implements AMUCommand {
                     }
 
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             toggle(requirePlayer(sender));
                         } else {
@@ -69,7 +70,10 @@ public final class StaffChatCommands implements AMUCommand {
 
     private static void send(MinecraftServer server, ICommandSender sender, String message) {
         EntityPlayerMP player = AMUCommandBase.player(sender);
-        if (player != null && PlayerDataStore.get(player.getUniqueID()).map(PlayerData::isMuted).orElse(false)) {
+        if (player != null
+                && PlayerDataStore.get(player.getUniqueID())
+                        .map(PlayerData::isMuted)
+                        .orElse(false)) {
             AMUCommandBase.reply(player, Translations.translatable("amu.mute.you_are_muted"), EnumChatFormatting.RED);
             return;
         }
@@ -80,7 +84,10 @@ public final class StaffChatCommands implements AMUCommand {
         PlayerDataStore.getOrCreate(player).ifPresent(data -> {
             boolean enabled = !data.staffChatMode();
             data.setStaffChatMode(enabled);
-            AMUCommandBase.reply(player, Translations.translatable(enabled ? "amu.staffchat.mode_on" : "amu.staffchat.mode_off"), EnumChatFormatting.AQUA);
+            AMUCommandBase.reply(
+                    player,
+                    Translations.translatable(enabled ? "amu.staffchat.mode_on" : "amu.staffchat.mode_off"),
+                    EnumChatFormatting.AQUA);
         });
     }
 }

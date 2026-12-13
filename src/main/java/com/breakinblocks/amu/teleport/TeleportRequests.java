@@ -4,11 +4,6 @@ import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Text;
 import com.breakinblocks.amu.util.Translations;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.IChatComponent;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -16,12 +11,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 
 public final class TeleportRequests {
     private static final Map<UUID, Request> REQUESTS = new LinkedHashMap<>();
 
-    private TeleportRequests() {
-    }
+    private TeleportRequests() {}
 
     public static final class Request {
         private final UUID id;
@@ -104,7 +102,8 @@ public final class TeleportRequests {
         while (iterator.hasNext()) {
             Request request = iterator.next();
             if (now > request.created() + timeout) {
-                IChatComponent message = Text.color(Translations.translatable("amu.tpa.expired"), EnumChatFormatting.GRAY);
+                IChatComponent message =
+                        Text.color(Translations.translatable("amu.tpa.expired"), EnumChatFormatting.GRAY);
                 EntityPlayerMP source = Players.byUuid(server, request.source());
                 EntityPlayerMP target = Players.byUuid(server, request.target());
                 if (source != null) {

@@ -5,8 +5,7 @@ import com.breakinblocks.amu.util.TextUtil;
 import net.minecraft.entity.player.EntityPlayerMP;
 
 public final class Motd {
-    private Motd() {
-    }
+    private Motd() {}
 
     public static void send(EntityPlayerMP player) {
         AMUConfig.Motd config = AMUConfig.get().misc.motd;

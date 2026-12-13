@@ -8,16 +8,15 @@ import com.breakinblocks.amu.data.WorldData;
 import com.breakinblocks.amu.util.DurationInfo;
 import com.breakinblocks.amu.util.Players;
 import com.breakinblocks.amu.util.Translations;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.IChatComponent;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 
 public final class MuteCommands implements AMUCommand {
     @Override
@@ -35,7 +34,8 @@ public final class MuteCommands implements AMUCommand {
                     }
 
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender));
                         }
@@ -49,7 +49,15 @@ public final class MuteCommands implements AMUCommand {
                         PlayerDataStore.getOrCreate(target).ifPresent(data -> {
                             data.setMuted(true);
                             WorldData.setMuteTimeout(target.getUniqueID(), info.until());
-                            notifyStaff(server, sender, target, Translations.translatable("amu.mute.muted", target.func_145748_c_(), sender.func_145748_c_(), info.description()));
+                            notifyStaff(
+                                    server,
+                                    sender,
+                                    target,
+                                    Translations.translatable(
+                                            "amu.mute.muted",
+                                            target.func_145748_c_(),
+                                            sender.func_145748_c_(),
+                                            info.description()));
                         });
                     }
 
@@ -71,7 +79,8 @@ public final class MuteCommands implements AMUCommand {
                     }
 
                     @Override
-                    protected void run(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+                    protected void run(MinecraftServer server, ICommandSender sender, String[] args)
+                            throws CommandException {
                         if (args.length == 0) {
                             throw new CommandException(getUsage(sender));
                         }
@@ -79,7 +88,12 @@ public final class MuteCommands implements AMUCommand {
                         PlayerDataStore.getOrCreate(target).ifPresent(data -> {
                             data.setMuted(false);
                             WorldData.setMuteTimeout(target.getUniqueID(), -1L);
-                            notifyStaff(server, sender, target, Translations.translatable("amu.mute.unmuted", target.func_145748_c_(), sender.func_145748_c_()));
+                            notifyStaff(
+                                    server,
+                                    sender,
+                                    target,
+                                    Translations.translatable(
+                                            "amu.mute.unmuted", target.func_145748_c_(), sender.func_145748_c_()));
                         });
                     }
 
@@ -90,7 +104,8 @@ public final class MuteCommands implements AMUCommand {
                 });
     }
 
-    private static void notifyStaff(MinecraftServer server, ICommandSender sender, EntityPlayerMP target, IChatComponent message) {
+    private static void notifyStaff(
+            MinecraftServer server, ICommandSender sender, EntityPlayerMP target, IChatComponent message) {
         for (EntityPlayerMP player : Players.all(server)) {
             if (player == target || player.canCommandSenderUseCommand(2, "")) {
                 player.addChatMessage(message.createCopy());
