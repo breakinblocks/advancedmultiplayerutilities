@@ -10,13 +10,16 @@ import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.ItemStack;
 
 public final class ItemNbt {
-    private ItemNbt() {
-    }
+    private ItemNbt() {}
 
     public static CompoundTag write(ItemStack stack, HolderLookup.Provider provider) {
-        CompoundTag tag = (CompoundTag) ItemStack.OPTIONAL_CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow();
+        CompoundTag tag = (CompoundTag) ItemStack.OPTIONAL_CODEC
+                .encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack)
+                .getOrThrow();
         if (!stack.isEmpty()) {
-            tag.putInt("DataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
+            tag.putInt(
+                    "DataVersion",
+                    SharedConstants.getCurrentVersion().dataVersion().version());
         }
         return tag;
     }
@@ -31,10 +34,12 @@ public final class ItemNbt {
             throw new IllegalArgumentException("Item data was saved by a newer Minecraft version");
         }
         if (saved < current) {
-            tag = (CompoundTag) DataFixers.getDataFixer().update(
-                    References.ITEM_STACK,
-                    new Dynamic<>(NbtOps.INSTANCE, tag), saved, current).getValue();
+            tag = (CompoundTag) DataFixers.getDataFixer()
+                    .update(References.ITEM_STACK, new Dynamic<>(NbtOps.INSTANCE, tag), saved, current)
+                    .getValue();
         }
-        return ItemStack.OPTIONAL_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag).getOrThrow();
+        return ItemStack.OPTIONAL_CODEC
+                .parse(provider.createSerializationContext(NbtOps.INSTANCE), tag)
+                .getOrThrow();
     }
 }

@@ -4,14 +4,12 @@ import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.social.AfkTracker;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
-import java.util.List;
-
 public final class AfkCommand implements AMUCommand {
-    public AfkCommand() {
-    }
+    public AfkCommand() {}
 
     @Override
     public boolean enabled() {

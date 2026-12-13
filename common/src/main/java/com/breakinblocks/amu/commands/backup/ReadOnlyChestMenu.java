@@ -26,8 +26,7 @@ final class ReadOnlyChestMenu extends ChestMenu {
     }
 
     @Override
-    public void clicked(int slotId, int button, ContainerInput clickType, Player player) {
-    }
+    public void clicked(int slotId, int button, ContainerInput clickType, Player player) {}
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {

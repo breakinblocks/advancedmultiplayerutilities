@@ -1,11 +1,11 @@
 package com.breakinblocks.amu.gametest;
 
 import com.google.gson.JsonParser;
-import net.minecraft.gametest.framework.GameTestHelper;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
+import net.minecraft.gametest.framework.GameTestHelper;
 
 public record TestCase(String name, String batch, int maxTicks, Consumer<GameTestHelper> body) {
     public TestCase {

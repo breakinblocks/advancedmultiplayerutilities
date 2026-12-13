@@ -10,9 +10,15 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(ServerPlayerSuggestionContext.class)
 public abstract class ServerPlayerSuggestionContextMixin {
-    @Redirect(method = "permissions", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerPlayer;permissions()Lnet/minecraft/server/permissions/PermissionSet;"))
+    @Redirect(
+            method = "permissions",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/server/level/ServerPlayer;permissions()Lnet/minecraft/server/permissions/PermissionSet;"))
     private PermissionSet amu$playerPermissions(ServerPlayer player) {
-        return CommandPermissions.forCommands(player.permissions(), player.level().getServer(), player);
+        return CommandPermissions.forCommands(
+                player.permissions(), player.level().getServer(), player);
     }
 }

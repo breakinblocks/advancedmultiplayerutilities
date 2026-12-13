@@ -2,14 +2,16 @@ package com.breakinblocks.amu.util;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Map;
 import net.minecraft.network.chat.Component;
 
-import java.util.Map;
-
 public record DurationInfo(Component description, long until) {
-    public static final DurationInfo INDEFINITE = new DurationInfo(Translations.translatable("amu.duration.indefinite"), -1L);
-    private static final SimpleCommandExceptionType INVALID_FORMAT = new SimpleCommandExceptionType(Translations.translatable("amu.duration.invalid"));
-    private static final Map<Character, Long> UNITS = Map.of('s', 1000L, 'm', 60000L, 'h', 3600000L, 'd', 86400000L, 'w', 604800000L);
+    public static final DurationInfo INDEFINITE =
+            new DurationInfo(Translations.translatable("amu.duration.indefinite"), -1L);
+    private static final SimpleCommandExceptionType INVALID_FORMAT =
+            new SimpleCommandExceptionType(Translations.translatable("amu.duration.invalid"));
+    private static final Map<Character, Long> UNITS =
+            Map.of('s', 1000L, 'm', 60000L, 'h', 3600000L, 'd', 86400000L, 'w', 604800000L);
 
     public boolean isIndefinite() {
         return until < 0L;
@@ -36,7 +38,8 @@ public record DurationInfo(Component description, long until) {
             throw INVALID_FORMAT.create();
         }
         long millis = Math.max(0L, (long) (number * multiplier));
-        return new DurationInfo(Component.literal(TimeFormat.pretty(millis / 1000L)), System.currentTimeMillis() + millis);
+        return new DurationInfo(
+                Component.literal(TimeFormat.pretty(millis / 1000L)), System.currentTimeMillis() + millis);
     }
 
     public static long parseSeconds(String text) throws CommandSyntaxException {

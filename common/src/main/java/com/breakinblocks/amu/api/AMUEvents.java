@@ -1,15 +1,14 @@
 package com.breakinblocks.amu.api;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 public final class AMUEvents {
     public static final Listeners<RtpCandidate> RTP_CANDIDATE = new Listeners<>();
@@ -19,8 +18,7 @@ public final class AMUEvents {
     public static final Listeners<SavedTeleportDeleted> SAVED_TELEPORT_DELETED = new Listeners<>();
     public static final Listeners<SavedTeleportPre> SAVED_TELEPORT_PRE = new Listeners<>();
 
-    private AMUEvents() {
-    }
+    private AMUEvents() {}
 
     @FunctionalInterface
     public interface RtpCandidate {
@@ -49,7 +47,8 @@ public final class AMUEvents {
 
     @FunctionalInterface
     public interface SavedTeleportPre {
-        Optional<TeleportDestination.Outcome> onTeleport(String name, ServerPlayer player, TeleportDestination destination, @Nullable UUID owner);
+        Optional<TeleportDestination.Outcome> onTeleport(
+                String name, ServerPlayer player, TeleportDestination destination, @Nullable UUID owner);
     }
 
     public static final class Listeners<T> {
@@ -101,7 +100,8 @@ public final class AMUEvents {
         return current.allow();
     }
 
-    public static void savedTeleportAdded(String name, TeleportDestination destination, ServerPlayer actor, @Nullable UUID owner) {
+    public static void savedTeleportAdded(
+            String name, TeleportDestination destination, ServerPlayer actor, @Nullable UUID owner) {
         SAVED_TELEPORT_ADDED.all().forEach(listener -> listener.onAdded(name, destination, actor, owner));
     }
 
@@ -109,7 +109,8 @@ public final class AMUEvents {
         SAVED_TELEPORT_DELETED.all().forEach(listener -> listener.onDeleted(name, destination, owner));
     }
 
-    public static TeleportDestination.Outcome savedTeleportPre(String name, ServerPlayer player, TeleportDestination destination, @Nullable UUID owner) {
+    public static TeleportDestination.Outcome savedTeleportPre(
+            String name, ServerPlayer player, TeleportDestination destination, @Nullable UUID owner) {
         TeleportDestination current = destination;
         for (SavedTeleportPre listener : SAVED_TELEPORT_PRE.all()) {
             Optional<TeleportDestination.Outcome> outcome = listener.onTeleport(name, player, current, owner);

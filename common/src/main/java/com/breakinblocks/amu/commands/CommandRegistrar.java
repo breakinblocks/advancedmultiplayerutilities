@@ -4,15 +4,13 @@ import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public final class CommandRegistrar {
-    private CommandRegistrar() {
-    }
+    private CommandRegistrar() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         AMUConfig config = AMUConfig.get();

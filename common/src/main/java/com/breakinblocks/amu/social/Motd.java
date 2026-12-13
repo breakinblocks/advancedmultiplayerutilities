@@ -5,8 +5,7 @@ import com.breakinblocks.amu.util.TextUtil;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class Motd {
-    private Motd() {
-    }
+    private Motd() {}
 
     public static void send(ServerPlayer player) {
         AMUConfig.Motd config = AMUConfig.get().misc.motd;

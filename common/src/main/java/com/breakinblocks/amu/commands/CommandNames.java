@@ -4,8 +4,7 @@ import com.breakinblocks.amu.AMU;
 import com.breakinblocks.amu.config.AMUConfig;
 
 public final class CommandNames {
-    private CommandNames() {
-    }
+    private CommandNames() {}
 
     public static String action(String command) {
         return "/" + (AMUConfig.get().registerToNamespace ? AMU.MOD_ID + " " : "") + command;

@@ -4,23 +4,20 @@ import com.breakinblocks.amu.commands.AMUCommand;
 import com.breakinblocks.amu.config.AMUConfig;
 import com.breakinblocks.amu.util.Translations;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public final class InventoryCommands implements AMUCommand {
-    public InventoryCommands() {
-    }
+    public InventoryCommands() {}
 
     @Override
     public boolean enabled() {
@@ -34,21 +31,27 @@ public final class InventoryCommands implements AMUCommand {
             builders.add(Commands.literal("invsee")
                     .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                     .then(Commands.argument("player", EntityArgument.player())
-                            .executes(context -> invsee(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "player")))));
+                            .executes(context -> invsee(
+                                    context.getSource().getPlayerOrException(),
+                                    EntityArgument.getPlayer(context, "player")))));
         }
         if (AMUConfig.get().misc.enderchest.enabled) {
             builders.add(Commands.literal("enderchest")
-                    .executes(context -> enderChest(context.getSource(), context.getSource().getPlayerOrException()))
+                    .executes(context ->
+                            enderChest(context.getSource(), context.getSource().getPlayerOrException()))
                     .then(Commands.argument("player", EntityArgument.player())
                             .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                            .executes(context -> enderChest(context.getSource(), EntityArgument.getPlayer(context, "player")))));
+                            .executes(context ->
+                                    enderChest(context.getSource(), EntityArgument.getPlayer(context, "player")))));
         }
         return builders;
     }
 
     private static int invsee(ServerPlayer viewer, ServerPlayer target) {
         PlayerInventoryView view = new PlayerInventoryView(target);
-        viewer.openMenu(new SimpleMenuProvider((id, inventory, player) -> new ChestMenu(MenuType.GENERIC_9x5, id, inventory, view, 5), target.getDisplayName()));
+        viewer.openMenu(new SimpleMenuProvider(
+                (id, inventory, player) -> new ChestMenu(MenuType.GENERIC_9x5, id, inventory, view, 5),
+                target.getDisplayName()));
         return 1;
     }
 
@@ -62,7 +65,8 @@ public final class InventoryCommands implements AMUCommand {
         if (!viewer.getUUID().equals(target.getUUID())) {
             title.append(" × ").append(target.getDisplayName());
         }
-        viewer.openMenu(new SimpleMenuProvider((id, inventory, player) -> ChestMenu.threeRows(id, inventory, target.getEnderChestInventory()), title));
+        viewer.openMenu(new SimpleMenuProvider(
+                (id, inventory, player) -> ChestMenu.threeRows(id, inventory, target.getEnderChestInventory()), title));
         return 1;
     }
 }

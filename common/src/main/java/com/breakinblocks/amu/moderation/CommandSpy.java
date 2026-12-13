@@ -10,8 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 
 public final class CommandSpy {
-    private CommandSpy() {
-    }
+    private CommandSpy() {}
 
     public static String rootLiteral(String command) {
         return CommandNames.root(command);
@@ -26,7 +25,10 @@ public final class CommandSpy {
         if (config.ignoredCommands.contains(root)) {
             return;
         }
-        Component line = Component.literal("[CS] ").append(executor.getDisplayName()).append(": /" + (command.startsWith("/") ? command.substring(1) : command)).withStyle(ChatFormatting.GRAY);
+        Component line = Component.literal("[CS] ")
+                .append(executor.getDisplayName())
+                .append(": /" + (command.startsWith("/") ? command.substring(1) : command))
+                .withStyle(ChatFormatting.GRAY);
         for (ServerPlayer admin : executor.level().getServer().getPlayerList().getPlayers()) {
             if (admin == executor || !admin.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
                 continue;

@@ -10,8 +10,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.TextColor;
 
 public final class SocialTests {
-    private SocialTests() {
-    }
+    private SocialTests() {}
 
     static void register(TestRegistrar tests) {
         tests.addIsolated("afk_marks_idle_player_and_clears_on_activity", SocialTests::afk);
@@ -22,15 +21,22 @@ public final class SocialTests {
     }
 
     private static void colors(GameTestHelper helper) {
-        for (String name : new String[]{"dark_blue", "DARK_BLUE", "Dark Blue", "dark-blue", "darkblue"}) {
-            Check.equal(helper, TextColor.DARK_BLUE, TextUtil.parseColor(name).orElse(null), "legacy color name " + name);
+        for (String name : new String[] {"dark_blue", "DARK_BLUE", "Dark Blue", "dark-blue", "darkblue"}) {
+            Check.equal(
+                    helper, TextColor.DARK_BLUE, TextUtil.parseColor(name).orElse(null), "legacy color name " + name);
         }
-        Check.equal(helper, 0x12ABEF, TextUtil.parseColor("#12aBeF").orElseThrow().getValue(), "hex color");
-        for (String invalid : new String[]{null, "", " ", "bold", "reset", "unknown", "#nothex", "#1000000"}) {
+        Check.equal(
+                helper, 0x12ABEF, TextUtil.parseColor("#12aBeF").orElseThrow().getValue(), "hex color");
+        for (String invalid : new String[] {null, "", " ", "bold", "reset", "unknown", "#nothex", "#1000000"}) {
             Check.isTrue(helper, TextUtil.parseColor(invalid).isEmpty(), "invalid color " + invalid);
         }
-        Check.equal(helper, TextColor.GOLD, TextUtil.styleFor("unknown").getColor(), "invalid color uses the default style");
-        Check.equal(helper, "Hi there", TextUtil.colored("&aHi &rthere").getString(), "legacy ampersand codes still parse");
+        Check.equal(
+                helper,
+                TextColor.GOLD,
+                TextUtil.styleFor("unknown").getColor(),
+                "invalid color uses the default style");
+        Check.equal(
+                helper, "Hi there", TextUtil.colored("&aHi &rthere").getString(), "legacy ampersand codes still parse");
         helper.succeed();
     }
 

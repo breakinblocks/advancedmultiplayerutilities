@@ -16,8 +16,7 @@ public final class CommandPermissions {
     public static final PermissionCheck.Require RTP_CUSTOM_MIN_MAX = require("rtp/custom_min_max");
     public static final PermissionCheck.Require RTP_OTHER_DIMENSION = require("rtp/other_dimension");
 
-    private CommandPermissions() {
-    }
+    private CommandPermissions() {}
 
     private static PermissionCheck.Require require(String name) {
         return new PermissionCheck.Require(Permission.Atom.create(AMU.id(name)));
